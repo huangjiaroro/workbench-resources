@@ -1,5 +1,5 @@
 id: drama-commercialization
-version: 2.0.4
+version: 2.0.5
 workMode: projects
 name: 短剧运营中心
 playbook: playbook.md
@@ -34,7 +34,7 @@ employees:
     name: 宣传素材导演
     definition:
       id: promo-producer
-      version: 1.2.1
+      version: 1.2.2
     roleInstructions: producer.md
     canDelegate: false
   - role: operator

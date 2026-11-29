@@ -1,112 +1,444 @@
 (() => {
   'use strict';
-  const WIDTH = 960, ROW_HEIGHT = 202;
-  const palette = ['#46d6a0', '#75c9f0', '#c4a1ff', '#f4bb72', '#f29cac', '#b7d778'];
-  const rect = (ctx, x, y, w, h, color) => { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+  const WIDTH = 820, COLUMNS = 2, ROW_HEIGHT = 164, BASE_Y = 180, WALL_H = 82, MIN_ROWS = 4;
+  const AISLE_MID = 270, AISLE_MAIN = 534;
+  const palette = ['#34d399', '#60a5fa', '#c084fc', '#fbbf24', '#fb7185', '#2dd4bf', '#a78bfa', '#f97316'];
+
+  function box(ctx, x, y, w, h, radius, color) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  function strokeBox(ctx, x, y, w, h, radius, color, lineWidth = 1) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, radius);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+  function oval(ctx, x, y, rx, ry, color) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
   function text(ctx, value, x, y, color, size = 12, align = 'center') {
-    ctx.font = `${size}px ui-monospace, SFMono-Regular, monospace`;
-    ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(value, Math.round(x), Math.round(y));
+    ctx.font = `${size}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif`;
+    ctx.textAlign = align;
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
   }
-  function hash(value) { let result = 0; for (const char of value) result = (Math.imul(result, 31) + char.codePointAt(0)) >>> 0; return result; }
+  function hash(value) {
+    let h = 0;
+    for (const ch of value) h = (Math.imul(h, 31) + ch.codePointAt(0)) >>> 0;
+    return h;
+  }
+
   function station(slot) {
-    const x = 220 + (slot % 2) * 346, y = 100 + Math.floor(slot / 2) * ROW_HEIGHT;
-    return {x, y, home: {x, y: y + 122}, seat: {x, y: y + 78}, exit: {x, y: y + 178}};
+    const col = slot % COLUMNS;
+    const row = Math.floor(slot / COLUMNS);
+    const x = col === 0 ? 142 : 396;
+    const y = BASE_Y + row * ROW_HEIGHT;
+    const corridorY = y + 42;
+    const side = {x: x + 84, y: y + 6};
+    const exit = col === 0
+      ? [side, {x: AISLE_MID, y: corridorY}, {x: AISLE_MAIN, y: corridorY}]
+      : [side, {x: AISLE_MAIN, y: corridorY}];
+    const enter = [...exit].slice(0, -1).reverse();
+    return {x, y, col, row, corridorY, side, seat: {x, y}, exit, enter};
   }
-  function plant(ctx, x, y) {
-    rect(ctx, x - 9, y + 16, 18, 18, '#a47b58'); rect(ctx, x - 11, y + 14, 22, 5, '#d6a573');
-    rect(ctx, x - 2, y - 6, 4, 24, '#47895a'); rect(ctx, x - 15, y, 15, 8, '#2b7455');
-    rect(ctx, x + 1, y - 9, 13, 8, '#46a074'); rect(ctx, x - 9, y - 15, 10, 13, '#39865f'); rect(ctx, x + 3, y + 3, 14, 7, '#3a8960');
+
+  function zones(height) {
+    const cafeTop = height - 178;
+    return {
+      library: {
+        top: 90,
+        spots: [{x: 626, y: 230}, {x: 726, y: 230}],
+        aisleY: 230,
+      },
+      lounge: {
+        top: 254,
+        table: {x: 678, y: 368},
+        spots: [
+          {x: 616, y: 382, side: 'left', cupX: 656, cupY: 356},
+          {x: 740, y: 382, side: 'right', cupX: 700, cupY: 356},
+        ],
+        aisleY: 382,
+      },
+      restroom: {
+        top: 422,
+        door: {x: 682, y: 536, w: 54, h: 78},
+        threshold: {x: 682, y: 550},
+        inside: {x: 682, y: 514},
+        aisleY: 550,
+      },
+      cafe: {
+        top: cafeTop,
+        spots: [{x: 628, y: cafeTop + 136}, {x: 722, y: cafeTop + 136}],
+        aisleY: cafeTop + 136,
+      },
+    };
   }
-  function monitor(ctx, x, y) {
-    rect(ctx, x + 3, y + 3, 34, 24, '#080c14'); rect(ctx, x, y, 34, 24, '#334357');
-    rect(ctx, x + 3, y + 3, 28, 17, '#1e2837'); rect(ctx, x + 15, y + 24, 4, 5, '#546176'); rect(ctx, x + 9, y + 29, 16, 3, '#546176');
+
+  function drawWindow(ctx, x, y, w) {
+    box(ctx, x, y, w, 56, 9, '#273448');
+    box(ctx, x + 4, y + 4, w - 8, 48, 6, '#0f1c2e');
+    oval(ctx, x + w * 0.24, y + 18, 6.5, 6.5, '#f6dfa0');
+    oval(ctx, x + w * 0.24 + 2.5, y + 16.5, 5.5, 5.5, '#0f1c2e');
+    for (const [sx, sy, r] of [[0.54, 16, 1.2], [0.74, 23, 1], [0.65, 36, 1.1], [0.38, 38, 0.9]]) {
+      oval(ctx, x + w * sx, y + sy, r, r, '#cfe2ff');
+    }
+    box(ctx, x + 7, y + 36, 16, 16, 1, '#16273c');
+    box(ctx, x + 25, y + 32, 20, 20, 1, '#1a2d45');
+    box(ctx, x + w - 38, y + 34, 22, 18, 1, '#16273c');
+    box(ctx, x + w / 2 - 1.5, y + 4, 3, 48, 1, '#273448');
+    box(ctx, x + 4, y + 26, w - 8, 3, 1, '#273448');
+    box(ctx, x - 3, y + 54, w + 6, 5, 2.5, '#34445c');
   }
-  function desk(ctx, x, y) {
-    rect(ctx, x - 65, y + 10, 134, 48, '#090d17'); rect(ctx, x - 62, y + 6, 124, 39, '#455067');
-    rect(ctx, x - 62, y, 124, 37, '#626177'); rect(ctx, x - 60, y + 2, 120, 3, '#8b8390');
-    rect(ctx, x - 56, y + 32, 111, 2, '#393d51'); rect(ctx, x - 58, y + 37, 8, 22, '#333b4b'); rect(ctx, x + 48, y + 37, 8, 22, '#333b4b');
-    monitor(ctx, x - 45, y - 28); monitor(ctx, x - 5, y - 28);
-    rect(ctx, x - 34, y + 14, 41, 8, '#a0a8b7'); rect(ctx, x - 30, y + 17, 32, 2, '#657084');
-    rect(ctx, x + 15, y + 17, 5, 8, '#adb6c6'); rect(ctx, x + 43, y + 5, 9, 13, '#d6c6a9'); rect(ctx, x + 44, y + 5, 7, 4, '#6e4730');
-    rect(ctx, x - 14, y + 48, 30, 23, '#202837'); rect(ctx, x - 17, y + 63, 36, 9, '#293447');
-    rect(ctx, x - 2, y + 70, 5, 14, '#566176'); rect(ctx, x - 18, y + 83, 36, 3, '#2b3444');
+
+  function plant(ctx, x, y, size = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size, size);
+    oval(ctx, 0, 2, 16, 4.5, 'rgba(0,0,0,0.35)');
+    for (const [lx, ly, angle, c] of [[-8, -28, -0.58, '#2d7a5e'], [0, -33, 0.08, '#389672'], [9, -27, 0.56, '#2b6f56']]) {
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(angle);
+      oval(ctx, 0, 0, 5, 12, c);
+      ctx.restore();
+    }
+    box(ctx, -10, -20, 20, 20, 5, '#5c4033');
+    box(ctx, -12, -22, 24, 5, 2.5, '#7b5544');
+    ctx.restore();
   }
-  function bookshelf(ctx, x, y) {
-    rect(ctx, x, y, 101, 60, '#4c3c35'); rect(ctx, x + 3, y + 3, 95, 54, '#241f21');
+
+  function drawCup(ctx, x, y, size, color = '#ede2cf') {
+    box(ctx, x + size * 0.25, y - size * 0.76, size * 0.68, size * 0.48, size * 0.18, '#b8a995');
+    box(ctx, x + size * 0.35, y - size * 0.68, size * 0.42, size * 0.28, size * 0.1, '#1a222d');
+    box(ctx, x - size * 0.58, y - size * 0.92, size * 1.16, size * 0.96, size * 0.28, color);
+    oval(ctx, x, y - size * 0.85, size * 0.44, size * 0.12, '#5c3822');
+  }
+
+  function drawChairBack(ctx, x, y) {
+    oval(ctx, x, y + 4, 24, 6, 'rgba(0,0,0,0.4)');
+    box(ctx, x - 18, y - 39, 36, 26, 8, '#1e2636');
+    strokeBox(ctx, x - 18, y - 39, 36, 26, 8, '#313d54', 1);
+    box(ctx, x - 14, y - 35, 28, 16, 6, '#263044');
+    box(ctx, x - 21, y - 20, 6, 12, 3, '#2a3549');
+    box(ctx, x + 15, y - 20, 6, 12, 3, '#2a3549');
+  }
+
+  function drawDeskStatic(ctx, x, y) {
+    box(ctx, x - 78, y - 58, 156, 92, 12, 'rgba(22, 30, 44, 0.55)');
+    strokeBox(ctx, x - 78, y - 58, 156, 92, 12, '#232e42', 1);
+    drawChairBack(ctx, x, y);
+  }
+
+  function drawDeskForeground(ctx, x, y, running, time, animated, hideCup = false) {
+    oval(ctx, x, y + 10, 60, 6.5, 'rgba(0,0,0,0.36)');
+    box(ctx, x - 58, y - 6, 7, 17, 3, '#1f2736');
+    box(ctx, x + 51, y - 6, 7, 17, 3, '#1f2736');
+    box(ctx, x - 67, y - 12, 134, 9, 3.5, '#293344');
+    box(ctx, x - 71, y - 20, 142, 10, 4, '#3b485e');
+    box(ctx, x - 67, y - 20, 134, 2.2, 1.5, '#50607c');
+    // Desk mat centered in front of the employee
+    box(ctx, x - 34, y - 18, 68, 6.5, 2, '#1d2533');
+
+    // Notebook on left side of desk
+    box(ctx, x - 59, y - 19, 17, 4.5, 1.5, '#334155');
+    box(ctx, x - 57, y - 18, 13, 1.8, 1, '#64748b');
+
+    // Centered laptop directly in front of the employee (top at y-32, below chin/head)
+    if (running) {
+      const pulse = animated ? 0.18 + 0.08 * Math.sin(time * 5) : 0.2;
+      oval(ctx, x, y - 28, 24, 10, `rgba(52, 211, 153, ${pulse})`);
+    }
+    // Laptop lid back facing viewer
+    box(ctx, x - 17, y - 32, 34, 16, 3.5, running ? '#334155' : '#263142');
+    strokeBox(ctx, x - 17, y - 32, 34, 16, 3.5, running ? '#34d399' : '#435269', 1);
+    oval(ctx, x, y - 24, 2.5, 2.5, running ? '#34d399' : '#52627a');
+    if (running) {
+      oval(ctx, x, y - 24, 4.8, 4.8, 'rgba(52, 211, 153, 0.22)');
+    }
+    // Laptop base / keyboard deck & mouse
+    box(ctx, x - 20, y - 17, 40, 4, 1.8, running ? '#64748b' : '#475569');
+    box(ctx, x - 13, y - 16, 26, 1.5, 0.8, '#1e293b');
+    box(ctx, x + 25, y - 17, 6.5, 4, 2, '#7d8ca3');
+
+    // Lamp & mug on right
+    box(ctx, x + 47, y - 21, 10, 3, 1.5, '#475569');
+    box(ctx, x + 51, y - 33, 2.5, 12, 1, '#586780');
+    box(ctx, x + 43, y - 36, 12, 5, 2.5, '#8b6f47');
+    if (running) {
+      oval(ctx, x + 47, y - 29, 11, 6, 'rgba(251, 191, 36, 0.14)');
+      box(ctx, x + 46, y - 32, 6.5, 1.8, 1, '#fde68a');
+    }
+    if (!hideCup) drawCup(ctx, x + 37, y - 16, 4.5, '#cbd5e1');
+  }
+
+  function drawLibrary(ctx, z) {
+    const top = z.top;
+    box(ctx, 566, top, 236, 154, 14, '#171d29');
+    strokeBox(ctx, 566, top, 236, 154, 14, '#283347', 1);
+    text(ctx, '图书角', 684, top + 18, '#9fb1c9', 11.5);
+    box(ctx, 588, top + 25, 186, 68, 7, '#3d2c22');
+    box(ctx, 594, top + 30, 174, 58, 4, '#191417');
+    const spines = ['#5b8a82', '#6d6296', '#b3834c', '#547aa5', '#9e5d68', '#4f8669'];
     for (let r = 0; r < 2; r++) {
-      rect(ctx, x + 3, y + 27 + r * 28, 95, 4, '#78604d');
-      for (let i = 0; i < 10; i++) rect(ctx, x + 7 + i * 8, y + 8 + r * 28 + (i % 3) * 2, 6, 18 - (i % 3) * 2, ['#557b77', '#76668d', '#a58056', '#65768f'][i % 4]);
+      const sy = top + 58 + r * 28;
+      box(ctx, 594, sy, 174, 3.5, 1, '#5b4333');
+      for (let i = 0; i < 16; i++) {
+        const bh = 17 - ((i * 5 + r * 3) % 6);
+        box(ctx, 599 + i * 10, sy - bh, 7, bh, 1.5, spines[(i + r * 2) % spines.length]);
+      }
+    }
+    box(ctx, 774, top + 102, 3.5, 32, 1.5, '#5a667a');
+    oval(ctx, 776, top + 134, 9, 3.5, '#364152');
+    box(ctx, 768, top + 94, 16, 10, 3.5, '#b88b4a');
+    oval(ctx, 770, top + 108, 18, 12, 'rgba(251, 191, 36, 0.08)');
+    oval(ctx, 626, top + 134, 22, 8, '#2b354a');
+    oval(ctx, 726, top + 134, 22, 8, '#2b354a');
+  }
+
+  function drawLounge(ctx, z) {
+    const top = z.top;
+    box(ctx, 566, top, 236, 158, 14, '#171d29');
+    strokeBox(ctx, 566, top, 236, 158, 14, '#283347', 1);
+    text(ctx, '休息区', 684, top + 18, '#9fb1c9', 11.5);
+    // Water dispenser
+    box(ctx, 746, top + 24, 30, 48, 5, '#334155');
+    box(ctx, 751, top + 28, 20, 13, 3, '#1e293b');
+    oval(ctx, 757, top + 34.5, 2.2, 2.2, '#ef4444');
+    oval(ctx, 765, top + 34.5, 2.2, 2.2, '#38bdf8');
+    box(ctx, 753, top + 45, 16, 13, 2.5, '#0f172a');
+    // Snack shelf
+    box(ctx, 586, top + 28, 86, 32, 5, '#262f40');
+    box(ctx, 592, top + 33, 21, 20, 3.5, '#c2543d');
+    box(ctx, 618, top + 35, 21, 18, 3.5, '#d98a36');
+    box(ctx, 644, top + 33, 21, 20, 3.5, '#47896a');
+    // Round table & stools
+    oval(ctx, 616, top + 123, 14, 6.5, '#344156');
+    box(ctx, 613, top + 123, 6, 12, 2, '#1f2836');
+    oval(ctx, 740, top + 123, 14, 6.5, '#344156');
+    box(ctx, 737, top + 123, 6, 12, 2, '#1f2836');
+    oval(ctx, z.table.x, z.table.y + 16, 32, 8, 'rgba(0,0,0,0.35)');
+    box(ctx, z.table.x - 3.5, z.table.y - 6, 7, 22, 2.5, '#334155');
+    oval(ctx, z.table.x, z.table.y - 10, 31, 13, '#523c31');
+    oval(ctx, z.table.x, z.table.y - 12, 29, 11, '#6e5041');
+  }
+
+  function drawNoodleCup(ctx, x, y, time, animated) {
+    box(ctx, x - 7, y - 9, 14, 11, 2.5, '#d95b43');
+    box(ctx, x - 8, y - 11, 16, 3.5, 1.5, '#f5ebd6');
+    oval(ctx, x, y - 10, 6, 2, '#f4c762');
+    if (animated) {
+      for (let i = 0; i < 2; i++) {
+        const s = (time * 0.75 + i * 0.5) % 1;
+        ctx.globalAlpha = 0.55 * (1 - s);
+        oval(ctx, x + Math.sin(s * 5 + i) * 3, y - 14 - s * 12, 1.8 + s * 1.4, 2.6 + s * 1.8, '#e2e8f0');
+      }
+      ctx.globalAlpha = 1;
     }
   }
-  function coffee(ctx, x, y) {
-    rect(ctx, x, y + 24, 103, 30, '#695044'); rect(ctx, x, y + 21, 103, 6, '#a07a59');
-    rect(ctx, x + 5, y + 53, 7, 27, '#352922'); rect(ctx, x + 91, y + 53, 7, 27, '#352922');
-    rect(ctx, x + 18, y - 20, 39, 41, '#89919b'); rect(ctx, x + 22, y - 24, 31, 5, '#565e6e');
-    rect(ctx, x + 23, y - 13, 7, 5, '#5edd8b'); rect(ctx, x + 44, y - 13, 6, 5, '#d87266');
-    rect(ctx, x + 33, y - 2, 13, 14, '#262c33'); rect(ctx, x + 33, y + 14, 15, 9, '#e1d8bb');
-    rect(ctx, x + 49, y + 15, 4, 6, '#e1d8bb'); rect(ctx, x + 71, y + 6, 13, 15, '#e6dcc4'); rect(ctx, x + 74, y + 5, 7, 3, '#785237');
-    text(ctx, 'COFFEE', x + 51, y + 69, '#bb9271', 10);
+
+  function drawRestroomStatic(ctx, z) {
+    const top = z.top;
+    box(ctx, 566, top, 236, 146, 14, '#151c27');
+    strokeBox(ctx, 566, top, 236, 146, 14, '#283347', 1);
+    // Single clean top bar: 洗手间 + WC plaque side by side (no overlap)
+    text(ctx, '洗手间', 648, top + 20, '#9fb1c9', 11.5);
+    box(ctx, 686, top + 8, 42, 16, 4, '#232d3d');
+    text(ctx, 'WC', 701, top + 20, '#cbd5e1', 10);
+
+    const {x, y, w, h} = z.door;
+    box(ctx, x - w / 2 - 4, y - h - 4, w + 8, h + 6, 5, '#313d52');
+    box(ctx, x - w / 2, y - h, w, h, 3, '#090d14');
+    box(ctx, x - 32, y + 4, 64, 15, 4, '#1e2838');
+    plant(ctx, 602, y + 6, 0.68);
   }
+
+  function drawRestroomDynamic(ctx, z, doorOpen, occupied) {
+    const top = z.top;
+    // WC status LED inside top-bar WC plaque
+    oval(ctx, 719, top + 16, 3, 3, occupied ? '#f87171' : '#34d399');
+    if (occupied) oval(ctx, 719, top + 16, 6, 6, 'rgba(248, 113, 113, 0.25)');
+
+    const {x, y, w, h} = z.door;
+    const leafW = Math.max(7, w * (1 - doorOpen * 0.84));
+    const leftX = x - w / 2;
+    box(ctx, leftX, y - h, leafW, h, 3, '#2d394d');
+    strokeBox(ctx, leftX, y - h, leafW, h, 3, '#44546e', 1);
+    if (leafW > 18) {
+      box(ctx, leftX + 4, y - h + 8, leafW - 8, 22, 2, '#222c3d');
+      oval(ctx, leftX + leafW - 6, y - h / 2, 2.2, 2.2, '#cbd5e1');
+    }
+  }
+
+  function drawCafe(ctx, z, height) {
+    const top = z.top;
+    const h = height - 16 - top;
+    box(ctx, 566, top, 236, h, 14, '#1c181d');
+    strokeBox(ctx, 566, top, 236, h, 14, '#362d33', 1);
+    text(ctx, '咖啡角', 684, top + 18, '#d8b496', 11.5);
+    box(ctx, 588, top + 56, 184, 32, 7, '#4a3529');
+    box(ctx, 584, top + 49, 192, 10, 4.5, '#7c5944');
+    // Espresso machine
+    box(ctx, 604, top + 22, 52, 28, 6, '#343e4f');
+    box(ctx, 610, top + 26, 40, 8, 2.5, '#4b586e');
+    box(ctx, 616, top + 36, 28, 12, 2.5, '#11161f');
+    oval(ctx, 638, top + 30, 2, 2, '#34d399');
+    oval(ctx, 645, top + 30, 2, 2, '#fbbf24');
+    drawCup(ctx, 630, top + 48, 5, '#f3e6cf');
+    // Bean jar & cups
+    box(ctx, 672, top + 32, 20, 17, 3.5, '#5a3f30');
+    box(ctx, 675, top + 29, 14, 4, 2, '#9a7154');
+    drawCup(ctx, 712, top + 49, 5.5, '#e2e8f0');
+    // Rug & plant
+    oval(ctx, 676, top + 134, 72, 14, '#292128');
+    oval(ctx, 676, top + 134, 62, 10, '#352931');
+    plant(ctx, 774, top + 136, 0.72);
+  }
+
   function createScene(canvas) {
-    const ctx = canvas.getContext('2d'), background = document.createElement('canvas');
-    const bg = background.getContext('2d'); let count = -1;
+    const ctx = canvas.getContext('2d');
+    const background = document.createElement('canvas');
+    const bg = background.getContext('2d');
+    let height = 0, scale = 1;
+
     function resize(slots) {
-      if (slots === count) return false;
-      count = slots; const rows = Math.max(2, Math.ceil(slots / 2));
-      if (background.width === WIDTH && background.height === rows * ROW_HEIGHT + 112) return false;
-      canvas.width = background.width = WIDTH; canvas.height = background.height = rows * ROW_HEIGHT + 112;
-      ctx.imageSmoothingEnabled = bg.imageSmoothingEnabled = false;
-      const h = canvas.height;
-      rect(bg, 0, 0, WIDTH, h, '#10141d');
-      for (let y = 64; y < h - 32; y += 32) for (let x = 32; x < 928; x += 32) {
-        rect(bg, x, y, 32, 32, (x / 32 + y / 32) % 2 ? '#171d2a' : '#1b2130');
-        if (x >= 416 && x < 448) rect(bg, x, y, 32, 32, '#242e43');
-        if (x >= 768) { rect(bg, x, y, 32, 32, y / 32 % 2 ? '#3a291f' : '#34251d'); rect(bg, x, y + 30, 32, 2, '#211a18'); }
-      }
-      rect(bg, 0, 0, WIDTH, 64, '#141a25'); rect(bg, 0, 61, WIDTH, 2, '#354154'); rect(bg, 0, h - 32, WIDTH, 2, '#303b50');
-      rect(bg, 425, 10, 109, 39, '#67470f'); rect(bg, 429, 14, 101, 31, '#c99422');
-      rect(bg, 442, 22, 30, 15, '#ffe58b'); rect(bg, 447, 27, 6, 4, '#d39929'); rect(bg, 461, 27, 6, 4, '#d39929'); text(bg, 'ZP', 502, 35, '#fff0ad', 16);
-      rect(bg, 95, 12, 145, 36, '#344758'); rect(bg, 99, 16, 137, 28, '#264457');
-      rect(bg, 167, 16, 4, 28, '#466175'); rect(bg, 99, 29, 137, 3, '#466175'); rect(bg, 109, 21, 36, 3, '#3f657a');
-      bookshelf(bg, 791, 84); plant(bg, 895, 144); coffee(bg, 796, h - 181); plant(bg, 905, h - 64);
-      for (let slot = 0; slot < rows * 2; slot++) {
-        const {x, y} = station(slot);
-        rect(bg, x - 130, y - 6, 260, 172, '#172634'); bg.strokeStyle = '#2c434c'; bg.lineWidth = 1;
-        for (let tx = x - 130; tx <= x + 130; tx += 52) { bg.beginPath(); bg.moveTo(tx, y - 6); bg.lineTo(tx, y + 166); bg.stroke(); }
-        for (let ty = y - 6; ty <= y + 166; ty += 43) { bg.beginPath(); bg.moveTo(x - 130, ty); bg.lineTo(x + 130, ty); bg.stroke(); }
-        desk(bg, x, y + 16); if (slot % 2 === 0) plant(bg, x - 99, y + 18);
-      }
-      text(bg, 'WORKSPACE', 53, h - 11, '#566b86', 10, 'left'); text(bg, 'PIXEL STUDIO', 902, h - 11, '#566b86', 10, 'right');
-      return true;
-    }
-    function draw(time, moving, members) {
-      ctx.drawImage(background, 0, 0);
-      // Screen activity reflects running only. The scan is a scene effect, not token progress.
-      for (const member of members) {
-        if (member.employee.status !== 'running') continue;
-        const {x, y} = station(member.slot), frame = Math.floor(time * 4 + member.seed % 7);
-        for (const [offset, color] of [[-45, member.color], [-5, '#47bbdb']]) {
-          rect(ctx, x + offset + 3, y - 9, 28, 17, '#082e2a');
-          for (let row = 0; row < 3; row++) rect(ctx, x + offset + 6, y - 5 + row * 4, 10 + (moving ? (frame + row * 3) % 11 : row * 4), 2, color);
-          if (!moving || frame % 2 === 0) rect(ctx, x + offset + 23, y + 3, 2, 2, '#d4f9e8');
+      const rows = Math.max(MIN_ROWS, Math.ceil(slots / COLUMNS));
+      const nextHeight = WALL_H + rows * ROW_HEIGHT + 18;
+      const nextScale = Math.min(window.devicePixelRatio || 1, 2);
+      if (height === nextHeight && scale === nextScale) return false;
+      const layoutChanged = height !== nextHeight;
+      height = nextHeight;
+      scale = nextScale;
+      canvas.width = background.width = Math.round(WIDTH * scale);
+      canvas.height = background.height = Math.round(height * scale);
+      bg.setTransform(scale, 0, 0, scale, 0, 0);
+
+      const wall = bg.createLinearGradient(0, 0, 0, WALL_H);
+      wall.addColorStop(0, '#141a24');
+      wall.addColorStop(1, '#18202e');
+      bg.fillStyle = wall;
+      bg.fillRect(0, 0, WIDTH, WALL_H);
+      bg.fillStyle = '#0e131b';
+      bg.fillRect(0, WALL_H, WIDTH, height - WALL_H);
+
+      for (let y = WALL_H; y < height; y += 32) {
+        for (let x = 0; x < 556; x += 32) {
+          const even = (Math.floor(x / 32) + Math.floor((y - WALL_H) / 32)) % 2 === 0;
+          bg.fillStyle = even ? '#111722' : '#141b28';
+          bg.fillRect(x, y, 32, 32);
         }
       }
-      // Clock and coffee steam are purely decorative.
-      ctx.fillStyle = '#d2c9b7'; ctx.beginPath(); ctx.arc(838, 31, 17, 0, Math.PI * 2); ctx.fill();
-      const date = new Date(), minute = date.getMinutes(), hour = date.getHours();
-      for (const [angle, length] of [[(hour % 12 + minute / 60) * Math.PI / 6, 8], [minute * Math.PI / 30, 12]]) {
-        ctx.strokeStyle = '#4d5968'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(838, 31); ctx.lineTo(Math.round(838 + Math.sin(angle) * length), Math.round(31 - Math.cos(angle) * length)); ctx.stroke();
+      bg.fillStyle = '#182131';
+      bg.fillRect(AISLE_MID - 15, WALL_H, 30, height - WALL_H);
+      bg.fillRect(AISLE_MAIN - 17, WALL_H, 34, height - WALL_H);
+
+      for (let y = WALL_H; y < height; y += 26) {
+        bg.fillStyle = (Math.floor((y - WALL_H) / 26) % 2) ? '#1a1518' : '#1f191b';
+        bg.fillRect(556, y, WIDTH - 556, 26);
+        bg.fillStyle = '#120e10';
+        bg.fillRect(556, y + 24, WIDTH - 556, 2);
       }
-      if (moving) {
-        for (let i = 0; i < 4; i++) {
-          const phase = (time * 11 + i * 9) % 34;
-          ctx.globalAlpha = (1 - phase / 34) * .5;
-          rect(ctx, 837 + Math.round(Math.sin(time * 2 + i) * 4), canvas.height - 199 - phase, 3, 4, '#c7c9c8');
+
+      bg.fillStyle = '#283449';
+      bg.fillRect(0, WALL_H - 3, WIDTH, 3);
+      drawWindow(bg, 40, 14, 166);
+      drawWindow(bg, 246, 14, 166);
+
+      box(bg, 456, 18, 114, 38, 7, '#1d2738');
+      strokeBox(bg, 456, 18, 114, 38, 7, '#32425c', 1);
+      box(bg, 465, 27, 24, 20, 5, 'rgba(16, 185, 129, 0.16)');
+      text(bg, '✦', 477, 42, '#34d399', 14);
+      text(bg, 'PIXEL', 524, 36, '#e2e8f0', 10.5);
+      text(bg, 'STUDIO', 524, 48, '#8a97ab', 8.5);
+
+      oval(bg, 636, 38, 20, 20, '#283448');
+      oval(bg, 636, 38, 16, 16, '#101620');
+      plant(bg, 774, 78, 0.78);
+
+      for (let slot = 0; slot < rows * COLUMNS; slot++) {
+        const {x, y} = station(slot);
+        drawDeskStatic(bg, x, y);
+      }
+
+      const z = zones(height);
+      drawLibrary(bg, z.library);
+      drawLounge(bg, z.lounge);
+      drawRestroomStatic(bg, z.restroom);
+      drawCafe(bg, z.cafe, height);
+      return layoutChanged;
+    }
+
+    function drawBase(time, animated, state) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(background, 0, 0);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.imageSmoothingQuality = 'high';
+
+      const now = new Date();
+      const minute = now.getMinutes();
+      const hour = now.getHours();
+      for (const [angle, len, color] of [
+        [((hour % 12) + minute / 60) * Math.PI / 6, 8, '#cbd5e1'],
+        [minute * Math.PI / 30, 11, '#34d399'],
+      ]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(636, 38);
+        ctx.lineTo(636 + Math.sin(angle) * len, 38 - Math.cos(angle) * len);
+        ctx.stroke();
+      }
+
+      const z = zones(height);
+      if (animated) {
+        for (let i = 0; i < 2; i++) {
+          const s = (time * 0.55 + i * 0.5) % 1;
+          ctx.globalAlpha = 0.35 * (1 - s);
+          oval(ctx, 630 + Math.sin(s * 4 + i) * 3, z.cafe.top + 38 - s * 10, 1.8 + s * 1.8, 2.6 + s * 1.8, '#f1f5f9');
         }
         ctx.globalAlpha = 1;
       }
+
+      if (state?.noodleSeats?.length) {
+        for (const spot of state.noodleSeats) {
+          drawNoodleCup(ctx, spot.cupX, spot.cupY, time, animated);
+        }
+      }
     }
-    return {ctx, resize, draw, height: () => canvas.height};
+
+    return {
+      ctx,
+      resize,
+      drawBase,
+      drawDeskForeground,
+      drawRestroomDynamic,
+      zones: () => zones(height),
+      height: () => height,
+    };
   }
-  window.PixelStudio = Object.freeze({WIDTH, ROW_HEIGHT, palette, rect, text, hash, station, createScene});
+
+  window.PixelStudio = Object.freeze({
+    WIDTH,
+    COLUMNS,
+    ROW_HEIGHT,
+    AISLE_MID,
+    AISLE_MAIN,
+    palette,
+    box,
+    strokeBox,
+    oval,
+    text,
+    hash,
+    station,
+    zones,
+    drawCup,
+    createScene,
+  });
 })();

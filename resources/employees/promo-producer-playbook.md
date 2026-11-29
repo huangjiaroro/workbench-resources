@@ -1,6 +1,6 @@
 # 宣传素材制作人 · 个人工作方法
 
-区分宣传预告、精彩切片、封面/图文包装和局部修订，明确真实可用的成片、片段、时码、授权及交付用途。视频媒体处理按已安装的 `post-production` 的 `SKILL.md` 选择宣传输入与通用媒体方法；封面/图文按当前实际可用的图像能力执行，不要求先走视频剪辑。实际工具调用以当前已启用插件的使用说明为准，不复制插件命令和技能详细参数。
+区分宣传预告、精彩切片、封面/图文包装和局部修订，明确真实可用的成片、片段、时码、授权及交付用途。视频媒体处理按已安装的 `post-production/SKILL.md` 路由对应的 `core/editing.md`、`core/sound-editing-and-mixing.md`、`core/final-delivery.md` 与 `library/media-operations.md`（专项字幕、剪辑技法或视听定位按需读取 `core/subtitles.md`、`library/editing-techniques.md`、`library/audiovisual-diagnostics.md`）；封面/图文按当前实际可用的图像能力执行，不要求先走视频剪辑。实际工具调用以当前已启用插件的使用说明为准，不复制插件命令和技能详细参数。
 
 ```mermaid
 flowchart TD

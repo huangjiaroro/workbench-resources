@@ -224,7 +224,7 @@
 
    // Current deliverables are grouped by their business object, not file type.
   const titles = {
-    story:'故事设定', assets:'全剧资产', episodes:'分集制作', research:'研究资料', reviews:'审查记录',
+    story:'故事设定', assets:'全剧资产', episodes:'分集制作', research:'研究资料',
     brief:'作品目标', 'project-design':'整体故事设计', blueprint:'故事蓝图', canon:'锁定事实', units:'承重单元',
     characters:'人物', costumes:'服装', scenes:'场景', props:'道具', music:'音乐',
     writing:'编剧', director:'导演规划', production:'视频制作', post:'后期交付',
@@ -234,7 +234,7 @@
     'asset-registry.json':'素材登记', 'production.json':'制作索引', 'design.md':'设计说明',
     'prompt.md':'生成提示词', 'track.md':'曲目设计'
   };
-  const branchOrder = ['story','assets','episodes','research','reviews','brief','project-design','blueprint','canon','units',
+  const branchOrder = ['story','assets','episodes','research','brief','project-design','blueprint','canon','units',
     'asset-registry.json','characters','costumes','scenes','props','music','writing','director','production','post',
     'episode-design','script','state','director-plan','performance-plan','shot-plan','bgm-plan','production.json','clips','references','assembly'];
   const rank = key => { const i = branchOrder.indexOf(key); return i < 0 ? 999 : i; };
@@ -259,7 +259,7 @@
     }
     if (p[0] === 'story' && p[1] === 'units' && p.length >= 4) return p.slice(0,3).join('/');
     if (p[0] === 'story' && ['brief','project-design','blueprint','canon'].includes(p[1]) && p.length >= 3) return p.slice(0,2).join('/');
-    if (['research','reviews'].includes(p[0]) && p.length >= 3) return p.slice(0,2).join('/');
+    if (p[0] === 'research' && p.length >= 3) return p.slice(0,2).join('/');
     return null;
   }
   function ensureNode(path, kind = 'folder') {
@@ -480,6 +480,11 @@
     if(info?.scene||info?.shots?.length){
       const line=make('p','detail-meta', [info.scene,info.shots?.length?'关联镜头 '+info.shots.join('、'):''].filter(Boolean).join(' · '));body.append(line);
     }
+    if(Array.isArray(info?.segments)){
+      if(!info.segments.length)body.append(make('p','detail-meta','当前无技术采用区间（候选或待登记）'));
+      for(const seg of info.segments)body.append(make('p','detail-meta',`${seg.shot} · Shot ${seg.shotRange.join('–')}s · 源片 ${seg.clipRange.join('–')}s（技术取用）`));
+    }
+    if(typeof info?.notes==='string'&&info.notes.trim())body.append(make('p','detail-meta','制作说明：'+info.notes));
     const sorted=[...node.files].sort((a,b)=>{
       const r=f=>basename(f.path)==='prompt.md'?2:basename(f.path)==='design.md'||basename(f.path)==='track.md'?0:parent(f.path)===node.path?1:3;
       return r(a)-r(b)||a.path.localeCompare(b.path,'zh-CN',{numeric:true});
@@ -516,9 +521,12 @@
           index.clips.forEach((clip,order)=>{
             if(!clip||typeof clip.id!=='string'||clip.id.includes('/'))return;
             const root=parent(path)+'/clips/'+clip.id;
-            const shots=(Array.isArray(index.shots)?index.shots:[]).filter(s=>Array.isArray(s.segments)&&s.segments.some(seg=>seg.clipId===clip.id)).map(s=>s.shot).filter(Boolean);
+            const entries=(Array.isArray(index.shots)?index.shots:[]).filter(s=>s&&typeof s.shot==='string'&&Array.isArray(s.segments));
+            const shots=entries.filter(s=>s.segments.some(seg=>seg?.clipId===clip.id)).map(s=>s.shot);
+            const rangeOk=r=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&r[0]>=0&&r[1]>r[0];
+            const segments=entries.flatMap(s=>s.segments.filter(seg=>seg?.clipId===clip.id&&rangeOk(seg.shotRange)&&rangeOk(seg.clipRange)).map(seg=>({shot:s.shot,shotRange:seg.shotRange,clipRange:seg.clipRange})));
             const frames=(Array.isArray(clip.frames)?clip.frames:[]).filter(f=>f&&validPath(f.path)&&f.path.startsWith(root+'/frames/')&&!archivePath(f.path));
-            next.set(root,{name:clip.name,order,scene:clip.scene,shots,status:clip.status,media:validPath(clip.video)?clip.video:null,frames});
+            next.set(root,{name:clip.name,order,scene:clip.scene,shots,segments,notes:clip.notes,status:clip.status,media:validPath(clip.video)?clip.video:null,frames});
           });
         }
       }catch(error){errors.set(path,'索引暂不可读：'+path+' · '+(error?.message||'未知错误'));}

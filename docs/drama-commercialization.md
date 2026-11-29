@@ -19,7 +19,7 @@
 | 员工身份、个人方法与默认技能                  | `resources/employees/{员工定义ID}.yaml` 及其中引用的 Markdown    |
 | 宣发定位、钩子、渠道、本地化、增长测量        | `resources/extensions/skills/drama-marketing/`                   |
 | 权利链、平台发行、商业主张、AI 标识和商务风险 | `resources/extensions/skills/drama-release-compliance/`          |
-| 真实剪辑、音轨处理、导出与视听验收            | `resources/extensions/skills/post-production/`                   |
+| 视频拼接、音轨与配乐混音、导出及专项后期      | `resources/extensions/skills/post-production/`                   |
 | 负责人通用协作方法                            | `resources/builtin/skills/project-coordination/`                 |
 | 应用的组织模板加载入口                        | `packages/resource-loader/src/pack.ts` 中的 `loadBundledPacks()` |
 
@@ -77,7 +77,7 @@ pnpm check:docs
 
 | 插件 | 当前能力与用途 |
 | --- | --- |
-| `media` | 媒体参数检查、抽帧、提取音频、简单视频拼接；完整宣传剪辑还需实际可用的裁剪、字幕、画幅适配和混音能力 |
+| `media` | 媒体参数检查、抽帧、提取音频（支持指定区间）、整文件或按区间拼接（含单段裁剪）、指定音轨接入/替换及背景音乐混音；画幅转换/不同规格规范化、字幕烧录与复杂转场仍需另有实际可用能力 |
 | `project-materials` | 作品文档与媒体浏览页面；当前分组偏向短剧创作，推广活动目录下的文档归入其他资料 |
 | `pixel-studio` | 团队和任务状态展示页面，不提供图像生成或封面编辑 |
 

@@ -1,6 +1,6 @@
 format: 3
 id: project-materials
-version: 1.0.8
+version: 2.0.2
 name: 作品资料
 description: 统一浏览当前作品正式文档、图片、视频及提示词，按作品层级展示并按需查阅归档。
 docs: WORKBENCH-TOOLS.md
