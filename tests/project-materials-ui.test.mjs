@@ -241,7 +241,6 @@ test("project materials plugin hierarchically organizes current short-drama arti
       { id: "episodes/EP01/production/production.json", relativePath: "episodes/EP01/production/production.json", bytes: 2500 },
       { id: "episodes/EP01/post/assembly/assembly.md", relativePath: "episodes/EP01/post/assembly/assembly.md", bytes: 1100 },
       { id: "research/market/research.md", relativePath: "research/market/research.md", bytes: 950 },
-      { id: "reviews/ep01-check/review.md", relativePath: "reviews/ep01-check/review.md", bytes: 450 },
     ],
   });
 
@@ -252,7 +251,6 @@ test("project materials plugin hierarchically organizes current short-drama arti
   assert.ok(topLabels.includes("全剧资产"));
   assert.ok(topLabels.includes("分集制作"));
   assert.ok(topLabels.includes("研究资料"));
-  assert.ok(topLabels.includes("审查记录"));
 
   // Search filtering
   ids.search.oninput({ target: { value: "shot-plan" } });

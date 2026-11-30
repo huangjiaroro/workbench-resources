@@ -5,48 +5,18 @@ description: 使用 zp-comfy 生成视频（h3-flex/h3 多参考、h3-flex-fl �
 
 # ComfyUI 操作与恢复
 
-组织需要通过 ComfyUI 生成视频或音乐、或恢复中断任务时使用。先读 [插件命令说明](../../WORKBENCH-TOOLS.md)，具体底层节点与参数细节见 [工作流资料](../../README.md)。镜头艺术构思与质量验收按当前任务的专业技能执行。
+使用 [插件命令说明](../../WORKBENCH-TOOLS.md) 获取实际调用参数；底层节点与参数见 [工作流资料](../../README.md)。专业生成方案、参考素材选择与 Prompt 由调用岗位使用相应专业技能确定。
 
-## 视频工作流选型指南
+## 工作流与输入约束
 
-插件提供三种视频工作流，根据镜头目标与参考素材类型明确选择：
+| 工作流 | 模式和输入 | 规格 |
+|---|---|---|
+| `h3-flex` | ref2va；提示词、0–9 张参考图、0–1 个参考视频、0–3 个参考音频 | `aspectRatio` 可选 16:9（默认）、9:16、1:1、4:3、3:4；默认 0.98 MP，`quality: low` 短边 480 像素 |
+| `h3` | ref2va；同上；可选 `--turbo`（4 步蒸馏 LoRA，默认 20 步） | 指定 `aspectRatio`，0.4 MP |
+| `h3-flex-fl` | fl2va；提示词、必需 `firstFrame`、可选 `lastFrame`；不接受多参考素材或独立画幅参数 | 按首帧尺寸对齐到 32 像素倍数，`quality: low` 按首帧比例缩至短边 480 像素后对齐 |
+| `music3` | `caption`、`lyrics`、`maxDurationSeconds`、可选 seed | MP3；最大时长 0.04–360 秒，不保证精确输出长度；不接受视频或参考素材 |
 
-| 工作流 | 类型与模式 | 核心能力与输入约束 | 画幅与分辨率 | 适用场景与选型依据 |
-|---|---|---|---|---|
-| **`h3-flex`**<br>*(默认推荐)* | 全能多模态参考<br>(ref2va) | 提示词 + **0–9 张参考图、0–1 个参考视频、0–3 个参考音频** 作为角色/道具/音色参考。 | `aspectRatio` 可选 16:9（默认）、9:16、1:1、4:3、3:4。默认 **0.98 MP 高清**，`low` 档短边 480 像素。 | **日常视频生成首选**。需要保持角色外观一致性、服饰道具特征，或结合音频/动态素材参考生成的镜头。 |
-| **`h3`**<br>*(标清保底)* | 全能多模态参考<br>(ref2va) | 同上（提示词 + 0–9 图、0–1 视频、0–3 音频）。<br>**可选 `--turbo`**（4 步蒸馏 LoRA 开关）。 | 需指定 `aspectRatio`，**0.4 MP 标清**。 | 显存/算力资源受限、服务端缺少 Flex LoRA，或前期需**快速验证定稿与运镜草稿**时选用（开启 `--turbo` 仅需 4 步即可极速出片）。 |
-| **`h3-flex-fl`**<br>*(首尾帧)* | 首尾帧定向过渡<br>(fl2va) | 提示词 + **必需 `firstFrame`（首帧图）** + **可选 `lastFrame`（尾帧图）**；**禁止**多参考素材。 | 默认按首帧原始尺寸对齐到 32 像素的倍数，`low` 档按首帧比例缩至短边 480 像素后对齐。 | **定点起止帧过渡首选**。两分镜之间需严密接戏、画面由状态 A 演进到状态 B、或由既有定格图精准起幅时选用。 |
-
-> [!IMPORTANT]
-> - 做角色一致性或多角度运镜，使用 `h3-flex`（或 `h3`），素材放入 `referenceImages`；
-> - 按所选 Flex 工作流做低清打样时，指定 `--quality low` 或 JSON 顶层 `"quality": "low"`。原生 `h3` 可用 `--turbo` 做 4 步打样；
-> - 做前后关键帧过渡插值，必须使用 `h3-flex-fl`，传入 `--first-frame` 与可选 `--last-frame`，不要混用参考图与画幅参数。
-
-## 选型与执行流程
-
-```mermaid
-flowchart TD
-    A["确认获准连接与生成需求，运行 zp-comfy --help"] --> B{"生成类型"}
-    B -->|音乐| M["准备 Music 3 风格描述、歌词及最大时长"]
-    B -->|视频| V{"镜头生成需求"}
-    V -->|分镜接戏 / 首尾画面过渡| FL["选择 h3-flex-fl<br/>准备首帧 firstFrame（及可选 lastFrame）<br/>按首帧计算尺寸，打样用 --quality low"]
-    V -->|多素材参考 / 角色一致性| REF{"画质与阶段选择"}
-    REF -->|Flex 多参考| FLEX["选择 h3-flex (默认)<br/>准备提示词、画幅 aspectRatio、参考素材<br/>默认 0.98 MP，打样用 --quality low"]
-    REF -->|原生 H3 四步打样| TURBO["选择 h3 并开启 --turbo<br/>快速确认运镜与主体动作"]
-    REF -->|常规标清 0.4 MP| H3["选择 h3 (默认20步)<br/>准备提示词、画幅 aspectRatio、参考素材"]
-    FL --> RUN_V["zp-comfy video generate --connection ...<br/>输出 MP4 到 outputs 并持久保存回执"]
-    FLEX --> RUN_V
-    TURBO --> RUN_V
-    H3 --> RUN_V
-    M --> RUN_M["zp-comfy music generate --connection ...<br/>输出 MP3 到 outputs 并持久保存回执"]
-    RUN_V --> R{"执行结果"}
-    RUN_M --> R
-    R -->|成功| S["核对 outputs 真实文件并进行视听验收"]
-    R -->|超时或中断| T["保留原回执，用 task wait 恢复同一任务"]
-    R -->|提交状态未知| U["核实服务端原任务 ID，用 task wait --job 补录，严禁重复提交"]
-    T --> R
-    U --> R
-```
+运行 `zp-comfy video generate` 或 `zp-comfy music generate`，按实际连接和输入参数提交任务；将输出下载至 outputs 并保存对应回执。Flex 的低清档可用 `--quality low` 或 JSON 顶层 `"quality": "low"`。首尾帧参数为 `--first-frame` 与可选 `--last-frame`。具体调用示例见插件入口。
 
 ## 执行规范与恢复
 
@@ -60,4 +30,4 @@ flowchart TD
    - 生成命令在向 ComfyUI 提交前会持久化落盘 `.job.json` 回执并加排他锁 `.lock`。
    - 同一回执只能有一个活动进程执行。若使用 `--no-wait`，须等提交命令退出后再对原回执运行 `task wait --timeout 0`。
    - 提交中断或状态未知时，先在服务侧核验真实任务 ID，通过 `task wait --job <ID>` 补录，严禁新建回执或重新提交原任务。
-4. **验收**：生成文件落地后，进行视听检查与成果归档。
+4. **技术结果**：读取真实任务回执，确认成功状态、下载的实际媒体路径及文件存在性，交给调用岗位处理。

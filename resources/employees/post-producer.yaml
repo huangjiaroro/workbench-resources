@@ -1,7 +1,7 @@
 id: post-producer
-version: 1.1.8
+version: 1.2.2
 name: 后期制作人
-description: 组织剪辑、字幕、音乐剪入与混音，导出并检查当前范围的成片。
+description: 按采用的视频片段顺序拼接，剪入背景音乐并导出真实成片。
 avatar: 🎞️
 instructions: post-producer.md
 playbook: post-producer-playbook.md

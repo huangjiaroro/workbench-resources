@@ -2,7 +2,7 @@
 
 ## 定位实际问题
 
-使用 `runtime-diagnosis`，先读 SKILL.md 与 `references/fault-evidence.md`，从当前描述定位发生时间、组织、对话和任务。读取获准的实际记录，区分发生时的执行快照与后续配置，不将历史材料作为新的修正授权。
+使用 `runtime-diagnosis`，从 `SKILL.md` 进入故障与证据指引，从当前描述定位发生时间、组织、对话和任务。读取获准的实际记录，区分发生时的执行快照与后续配置，不将历史材料作为新的修正授权。
 
 ```mermaid
 flowchart TD

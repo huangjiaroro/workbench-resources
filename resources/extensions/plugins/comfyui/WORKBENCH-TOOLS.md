@@ -52,6 +52,6 @@ Music 3 请求使用 workflow=music3、caption、lyrics、maxDurationSeconds、�
 ### 回执与恢复
 命令在提交前持久保存回执并加锁，成功后立即记录原 remoteJobId。中断后用 `zp-comfy task wait --connection <原配置路径> --record work/clip.job.json` 恢复同一个任务；状态查看用 `task get`。提交结果不明明确阻塞，不自动重提；核实原任务 ID 后可在 task wait 中用 `--job` 补录。不要换连接、修改回执或新建记录绕过未知状态。
 
-文件保存到成果目录或本轮 outputs，并完成实际视听检查。工具缺失时报告当前版本环境需修复，由 Workbench 重新准备；不要修改正式插件包或系统工具。
+文件保存到成果目录或本轮 outputs，并确认实际文件与任务回执对应。工具缺失时报告当前版本环境需修复，由 Workbench 重新准备；不要修改正式插件包或系统工具。
 
 H3 长视频要同时设置外层 Windows/宿主命令工具的 `timeoutSeconds: 0` 和 `zp-comfy --timeout 0`。有限时等待到期返回 pending，不代表远端失败。每个回执同时只运行一个命令；若先用 `--no-wait` 提交，须等提交命令退出后再用原回执 `task wait --timeout 0`。等待期间不要并发执行 `task get` 或删除活动锁。

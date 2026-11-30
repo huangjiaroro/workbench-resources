@@ -162,7 +162,8 @@ async function authenticate(operation, directory) {
     report({ state: 'signed-out' }); return 0;
   }
   if (operation !== 'auth-login') throw new Error('未知认证操作');
-  const child = spawn(gh, ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web'], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  // Ask gh to print the code in the format Workbench relays to the desktop.
+  const child = spawn(gh, ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--clipboard=false'], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   let output = '', notified = false;
   const receive = chunk => {
     output = (output + chunk.toString()).slice(-12000);

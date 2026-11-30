@@ -1,10 +1,36 @@
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+
+test('GitHub browser login sends the device code to Workbench without using the clipboard', { skip: process.platform === 'win32' }, (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'github-authentication-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const wrapper = join(root, 'github.mjs');
+  copyFileSync(new URL('../resources/extensions/plugins/github/scripts/github.mjs', import.meta.url), wrapper);
+  mkdirSync(join(root, 'bin'));
+  writeFileSync(join(root, 'bin', 'gh'), `#!/bin/sh
+if [ "$1" = api ]; then
+  echo example-user
+elif [ "$7" = --web ] && [ "$8" = --clipboard=false ]; then
+  echo '! First copy your one-time code: ABCD-EFGH' >&2
+else
+  echo '! One-time code (ABCD-EFGH) copied to clipboard' >&2
+fi
+`, { mode: 0o700 });
+
+  const result = spawnSync(process.execPath, [wrapper, 'auth-login', '--auth-directory', join(root, 'auth')], {
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.stdout.trim().split('\n').map((line) => JSON.parse(line)), [
+    { state: 'pending', url: 'https://github.com/login/device', code: 'ABCD-EFGH' },
+    { state: 'signed-in', login: 'example-user' },
+  ]);
+});
 
 test('GitHub connection clones the selected repo, then fetches without changing the checked out branch', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'github-resource-development-'));

@@ -1,5 +1,11 @@
-version: 5.0.0
+version: 5.1.1
 kinds:
+  task-context:
+    name: 任务共同背景
+    path: tasks/{taskId}/context.md
+  work-order:
+    name: 员工工单
+    path: tasks/{taskId}/work-orders/{workOrderId}.md
   brief:
     name: 作品目标
     path: story/brief/brief.md
@@ -27,9 +33,6 @@ kinds:
   research:
     name: 研究记录
     path: research/{topic}/research.md
-  review:
-    name: 审查记录
-    path: reviews/{subject}/review.md
   asset-registry:
     name: 正式素材登记
     path: assets/asset-registry.json

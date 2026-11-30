@@ -1,6 +1,6 @@
 format: 3
 id: minimax-cli
-version: 1.0.5
+version: 1.0.6
 name: MiniMax CLI
 description: 使用官方 mmx 提供视频、图片、语音、识图、搜索及文本能力。账号按连接隔离，结果统一归档。
 docs: WORKBENCH-TOOLS.md

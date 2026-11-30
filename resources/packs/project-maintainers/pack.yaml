@@ -1,5 +1,5 @@
 id: project-maintainers
-version: 2.3.0
+version: 2.3.1
 workMode: conversations
 name: 项目维护者
 playbook: playbook.md
@@ -9,7 +9,7 @@ employees:
       - id: memory-management
       - id: workbench-resource-authoring
     name: 组织维护负责人
-    definition: { id: organization-maintainer, version: 1.9.0 }
+    definition: { id: organization-maintainer, version: 1.9.1 }
     canDelegate: true
     maintenancePermissions:
       [config.read, config.write, config.admin, diagnosis.read, resource.install]
@@ -22,7 +22,7 @@ employees:
     skills:
       - id: memory-management
     name: 运行诊断员
-    definition: { id: runtime-diagnostician, version: 1.4.0 }
+    definition: { id: runtime-diagnostician, version: 1.4.1 }
     canDelegate: false
     maintenancePermissions: [config.read, diagnosis.read]
   - role: resource-publisher

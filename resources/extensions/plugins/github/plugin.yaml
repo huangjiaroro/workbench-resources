@@ -1,6 +1,6 @@
 format: 3
 id: github
-version: 1.0.1
+version: 1.0.2
 name: GitHub
 description: 使用 Git 和 GitHub CLI 克隆仓库、获取更新、推送分支、创建和检查 PR、查看审查意见及 CI 结果。
 docs: WORKBENCH-TOOLS.md

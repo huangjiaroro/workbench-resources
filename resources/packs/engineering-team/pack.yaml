@@ -1,5 +1,5 @@
 id: engineering-team
-version: 1.1.1
+version: 1.1.2
 workMode: both
 name: 研发工程部
 playbook: playbook.md
@@ -11,7 +11,7 @@ employees:
     name: 技术负责人
     definition:
       id: engineering-lead
-      version: 1.0.1
+      version: 1.0.2
     roleInstructions: role-leader.md
     canDelegate: true
   - role: researcher

@@ -1,26 +1,26 @@
 {
   "sourceRepository": "zero-point-ai",
   "sourceCommit": "9d098cec2bda3aa7f4e2231d87e15922fd56975d",
-  "migration": "Reusable organizational methods; professional source skills and workbench contracts are separately identified in sources/upstream.json; see the human-facing CHANGELOG for changes.",
+  "migration": "Historical source attribution for the resource maintainer. Entries record source provenance rather than current file locations or operational instructions.",
   "files": [
     {
       "source": ".agents/agents/reviewer_worker.md",
-      "target": "resources/extensions/skills/drama-review/references/reviewer.md",
+      "target": "resources/extensions/skills/project-coordination/core/acceptance-and-revision.md",
       "sha256": "2009972660b499419b0123048a3f042fde2f9d8d83edce3a7ea7d830718cc47c"
     },
     {
       "source": ".agents/references/review/story-unit.md",
-      "target": "resources/extensions/skills/drama-review/references/story-unit.md",
+      "target": "resources/extensions/skills/drama-project/library/story-structure/story-mechanisms.md",
       "sha256": "da219ba522726fa33c8011afe0880b50113ad24e94c27b974100bdf53d36d55f"
     },
     {
       "source": ".agents/references/review/video.md",
-      "target": "resources/extensions/skills/drama-review/references/video.md",
+      "target": "resources/extensions/skills/post-production/core/final-delivery.md",
       "sha256": "0deaf97a072b0b90172663803529c93764e5d4494218d86283a12652e5dcba76"
     },
     {
       "source": ".agents/references/review/music.md",
-      "target": "resources/extensions/skills/drama-review/references/music.md",
+      "target": "resources/extensions/skills/music-production/core/listening-and-revision.md",
       "sha256": "54d0e6c67ac1da7c0d4812db660675092d1b7ea6f074e8d550be3e627a19f569"
     },
     {

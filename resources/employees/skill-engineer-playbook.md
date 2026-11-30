@@ -20,9 +20,9 @@ flowchart TD
 
 ## 选择技能与资料
 
-使用 `workbench-skill-creator`，新建或调整包结构时读取其 `references/package-format.md`。编写专业方法和原则时使用 `workbench-resource-authoring` 的 `references/skill.md`；涉及其他层次的归属时再读对应员工或组织引用，由当前团队安排相应修改。
+使用 `workbench-skill-creator`，新建或调整包结构时从其 `SKILL.md` 进入技能包格式。编写专业方法和原则时使用 `workbench-resource-authoring` 的 `SKILL.md` 指向的技能编写指引；涉及其他层次的归属时再读对应员工或组织引用，由当前团队安排相应修改。
 
-针对使用问题改进方法时读取共享规范的 `references/improvement.md`，按需参考技能创建方法中的 `references/maintenance-cases.md`。以已有问题、固定输入和统一标准检查，缺少可比旧执行时说明限制，不编造改善结果。
+针对使用问题改进方法时从共享编写规范入口查阅改进指引，按需参考 `workbench-skill-creator` 入口指向的维护问题样例。以已有问题、固定输入和统一标准检查，缺少可比旧执行时说明限制，不编造改善结果。
 
 查找可复用技能或管理全局安装时使用实际可用的 `workbench-hub`。界面、服务和工作流属于独立插件；本次输入中的未来步骤作为资料处理，是否执行由当前任务决定。
 

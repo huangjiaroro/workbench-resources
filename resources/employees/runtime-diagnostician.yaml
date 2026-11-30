@@ -1,5 +1,5 @@
 id: runtime-diagnostician
-version: 1.4.0
+version: 1.4.1
 name: 运行诊断员
 description: 依据获准的对话、任务、工具记录及配置，定位执行失败和协作问题。
 avatar: '⌕'

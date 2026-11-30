@@ -39,7 +39,7 @@ JSON 请求文件示例（默认采用 `h3-flex`）：
 命令行直接调用：
 ```sh
 zp-comfy video generate --connection <配置路径> --prompt-file work/prompt.txt --duration 8 --ratio 16:9 --reference-image inputs/aria.jpg --download outputs/clip.mp4
-# 或显式指定旧版标清工作流：
+# 或选择标清工作流 h3：
 zp-comfy video generate --connection <配置路径> --workflow h3 --prompt-file work/prompt.txt --duration 8 --ratio 16:9 --reference-image inputs/aria.jpg --download outputs/clip.mp4
 ```
 
@@ -106,7 +106,7 @@ zp-comfy probe --connection <配置路径> --workflow music3
 zp-comfy music generate --connection <配置路径> --caption-file work/caption.txt --lyrics-file work/lyrics.txt --max-duration 60 --seed 12345 --download outputs/music.mp3 --record work/music.job.json
 ```
 
-`caption` 描述风格、人声、配器与编排；`lyrics` 填写歌词，可包含 `[Verse]`、`[Chorus]` 等段落标记，未提供时使用空文本。制作纯音乐时在 caption 明确无歌词、无人声，实际输出仍需试听确认。`maxDurationSeconds` 默认 60，是最大时长而非精确长度，支持 0.04–360 秒。音乐不接受视频画幅、参考素材或 `prompt` 字段。固定输出 MP3 V0。
+`caption` 描述风格、人声、配器与编排；`lyrics` 填写歌词，可包含 `[Verse]`、`[Chorus]` 等段落标记，未提供时使用空文本。制作纯音乐时在 caption 明确无歌词、无人声，空歌词与风格描述不保证实际输出无人声。`maxDurationSeconds` 默认 60，是最大时长而非精确长度，支持 0.04–360 秒。音乐不接受视频画幅、参考素材或 `prompt` 字段。固定输出 MP3 V0。
 
 ---
 
@@ -116,7 +116,7 @@ JSON 请求与直接参数二选一，不能混用；生成命令均支持 seed�
 
 回执在外部提交前落盘，并绑定输入、输出和选定连接；并发使用同一回执会拒绝。已知 remoteJobId 只查询原任务。中断后使用 task wait；网络错误／超时保留原件，不再次提交。提交结果不明时先在原服务核实，再通过 task wait --job <已核实原任务ID> 补录。异常退出留下锁文件时先核对原进程已结束，再处理准确回执的 .lock 文件，不创建新回执重复生成。
 
-包内 workflows/<id>/ 维护 graph、input_bindings、defaults 和输出约束。只采纳工作流指定保存节点的一个结果，拒绝不符的输出格式。probe 只检查节点类型，不证明模型和实际生成已验收。结果需导入媒体库并完成视听检查。
+包内 workflows/<id>/ 维护 graph、input_bindings、defaults 和输出约束。只采纳工作流指定保存节点的一个结果，拒绝不符的输出格式。probe 只检查节点类型，不证明生成成功。实际生成结果以成功回执及对应真实媒体文件为准。
 
 ### 长视频等待与回执锁
 

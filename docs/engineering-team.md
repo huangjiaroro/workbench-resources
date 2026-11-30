@@ -33,7 +33,7 @@
 | 员工身份、个人方法与技能分配 | `resources/employees/<id>.yaml`、`<id>.md`、`<id>-playbook.md` |
 | 专业技能 | `resources/extensions/skills/<skill-id>/SKILL.md` 及其引用资料 |
 
-组织引用独立员工定义，员工定义维护技能清单；组织不重复列专业技能。负责人使用内置 `project-coordination` 与 `memory-management`，工单和共同背景沿用前者的 `references/work-orders.md`。修改前遵守[共享资源编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)。
+组织引用独立员工定义，员工定义维护技能清单；组织不重复列专业技能。负责人使用内置 `project-coordination` 与 `memory-management`，工单和共同背景沿用前者 `SKILL.md` 指向的工单方法。修改前遵守[共享资源编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)。
 
 ## 专业技能
 

@@ -1,5 +1,5 @@
 id: music-studio
-version: 1.7.18
+version: 1.7.19
 workMode: projects
 name: 音乐创作组织
 playbook: playbook.md
@@ -7,16 +7,16 @@ artifactContract: artifacts.yaml
 employees:
   - role: leader
     name: 音乐主创
-    definition: { id: music-producer, version: 1.4.8 }
+    definition: { id: music-producer, version: 1.5.0 }
     roleInstructions: leader.md
     canDelegate: true
   - role: researcher
     name: 创作研究员
-    definition: { id: creative-researcher, version: 1.4.3 }
+    definition: { id: creative-researcher, version: 1.4.4 }
     roleInstructions: researcher.md
     canDelegate: false
   - role: reviewer
     name: 质量审查员
-    definition: { id: quality-reviewer, version: 2.4.8 }
+    definition: { id: quality-reviewer, version: 2.4.9 }
     roleInstructions: reviewer.md
     canDelegate: false

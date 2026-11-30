@@ -2,7 +2,7 @@
 
 本页路径相对于本资源仓库。开发工具使用 `WORKBENCH_APP_ROOT` 指定应用项目，默认读取旁边的 `zero-point-workbench`。
 
-本页供讨论、修改、发布和升级短剧组织时共同引用。专业方法以资源包正文为准，通用工具参数见[资源管理](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/resource-management.md)和[员工与组织广场](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/organization-gallery.md)。本页维护稳定的对应关系与操作原则，不保存逐次发布日志或最新版本表；实际版本从源码、所选 Hub 和本机采用记录分别核实。
+本页面向资源维护者，说明源码、发布及安装采用关系，不属于专业员工的运行指引。专业方法以资源包正文为准，通用工具参数见[资源管理](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/resource-management.md)和[员工与组织广场](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/organization-gallery.md)。实际版本从源码、所选 Hub 和本机采用记录分别核实。
 
 ## 先区分三种对象
 
@@ -16,15 +16,28 @@
 
 使用 `pnpm bundle:pack --no-desktop` 从当前源码生成交付集合；构建先在临时目录校验组织、员工与技能，成功后替换 `dist/short-drama-bundle/` 并生成 ZIP。缺少源码依赖或结构不合法时停止并保留原目录，不沿用旧包内容。正式发布及已有实例更新见[一键同步](#一键同步)。
 
-源码组织版本、员工定义版本、技能开发版本、Hub 正式版本各自管理。例如下载包的 `v5.2.3` 不能用作判断 Hub 组织是否最新的依据；正式版本由 Hub 分配。回取核验正式完整包后按[应用资源约定](../README.md)同步扩展源码，不只手改版本号。
+源码组织版本、员工定义版本、技能开发版本、Hub 正式版本各自管理。源码包版本不作为判断 Hub 正式版本的依据；正式版本由 Hub 分配。回取核验正式完整包后按[应用资源约定](../README.md)同步扩展源码，不只手改版本号。
 
 ## 资源身份：沿用原有发布关系
 
-当前这套组织的发布者为 `huangjiaroro`，Hub 与源码均使用组织标识 **`short-drama`**。员工标识直接使用对应的源码定义标识：`project-lead`、`screenwriter`、`creative-researcher`、`quality-reviewer`、`storyboard-director`、`visual-designer`、`video-producer`、`music-producer`、`post-producer`。发布和核验不添加作者前缀。旧前缀资源保留作历史证据；已有客户端由应用升级迁移来源关系，安装与采用仍使用准确正式包。
+当前这套组织的发布者为 `huangjiaroro`，Hub 组织标识是 **`huangjiaroro-short-drama`**；源码组织标识为 **`short-drama`**。它们不是两个待分别发布的组织。
+
+| 岗位 | 源码员工定义 | 原有 Hub 员工标识 |
+| --- | --- | --- |
+| 主创 | `project-lead` | `huangjiaroro-project-lead` |
+| 编剧 | `screenwriter` | `huangjiaroro-screenwriter` |
+| 创作研究员 | `creative-researcher` | `huangjiaroro-creative-researcher` |
+| 视觉设计师 | `visual-designer` | `huangjiaroro-visual-designer` |
+| 分镜导演 | `storyboard-director` | `huangjiaroro-storyboard-director` |
+| AI 视频制作人 | `video-producer` | `huangjiaroro-video-producer` |
+| 音乐制作人 | `music-producer` | `huangjiaroro-music-producer` |
+| 后期制作人 | `post-producer` | `huangjiaroro-post-producer` |
+
+这些对应关系属于本套已有资源，不是给其他资源自动添加作者前缀的算法。技能和插件按自身实际发布身份核对。
 
 发布前从当前配置的 Hub 列出资源及全部分页，核对来源、发布者、标识、版本历史和本机来源记录。用猜测的标识查询得到 404，不能据此认定资源从未发布；同名卡片也不能证明同一资源。若已有资源的更新预览显示“首次发布”，先核对目标身份与历史匹配，避免创建平行模板。
 
-本机原组织实例 ID 为 `499670ff-bb66-41fe-b389-091cbd0dc368`，只用于定位这台机器已有的组织，不进入分发包，其他用户也不使用这个实例 ID。本机 `sourceId` 同样不能作为跨机器身份；实际来源和信任信息从工作台读取，不在文档中保存令牌。
+本机组织实例 ID 只用于定位该机器已有组织，不进入分发包。本机 `sourceId` 同样不能作为跨机器身份；实际来源和信任信息从工作台读取，不在文档中保存令牌。
 
 ## 修改内容放在哪里
 
@@ -35,7 +48,7 @@
 | 各岗位在本组织中的职责 | `resources/packs/short-drama/{role}.md`，例如 [director.md](../resources/packs/short-drama/director.md) |
 | 产物目录约定 | [artifacts.yaml](../resources/packs/short-drama/artifacts.yaml) |
 | 员工通用身份、个人方法与默认技能清单 | `resources/employees/{定义标识}.yaml` 及其引用的 Markdown |
-| 故事构思、创作与专业审核 | `drama-project`、`drama-writing`、`story-ideation`、`drama-review`（本组织实际安装清单以 `pack.yaml` 为准） |
+| 故事构思、创作与专业审核 | `drama-project`、`drama-writing`、`story-ideation`（本组织实际安装清单以 `pack.yaml` 为准） |
 | 导演四份成果设计、视频制作、后期 | `director-planning`、[video-shot-generation（含 Prompt 编译）](../resources/extensions/skills/video-shot-generation/SKILL.md)、[post-production](../resources/extensions/skills/post-production/SKILL.md) |
 
 完整依赖以组织和员工定义为准，表格不是额外的安装清单。组织管分工与交接，员工管身份和个人工作方式，技能管专业方法；同一规则在所属位置维护，其他位置引用。修改前按[资源编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)检查归属。
@@ -48,9 +61,9 @@
 
 ## 日常讨论的共同理解
 
-主创与用户共创、定方向和委派。编剧完成单集设计、正文与 State 后自检，导演完成画面规划后自检，随后均由主创直接验收并决定采用。有具体问题需要独立专业判断或用户要求复核时，主创再委派质量审查员。原作者负责返修，主创验收修订。完整方法以[组织 PLAYBOOK](../resources/packs/short-drama/playbook.md)为准。
+主创与用户共创、定方向和委派。编剧完成单集设计、正文与 State 后自检，导演完成画面规划后自检，随后均由主创直接验收并决定采用。有具体问题需要额外专业意见时，主创委派合适的专业员工定向分析。原作者负责返修，主创验收修订。完整方法以[组织 PLAYBOOK](../resources/packs/short-drama/playbook.md)为准。
 
-工单与共同背景由[项目协作技能](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/project-coordination/references/work-orders.md)维护必要上下文，具体专业方案交作者发展，保留用户决定与团队采用方案的真实来源。编剧的整体开发和单集阶段分别以 [drama-project](../resources/extensions/skills/drama-project/SKILL.md)、[drama-writing](../resources/extensions/skills/drama-writing/SKILL.md) 为准，导演总体、表演、镜头与 BGM 统一以 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 为准；按各技能明确的阶段依赖、阅读及复用规则执行，不要求全包通读或逐场重读，阶段方法和设计深度不在工单复制。
+工单与共同背景由`project-coordination` 技能指导，维护必要上下文，具体专业方案交作者发展，保留用户决定与团队采用方案的真实来源。编剧的整体开发和单集阶段分别以 [drama-project](../resources/extensions/skills/drama-project/SKILL.md)、[drama-writing](../resources/extensions/skills/drama-writing/SKILL.md) 为准，导演总体、表演、镜头与 BGM 统一以 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 为准；按各技能明确的阶段依赖、阅读及复用规则执行，不要求全包通读或逐场重读，阶段方法和设计深度不在工单复制。
 
 | 成果 | 负责人和用途 |
 | --- | --- |
@@ -58,13 +71,15 @@
 | `episode-design` | 编剧交付的单集戏剧设计，与正文和 State 一并交接。导演按需读取已有设计以理解人物意图、潜台词与场景目的。剧情事实以有效正文为准 |
 | `director-plan` / `performance-plan` / `shot-plan` / `bgm-plan` | 分镜导演交付的四份视听设计文件；导演切点在镜头规划内；画面规划自检后交主创验收，无需等待 BGM；局部返修只更新受影响内容 |
 | `video-production` / `clip-prompt` | 视频制作人维护 production.json 当前 Clip 顺序、Shot 覆盖及取用范围；各 Clip 目录保存正式视频、实际 Prompt 和必要关键帧 |
-| `music-track` | 按需要承接 bgm-plan 的配乐意图，结合当前实际画面制作、试听并记录音乐版本；由后期按真实时序剪入和混音，不强制每 Shot 一首 |
+| `music-track` | 按需要承接 bgm-plan 的配乐意图，结合当前实际时序生成配乐并记录音乐版本；由后期按真实时序剪入和混音，不强制每 Shot 一首 |
+
+常规成片依据当前 Production 顺序拼接并按 BGM 规划混音，核对实际文件、时长和采用范围。关键帧逐 Clip 抽取与登记，生成前按需读取；不安排逐段或成片视听验收。
 
 Shot 是连续摄影镜头，素材 Clip ID 属于视频制作人。导演按叙事与表演需要决定镜头边界，制作人按实际模型能力安排技术生成并独立索引；技术执行不修改已审定的导演设计，需要改变时交回导演修订。
 
-表演与素材兼容的相邻 Shot 优先合并生成，受组织制作长度和真实工具能力限制时再作技术拆分；具体长度要求见[导演、视频与后期交接](../resources/packs/short-drama/playbook.md#导演视频与后期交接)。本组织出图优先员工原生能力，受限后使用获准插件，具体顺序见[制作插件选择](../resources/packs/short-drama/playbook.md#制作插件选择)。
+优先保持单个 Shot 完整，表演与素材兼容的相邻 Shot 可合并生成；超出实际模型能力时合理技术拆分，完整覆盖导演方案。技术长度以 `video-shot-generation` 模型适配方法和真实工具能力为准。本组织出图优先员工原生能力，受限后使用获准插件，具体顺序见[制作插件选择](../resources/packs/short-drama/playbook.md#制作插件选择)。
 
-本页只作沟通摘要，字段格式分别由 [导演 Shot 设计](../resources/extensions/skills/director-planning/assets/shot-plan-template.md)和[制作记录](../resources/extensions/skills/video-shot-generation/references/production/shot-execution.md)维护，不另建一套字段或审核阶段。
+本页只作沟通摘要，正式产物的专业结构与记录方法分别由 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 和 [video-shot-generation](../resources/extensions/skills/video-shot-generation/SKILL.md) 的技能入口导航。
 
 ## 一键同步
 
