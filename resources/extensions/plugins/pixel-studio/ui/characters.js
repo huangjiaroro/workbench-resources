@@ -5,6 +5,7 @@
   const art = {};
 
   function load(refresh) {
+    window.PixelStudioWebM?.load(refresh);
     if (!sources?.team) return;
     const image = new Image();
     image.addEventListener('load', refresh);
@@ -199,17 +200,19 @@
     }
 
     const bounce = options.highFiveLift ?? 0;
-    const height = atDesk || seatedNoodles ? 64 : 66;
+    const height = atDesk || seatedNoodles ? 78 : 76;
     const shift = walking && animated ? stride * 0.7 : 0;
-    const drawn = sprite(ctx, appearance, x, y - bob - bounce, height, shift, tilt);
+    const webm = window.PixelStudioWebM?.draw(ctx, member, x, y, height, animated, options, time) || false;
+    member.webmActive = webm;
+    const drawn = webm || sprite(ctx, appearance, x, y - bob - bounce, height, shift, tilt);
     if (!drawn) {
       oval(ctx, x, y - 25 - bob - bounce, 16, 18, color);
       text(ctx, Array.from(employee.name)[0] ?? '•', x, y - 20 - bob - bounce, '#fff', 14);
     }
 
-    if (reading) drawOpenBook(ctx, x, y - bob, phase, animated);
-    if (seatedNoodles) drawChopsticks(ctx, x, y - bob, phase, animated, member.loungeSide ?? 'left');
-    if (drinking) drawCoffeeHold(ctx, x, y - bob, phase, animated);
+    if (!webm && reading) drawOpenBook(ctx, x, y - bob, phase, animated);
+    if (!webm && seatedNoodles) drawChopsticks(ctx, x, y - bob, phase, animated, member.loungeSide ?? 'left');
+    if (!webm && drinking) drawCoffeeHold(ctx, x, y - bob, phase, animated);
 
     if (atDesk && employee.status === 'queued') {
       for (let i = 0; i < 3; i++) {
@@ -223,12 +226,12 @@
       ctx.globalAlpha = alpha;
     }
 
-    if (options.highFiveSide) {
+    if (!webm && options.highFiveSide) {
       oval(ctx, x + options.highFiveSide * 15, y - 35 - bounce, 3.4, 3.4, '#f6d5be');
     }
 
     ctx.restore();
-    return {x: x - 24, y: y - height - 4 - bounce, width: 48, height: height + 6};
+    return {x: x - 28, y: y - height - 4 - bounce, width: 56, height: height + 6};
   }
 
   function drawHandoffEffect(ctx, x, y, progress) {

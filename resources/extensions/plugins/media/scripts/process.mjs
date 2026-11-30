@@ -11,11 +11,13 @@ export async function run(file,args,{timeoutMs=300000}={}){
     if(stderr.length>200_000)stderr=stderr.slice(-200_000);
   };
   child.stdout.on('data',b=>collect('stdout',b));child.stderr.on('data',b=>collect('stderr',b));
-  const cancel=()=>child.kill();process.once('SIGINT',cancel);process.once('SIGTERM',cancel);
+  let cancelled=false;
+  const cancel=()=>{cancelled=true;child.kill();};process.once('SIGINT',cancel);process.once('SIGTERM',cancel);
   let timedOut=false;
   const timer=timeoutMs===0?null:setTimeout(()=>{timedOut=true;child.kill();},timeoutMs);
   try{
     const code=await new Promise((accept,reject)=>{child.once('error',reject);child.once('close',accept);});
+    if(cancelled){const error=new Error('媒体操作已取消');error.code='MEDIA_CANCELLED';throw error;}
     if(timedOut)throw new Error(`${file.split(/[\\/]/).at(-1)} timed out after ${timeoutMs} ms: ${stderr.slice(-6000)}`);
     if(code!==0||overflow)throw new Error(`${file.split(/[\\/]/).at(-1)} failed (${code}): ${stderr.slice(-6000)}`);
     return {stdout,stderr};

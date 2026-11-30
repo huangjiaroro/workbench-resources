@@ -1,6 +1,6 @@
 ---
 name: media-inspection
-description: 读取获准媒体的实际参数，按指定时间抽帧或提取音频，保存来源哈希与检查范围。
+description: 读取获准媒体的实际参数，按指定时间抽帧、提取音频、生成图片缩略及总览，保存来源哈希与检查范围。
 metadata:
   display_name: 媒体检查
 ---
@@ -16,3 +16,9 @@ metadata:
 5. 抽帧、提取音频或读取媒体信息任务以真实派生文件和结果记录交付。仅当调用任务需要观察实际内容时，才使用获准的看图、播放或听音能力；技术操作成功不代表已经观察内容。
 
 工具缺失或损坏交由插件维护页修复，不全盘搜索 FFmpeg、不修改系统环境。专业连续性、创作或音乐判断继续使用相应独立技能。
+
+## 缩略图与总览
+
+`wb-media thumbnail --input <参数 JSON 绝对路径> --output-dir <outputs 绝对路径>` 支持 `paths`（原图绝对路径列表）和 `maxEdge`（默认 768）；`wb-media compose-images` 使用相同 CLI 参数，JSON 中 `images` 为按需排序的路径或 `{path,label}` 对象，按实际需要传 `columns` / `maxEdge`。使用回执中的真实输出路径，保留来源。视频 `inspect` 同次传 `contactSheet:true`、`thumbnailMaxEdge:768` 与非空 `frameTimes`，直接取得实际时间标注的总览及每帧缩略图，原始帧照常保留。员工按实际专业需要自主决定是否查看、选择何种图片；总览不是单帧参考输入，技术派生不等于观察或验收。
+
+合法尾部时间点若无更晚的帧，工具回退至真实末帧，按 `actualSeconds` 使用并保留 `selection`。回执若有 `derivativeWarnings`，保留成功原帧及已有派生，缺失的缩略图/总览按需单独补齐，不因派生失败重抽或否定原始成果；不得登记未返回的派生路径。

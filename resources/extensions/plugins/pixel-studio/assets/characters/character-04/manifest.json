@@ -1,0 +1,155 @@
+{
+  "format": 1,
+  "canvas": [
+    192,
+    272
+  ],
+  "anchor": [
+    96,
+    250
+  ],
+  "characterHeight": 230,
+  "fps": 24,
+  "actions": {
+    "idle": {
+      "path": "idle.webm",
+      "loop": true,
+      "durationSeconds": 3.0
+    },
+    "walk": {
+      "path": "walk.webm",
+      "loop": true,
+      "durationSeconds": 1.0
+    },
+    "typing": {
+      "path": "typing.webm",
+      "loop": true,
+      "durationSeconds": 2.0
+    },
+    "seated-idle": {
+      "path": "seated-idle.webm",
+      "loop": true,
+      "durationSeconds": 3.0
+    },
+    "sit-down": {
+      "path": "sit-down.webm",
+      "loop": false,
+      "durationSeconds": 0.6667
+    },
+    "stand-up": {
+      "path": "stand-up.webm",
+      "loop": false,
+      "durationSeconds": 0.6667
+    },
+    "think": {
+      "path": "think.webm",
+      "loop": true,
+      "durationSeconds": 3.0
+    },
+    "reading-start": {
+      "path": "reading-start.webm",
+      "loop": false,
+      "durationSeconds": 0.7917
+    },
+    "reading": {
+      "path": "reading.webm",
+      "loop": true,
+      "durationSeconds": 3.0
+    },
+    "reading-end": {
+      "path": "reading-end.webm",
+      "loop": false,
+      "durationSeconds": 0.7917
+    },
+    "coffee-start": {
+      "path": "coffee-start.webm",
+      "loop": false,
+      "durationSeconds": 0.7917
+    },
+    "coffee": {
+      "path": "coffee.webm",
+      "loop": true,
+      "durationSeconds": 3.0
+    },
+    "coffee-end": {
+      "path": "coffee-end.webm",
+      "loop": false,
+      "durationSeconds": 0.7917
+    },
+    "noodles-start": {
+      "path": "noodles-start.webm",
+      "loop": false,
+      "durationSeconds": 0.7917
+    },
+    "noodles": {
+      "path": "noodles.webm",
+      "loop": true,
+      "durationSeconds": 3.0
+    },
+    "noodles-end": {
+      "path": "noodles-end.webm",
+      "loop": false,
+      "durationSeconds": 0.7917
+    },
+    "stretch": {
+      "path": "stretch.webm",
+      "loop": false,
+      "durationSeconds": 1.5833
+    },
+    "yawn": {
+      "path": "yawn.webm",
+      "loop": false,
+      "durationSeconds": 1.7917
+    },
+    "sleepy": {
+      "path": "sleepy.webm",
+      "loop": true,
+      "durationSeconds": 2.5
+    },
+    "wave": {
+      "path": "wave.webm",
+      "loop": false,
+      "durationSeconds": 1.4167
+    },
+    "nod": {
+      "path": "nod.webm",
+      "loop": false,
+      "durationSeconds": 1.2083
+    },
+    "chat": {
+      "path": "chat.webm",
+      "loop": true,
+      "durationSeconds": 2.0
+    },
+    "happy": {
+      "path": "happy.webm",
+      "loop": false,
+      "durationSeconds": 1.5833
+    },
+    "confused": {
+      "path": "confused.webm",
+      "loop": false,
+      "durationSeconds": 1.5833
+    },
+    "sad": {
+      "path": "sad.webm",
+      "loop": false,
+      "durationSeconds": 1.7917
+    },
+    "surprised": {
+      "path": "surprised.webm",
+      "loop": false,
+      "durationSeconds": 1.2083
+    },
+    "celebrate": {
+      "path": "celebrate.webm",
+      "loop": false,
+      "durationSeconds": 1.7917
+    },
+    "highfive": {
+      "path": "highfive.webm",
+      "loop": false,
+      "durationSeconds": 1.4583
+    }
+  }
+}

@@ -1,5 +1,5 @@
 id: short-drama
-version: 5.8.12
+version: 5.8.16
 workMode: projects
 name: 短剧创作组织
 playbook: playbook.md
@@ -36,7 +36,7 @@ employees:
   name: 视觉设计师
   definition:
     id: visual-designer
-    version: 1.3.1
+    version: 1.3.2
   roleInstructions: visual.md
   canDelegate: false
 - role: director
@@ -50,7 +50,7 @@ employees:
   name: AI 视频制作人
   definition:
     id: video-producer
-    version: 2.6.2
+    version: 2.6.3
   roleInstructions: video.md
   canDelegate: false
 - role: music

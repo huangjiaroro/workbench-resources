@@ -1,6 +1,6 @@
 # 媒体插件
 
-提供 `wb-media inspect`、`wb-media assemble`、`wb-media mix-bgm` 与 `wb-media mix-audio`，组织启用后所有成员可发现两个配套技能，工具与技能随父插件统一版本。
+提供 `wb-media inspect`、`wb-media assemble`、`wb-media mix-bgm` 、`wb-media mix-audio`、`wb-media thumbnail` 与 `wb-media compose-images`，组织启用后所有成员可发现两个配套技能，工具与技能随父插件统一版本。
 
 检查输入：`{"path":"实际获准绝对路径","frameTimes":[0,1.5],"extractAudio":true}`。frameTimes 最多 60 个，必须在实际视频时长内；静态图像或纯音频不指定 frameTimes。extractAudio 需要实际音轨，提取第一条音轨到 PCM WAV。返回来源 SHA-256、实际媒体参数、请求及实际源帧时间、图片/音频路径和各自产物哈希。可选 `audioRange:{"startSeconds":1,"endSeconds":2.5}`，仅与 extractAudio:true 一起使用，按第一条音轨的相对时间裁取 WAV。多音轨选择、字幕、声音语义和全片动态检查未实现。
 
@@ -23,3 +23,13 @@
 ```json
 {"videoPath":"采用视频绝对路径","tracks":[{"path":"来源音频或视频绝对路径","startSeconds":2,"durationSeconds":1.5,"sourceStartSeconds":0,"mode":"replace","gain":1,"fadeSeconds":0}]}
 ```
+
+## 图片缩略及聚合
+
+- `wb-media thumbnail` 输入 `{"paths":["原图绝对路径"],"maxEdge":768}`：1–200 张 PNG/JPEG/WebP/BMP/TIFF/GIF，maxEdge 为 64–2048（默认 768），保持比例、无裁剪、不放大原图，输出独立 JPEG（动态图片只取首帧）。透明内容不保留 alpha。每项返回 source 与 thumbnail（实际文件、尺寸、哈希）。
+- `wb-media compose-images` 输入 `{"images":[{"path":"原图绝对路径","label":"CHAR-01"}],"maxEdge":3072}`：1–200 张，支持直接路径字符串或 path/label 对象，按输入顺序布局，默认自动列数，可选 `columns`；总览最大边 256–4096（默认 3072），过密布局拒绝。保持比例、留边不裁剪。JPEG 总览的标签使用内置 ASCII 位图字体，支持编号、英文、数字和常用分隔符；中文等完整标签保留在回执中，图上使用序号及可显示部分，避免依赖宿主字体。回执包含每项 source、label、displayLabel、cell 与实际 output、布局及哈希。
+- `inspect` 新增可选 `contactSheet:true` 和 `thumbnailMaxEdge:768`，与非空 frameTimes 一起使用，原有调用不变。`frames[].path` 保留独立原始 PNG；缩略图附在 `frames[].thumbnail`；`contactSheet.output` 指向汇总 JPEG，标签为实际抽帧时间而非计划时间。所有派生文件位于该次调用 outputs，工作岗位根据回执保存或引用需要的文件，不覆盖原图。
+- 抽帧优先返回不早于请求的第一帧；如果合法请求落在真实末帧之后，回退到最后一个可解码帧，`selection: "last-frame-fallback"` 标记该情况，保留实际时间与请求时间。超出媒体时长的请求仍拒绝。
+- 原始抽帧成功后，缩略图或总览的单独失败记入 `derivativeWarnings`，包含类型、错误及相关源帧（如有）。原始帧及其他成功派生仍随正常 result 返回；只登记存在且对应的成功输出，缺失派生可通过独立命令补齐，无需重抽原始帧。取消操作、核心抽帧或来源校验失败仍作为失败返回。
+
+以上是确定性媒体操作，不涉及生成模型、图片内容分析或强制自检；总览不是单帧参考图。

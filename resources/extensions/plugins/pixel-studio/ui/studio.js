@@ -84,6 +84,7 @@
         prev = p;
       }
     }
+    if (clean.length && !member.path?.length) member.departAt = elapsed + (window.PixelStudioWebM?.departureDelay(member) || 0);
     member.path = clean;
   }
 
@@ -135,6 +136,7 @@
     member.vx = 0;
     member.vy = 0;
     member.path = [];
+    member.departAt = 0;
     member.activity = 'home';
     member.restroomPhase = null;
     member.loungeSide = null;
@@ -211,6 +213,7 @@
   }
 
   function stepPath(member, dt, speed) {
+    if (member.path.length && elapsed < (member.departAt || 0)) return;
     let remaining = 0;
     for (let i = 0; i < member.path.length; i++) {
       const prev = i === 0 ? member : member.path[i - 1];
@@ -500,6 +503,7 @@
   }
 
   function paint() {
+    window.PixelStudioWebM?.begin();
     if (!initialized) return;
     const z = scene.zones();
     const list = [...members.values()];
@@ -561,8 +565,8 @@
           : {kind: 'rest', progress: 0};
         const hideCup = idleMood.kind === 'sip' && idleMood.progress > 0.05;
         scene.drawDeskForeground(ctx, item.desk.x, item.desk.y, running, elapsed, animated(), hideCup);
-        if (running) drawTypingHands(ctx, item.desk.x, item.desk.y, elapsed, animated());
-        else if (seated) drawDeskIdleAction(ctx, item.desk.x, item.desk.y, idleMood, animated());
+        if (running && !seated?.webmActive) drawTypingHands(ctx, item.desk.x, item.desk.y, elapsed, animated());
+        else if (seated && !seated.webmActive) drawDeskIdleAction(ctx, item.desk.x, item.desk.y, idleMood, animated());
         const owner = memberBySlot.get(item.slot);
         if (owner) drawDeskNameplate(owner, owner.employee.id === (focusedId ?? hoveredId));
       } else {
@@ -590,6 +594,7 @@
       drawHandoffEffect(ctx, handoffPos.x, handoffPos.y - clapLift, clapProgress);
     }
 
+    window.PixelStudioWebM?.end();
     updateHover();
     const highlighted = members.get(focusedId ?? hoveredId);
     for (const m of list) if (m !== highlighted) drawBubble(m, false);
@@ -633,6 +638,7 @@
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
     lastPaint = 0;
+    if (!animated() || document.hidden) window.PixelStudioWebM?.stop();
     if (!animated()) {
       handoff = null;
       handoffQueue.length = 0;
@@ -804,11 +810,13 @@
     new ResizeObserver(fitRoom).observe(roomScroll);
   }
   window.addEventListener('pagehide', () => {
+    window.PixelStudioWebM?.stop();
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
   });
   window.addEventListener('pageshow', syncAnimation);
 
+  scene.onArtReady?.(() => { if (initialized && !active()) paint(); });
   load(paint);
   syncAnimation();
   window.workbench.onData(syncEmployees);

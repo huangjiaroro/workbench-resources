@@ -81,6 +81,22 @@
     };
   }
 
+  const office = {};
+  const officeSource = window.PixelStudioOfficeArt || {};
+  let artVersion = 0;
+  const artListeners = new Set();
+  for (const [name, src] of Object.entries(officeSource)) {
+    const image = new Image(); image.onload = () => { artVersion++; for(const callback of artListeners)callback(); }; image.src = src; office[name] = image;
+  }
+  function artReady(name) { return !!office[name]?.naturalWidth; }
+  function artPanel(ctx, name, x, y, w, h, label) {
+    if (!artReady(name)) return false;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x,y,w,h,11);ctx.clip();
+    ctx.drawImage(office[name],x,y,w,h);
+    const shade=ctx.createLinearGradient(0,y,0,y+35);shade.addColorStop(0,'rgba(7,12,20,.83)');shade.addColorStop(1,'rgba(7,12,20,0)');ctx.fillStyle=shade;ctx.fillRect(x,y,w,35);
+    ctx.restore();strokeBox(ctx,x,y,w,h,11,'#71604c',1);
+    text(ctx,label,x+w/2,y+17,'#f0dfc5',11.5);return true;
+  }
   function drawWindow(ctx, x, y, w) {
     box(ctx, x, y, w, 56, 9, '#273448');
     box(ctx, x + 4, y + 4, w - 8, 48, 6, '#0f1c2e');
@@ -131,18 +147,20 @@
   }
 
   function drawDeskStatic(ctx, x, y) {
-    box(ctx, x - 78, y - 58, 156, 92, 12, 'rgba(22, 30, 44, 0.55)');
-    strokeBox(ctx, x - 78, y - 58, 156, 92, 12, '#232e42', 1);
+    const rug = ctx.createLinearGradient(0,y-58,0,y+34);rug.addColorStop(0,'rgba(87,77,65,.67)');rug.addColorStop(1,'rgba(27,34,43,.85)');
+    box(ctx,x-78,y-58,156,92,12,rug);strokeBox(ctx,x-78,y-58,156,92,12,'#79634e',1);strokeBox(ctx,x-74,y-54,148,84,10,'rgba(207,171,119,.19)',1);
     drawChairBack(ctx, x, y);
   }
 
   function drawDeskForeground(ctx, x, y, running, time, animated, hideCup = false) {
     oval(ctx, x, y + 10, 60, 6.5, 'rgba(0,0,0,0.36)');
-    box(ctx, x - 58, y - 6, 7, 17, 3, '#1f2736');
-    box(ctx, x + 51, y - 6, 7, 17, 3, '#1f2736');
-    box(ctx, x - 67, y - 12, 134, 9, 3.5, '#293344');
-    box(ctx, x - 71, y - 20, 142, 10, 4, '#3b485e');
-    box(ctx, x - 67, y - 20, 134, 2.2, 1.5, '#50607c');
+    box(ctx,x-64,y-10,21,24,3,'#42362f');box(ctx,x+43,y-10,21,24,3,'#42362f');
+    for(const lx of [x-62,x+45]){for(let i=0;i<3;i++){box(ctx,lx,y-7+i*6,17,5,1,'#62513f');box(ctx,lx+6,y-5+i*6,5,1,0.5,'#b4a18a');}}
+    box(ctx,x-67,y-12,134,9,3.5,'#493b30');
+    const tabletop=ctx.createLinearGradient(0,y-20,0,y-10);tabletop.addColorStop(0,'#c5a174');tabletop.addColorStop(.25,'#94724f');tabletop.addColorStop(1,'#523b2e');
+    box(ctx,x-71,y-20,142,10,4,tabletop);
+    box(ctx,x-67,y-20,134,1.6,1,'#e7bd83');
+    for(let i=0;i<4;i++){box(ctx,x-67+i*33,y-16,29,.5,.2,'rgba(255,222,178,.13)');}
     // Desk mat centered in front of the employee
     box(ctx, x - 34, y - 18, 68, 6.5, 2, '#1d2533');
 
@@ -171,7 +189,8 @@
     box(ctx, x + 47, y - 21, 10, 3, 1.5, '#475569');
     box(ctx, x + 51, y - 33, 2.5, 12, 1, '#586780');
     box(ctx, x + 43, y - 36, 12, 5, 2.5, '#8b6f47');
-    if (running) {
+    {
+      const lamp=ctx.createRadialGradient(x+47,y-30,2,x+47,y-30,24);lamp.addColorStop(0,'rgba(255,202,120,.26)');lamp.addColorStop(1,'rgba(255,202,120,0)');ctx.fillStyle=lamp;ctx.fillRect(x+23,y-54,48,48);
       oval(ctx, x + 47, y - 29, 11, 6, 'rgba(251, 191, 36, 0.14)');
       box(ctx, x + 46, y - 32, 6.5, 1.8, 1, '#fde68a');
     }
@@ -262,12 +281,13 @@
   function drawRestroomDynamic(ctx, z, doorOpen, occupied) {
     const top = z.top;
     // WC status LED inside top-bar WC plaque
-    oval(ctx, 719, top + 16, 3, 3, occupied ? '#f87171' : '#34d399');
-    if (occupied) oval(ctx, 719, top + 16, 6, 6, 'rgba(248, 113, 113, 0.25)');
+    oval(ctx, artReady('restroom')?767:719, top + 16, 3, 3, occupied ? '#f87171' : '#34d399');
+    if (occupied) oval(ctx, artReady('restroom')?767:719, top + 16, 6, 6, 'rgba(248, 113, 113, 0.25)');
 
     const {x, y, w, h} = z.door;
     const leafW = Math.max(7, w * (1 - doorOpen * 0.84));
     const leftX = x - w / 2;
+    if(artReady('door')) {ctx.drawImage(office.door,leftX,y-h,leafW,h);return;}
     box(ctx, leftX, y - h, leafW, h, 3, '#2d394d');
     strokeBox(ctx, leftX, y - h, leafW, h, 3, '#44546e', 1);
     if (leafW > 18) {
@@ -305,13 +325,15 @@
     const ctx = canvas.getContext('2d');
     const background = document.createElement('canvas');
     const bg = background.getContext('2d');
-    let height = 0, scale = 1;
+    let height = 0, scale = 1, lastArtVersion = -1, lastSlots = 0;
 
     function resize(slots) {
+      lastSlots = slots;
       const rows = Math.max(MIN_ROWS, Math.ceil(slots / COLUMNS));
       const nextHeight = WALL_H + rows * ROW_HEIGHT + 18;
       const nextScale = Math.min(window.devicePixelRatio || 1, 2);
-      if (height === nextHeight && scale === nextScale) return false;
+      if (height === nextHeight && scale === nextScale && lastArtVersion === artVersion) return false;
+      lastArtVersion = artVersion;
       const layoutChanged = height !== nextHeight;
       height = nextHeight;
       scale = nextScale;
@@ -345,10 +367,15 @@
         bg.fillRect(556, y + 24, WIDTH - 556, 2);
       }
 
+      if(artReady('floor')) {
+        for(let y=WALL_H;y<height;y+=256){for(let x=0;x<WIDTH;x+=256)bg.drawImage(office.floor,x,y,256,256);}
+        bg.fillStyle='rgba(17,24,37,.22)';bg.fillRect(0,WALL_H,WIDTH,height-WALL_H);
+        for(const x of [AISLE_MID,AISLE_MAIN]){bg.fillStyle='rgba(20,32,48,.24)';bg.fillRect(x-15,WALL_H,30,height-WALL_H);}
+      }
       bg.fillStyle = '#283449';
       bg.fillRect(0, WALL_H - 3, WIDTH, 3);
-      drawWindow(bg, 40, 14, 166);
-      drawWindow(bg, 246, 14, 166);
+      if(artReady('wall')){bg.drawImage(office.wall,10,34,490,262,0,0,450,WALL_H-3);}
+      else {drawWindow(bg,40,14,166);drawWindow(bg,246,14,166);}
 
       box(bg, 456, 18, 114, 38, 7, '#1d2738');
       strokeBox(bg, 456, 18, 114, 38, 7, '#32425c', 1);
@@ -367,14 +394,16 @@
       }
 
       const z = zones(height);
-      drawLibrary(bg, z.library);
-      drawLounge(bg, z.lounge);
-      drawRestroomStatic(bg, z.restroom);
-      drawCafe(bg, z.cafe, height);
+      if(!artPanel(bg,'library',566,z.library.top,236,154,'图书角'))drawLibrary(bg,z.library);
+      if(!artPanel(bg,'lounge',566,z.lounge.top,236,158,'休息区'))drawLounge(bg,z.lounge);
+      if(!artPanel(bg,'restroom',566,z.restroom.top,236,146,'洗手间 · WC'))drawRestroomStatic(bg,z.restroom);
+      else {const {x,y,w,h}=z.restroom.door;box(bg,x-w/2-4,y-h-4,w+8,h+6,4,'#392d28');box(bg,x-w/2,y-h,w,h,3,'#0b1017');}
+      if(!artPanel(bg,'cafe',566,z.cafe.top,236,height-16-z.cafe.top,'咖啡角'))drawCafe(bg,z.cafe,height);
       return layoutChanged;
     }
 
     function drawBase(time, animated, state) {
+      if(lastArtVersion!==artVersion)resize(lastSlots);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(background, 0, 0);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -419,6 +448,7 @@
       drawBase,
       drawDeskForeground,
       drawRestroomDynamic,
+      onArtReady: fn => artListeners.add(fn),
       zones: () => zones(height),
       height: () => height,
     };

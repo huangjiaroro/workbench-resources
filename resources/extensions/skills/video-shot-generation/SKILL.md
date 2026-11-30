@@ -2,7 +2,7 @@
 name: video-shot-generation
 description: 依据已采用的导演方案完成技术 Clip 规划、生成方案、视频 Prompt 编译、实际生成、关键帧与制作交接。
 metadata:
-  version: 1.4.6
+  version: 1.4.7
   display_name: AI 视频制作
 ---
 
@@ -16,7 +16,7 @@ metadata:
 
 **制作连续性禁令：**禁止为减少生成次数或填满技术时长而合并不具备实际生成兼容性的 Shot；禁止将未成立或未确认的实际依赖状态当作既成事实；禁止将计划切点、技术取用区间或生成回执冒充实际观察结论。
 
-**常规生成禁令：**禁止在视频生成结束后自行读图、播放视频或试听进行内容自检；关键帧仅在后续当前 Clip 的 B 阶段确有实际状态依赖时选择性查看。
+**媒体观察：**提供关键帧总览、缩略图及独立高清帧，员工按实际专业需要自主决定是否查看、何时查看及选用哪种图片；不设置固定的读图、自检或审核流程。观察与技术登记分别判断。
 
 输入为工单、产物契约、director-plan、performance-plan、shot-plan、asset-registry，以及已有 Production（如有）。导演三份成果是专业依据；原文存在具体缺漏或矛盾才定向回查 Script，不通读完整剧本，不以 BGM 为生成依赖。
 
@@ -28,11 +28,11 @@ metadata:
 | B 当前 Clip 生成方案 | [连续性](core/continuity.md)、[生成策略](core/generation-strategy.md) | A、导演成果、正式资产、实际状态与模型能力；重建当前画面、确认实际依赖状态、确定参考输入与生成模式 |
 | C Prompt 编译 | [画面与时序](core/visual-prompt.md)、[对白与声音](core/dialogue-and-sound.md) | B、对应模型适配方法；可执行的完整 Prompt 与实际输入 |
 | D 实际生成 | 当前插件说明及[媒体交付](core/media-delivery.md) | C；当前 Clip 真实输出 |
-| E 抽帧与登记 | [媒体交付](core/media-delivery.md)、[制作索引规范](assets/production-index-template.md) | D 的真实媒体；对应 Prompt、关键帧、技术取用范围及更新后的 Production |
+| E 抽帧与登记 | [媒体交付](core/media-delivery.md)、[制作索引规范](assets/production-index-template.md) | D 的真实媒体；对应 Prompt、关键帧及总览与缩略图、技术取用范围及更新后的 Production |
 
 首次整集制作完成 A 后，按 B→C→D→E 逐 Clip 执行。当前 Clip 完成真实生成、抽帧与索引更新（或明确失败及影响范围）后才进入下一 Clip；未知任务先恢复同一任务。后续实际依赖未成立时先解决依赖或作为独立候选，不宣称连续状态已实现。禁止提前编译整集最终 Prompt、批量或并行提交多个 Clip，以及跨 Clip 循环生成脚本（包括串行循环）。脚本可承担当前单任务的等待、恢复、下载、抽帧和其他确定性媒体处理。局部补充或返修从受影响的工作进入，复用仍有效的成果。
 
-规划及生成方案应以实际模型能力为依据。使用 H3 时查阅[模型适配入口](library/models/minimax-h3/overview.md)及实际模式指南（Ref2VA 涉及对白、声源或切镜时同时读取基础模式指南）；其他模型按真实插件及接口说明适配。需要精确的局部参考或辅助图时可查阅[参考图技法](library/reference-image-techniques.md)；生成偏差按需参考[故障诊断](library/generation-troubleshooting.md)及[Prompt 示例](examples/prompt-examples.md)。
+规划及生成方案应以实际模型能力为依据。使用 H3 时查阅[模型适配入口](library/models/minimax-h3/overview.md)及实际模式指南（Ref2VA 涉及对白、声源或切镜时同时读取基础模式指南）；其他模型按真实插件及接口说明适配。镜头专用构图、临时状态、局部参考及首尾帧辅助图由制作人按实际生成需求自主制作，正式原始素材缺口交视觉设计师。需要精确的局部参考或辅助图时可查阅[参考图技法](library/reference-image-techniques.md)；生成偏差按需参考[故障诊断](library/generation-troubleshooting.md)及[Prompt 示例](examples/prompt-examples.md)。
 
 ## 交付标准
 

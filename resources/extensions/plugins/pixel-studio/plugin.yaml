@@ -1,8 +1,8 @@
 format: 3
 id: pixel-studio
-version: 1.1.6
+version: 1.2.0
 name: 像素工作室
-description: 在竖向暗色 2D Q 版工作室里展示团队工位与任务协作状态。
+description: 在暖光插画工作室中以透明 WebM 动画展示团队工位及任务协作状态。
 docs: WORKBENCH-TOOLS.md
 entrypoints: []
 dependencies: []
@@ -20,8 +20,11 @@ ui:
     styles:
       - ui/studio.css
     scripts:
+      - ui/office-assets.js
       - ui/scene.js
       - ui/atlases.js
+      - ui/webm-assets.js
+      - ui/webm-player.js
       - ui/characters.js
       - ui/studio.js
     height: 700

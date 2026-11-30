@@ -2,7 +2,7 @@
 name: visual-production
 description: 根据故事与制作需求设计、生成、修订和登记正式人物、服装、场景、道具及角色声音素材时调用本技能。
 metadata:
-  version: 1.2.2
+  version: 1.2.3
   display_name: 视觉设计与素材
 ---
 
@@ -17,10 +17,10 @@ metadata:
 | A 素材规划 | [资产规划与复用](core/asset-planning.md) | 已采用的故事、制作需求及已有素材 |
 | B 视觉设计 | [视觉风格](core/visual-style.md)，按类型使用[人物](core/character-design.md)、[服装](core/costume-design.md)、[场景](core/scene-design.md)、[道具](core/prop-design.md) | 明确的资产需求与有效美术基准 |
 | C 素材制作 | [图片生成](core/image-generation.md)与对应类型设定板模板 | 有效设计、实际参考素材与生成能力 |
-| D 正式交付 | [素材登记契约与示例](assets/asset-registry-template.md) | 实际生成并保存的素材 |
+| D 正式交付 | [素材登记契约与示例](assets/asset-registry-template.md) | 实际生成并保存的素材、对应缩略图与类别总览 |
 
-需要稳定声音身份时，按需使用[角色声音设计](core/voice-design.md)，不要求走一遍视觉制作流程。复杂造型与环境叙事可参考[美术设计专题](library/visual-design-theory.md)，定向参考图和生成偏差处理见[图片生成技法](library/image-generation-techniques.md)。
+需要稳定声音身份时，按需使用[角色声音设计](core/voice-design.md)，不要求走一遍视觉制作流程。复杂造型与环境叙事可参考[美术设计专题](library/visual-design-theory.md)，正式素材补图和生成偏差处理见[图片生成技法](library/image-generation-techniques.md)。
 
 ## 交付标准
 
-设计表达人物与世界的特征，适于后续镜头制作；同一设定板内各视图保持身份、结构及配色一致。正式图片符合类型规格，真实媒体、实际生成 Prompt 与当前索引一致。需要稳定发声身份时有真实试听依据。缺口与冲突如实交回需求方，采用、归档及路径遵循所属组织契约。
+设计表达人物与世界的特征，适于后续镜头制作；同一设定板内各视图保持身份、结构及配色一致。正式图片符合类型规格，真实媒体、实际生成 Prompt 与当前索引一致。需要稳定发声身份时有真实试听依据。按图片生成与登记方法更新相关类别总览和缩略图；员工按实际专业需要自主决定是否查看总览、缩略图或独立原图，不设置固定读图自检。缺口与冲突如实交回需求方，采用、归档及路径遵循所属组织契约。

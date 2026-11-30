@@ -1,5 +1,5 @@
 import {createReadStream} from 'node:fs';
-import {writeFile,stat} from 'node:fs/promises';
+import {writeFile,stat,readFile,unlink} from 'node:fs/promises';
 import {join,isAbsolute} from 'node:path';
 import {createHash} from 'node:crypto';
 import {run} from './process.mjs';
@@ -20,23 +20,64 @@ export async function probe(path,binaries){
     video:video?{streamIndex:video.index,width:video.width,height:video.height,durationSeconds:number(video.duration),startSeconds:number(video.start_time),frameRate:rate(video.avg_frame_rate??video.r_frame_rate),codec:video.codec_name,pixelFormat:video.pix_fmt,rotation:number(video.side_data_list?.find(s=>s.rotation!==undefined)?.rotation??video.tags?.rotate??0)}:null,
     audio:audio?{streamIndex:audio.index,codec:audio.codec_name,channels:audio.channels,startSeconds:number(audio.start_time),durationSeconds:number(audio.duration),sampleRate:number(audio.sample_rate),channelLayout:audio.channel_layout??null}:null};
 }
+async function requireNewOutput(path){
+  const exists=await stat(path).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;});
+  if(exists)throw new Error('输出路径已存在，不覆盖：'+path);
+}
 function keys(input,allowed){if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!allowed.includes(k)))throw new Error('输入字段无效');}
 export async function inspect(input,{binaries,outputDirectory}){
-  keys(input,['path','frameTimes','extractAudio','audioRange']);
+  keys(input,['path','frameTimes','extractAudio','audioRange','contactSheet','thumbnailMaxEdge']);
+  if(input.contactSheet!==undefined&&typeof input.contactSheet!=='boolean')throw new Error('contactSheet 必须为布尔值');
+  const thumbEdge=input.thumbnailMaxEdge===undefined?null:boundedInt(input.thumbnailMaxEdge,768,64,2048,'thumbnailMaxEdge');
   const original=await source(input.path),analysis=await probe(input.path,binaries),times=input.frameTimes??[];
   if(!Array.isArray(times)||times.length>60||times.some(t=>!Number.isFinite(t)||t<0||!analysis.video||!analysis.durationSeconds||t>=analysis.durationSeconds))throw new Error('frameTimes 必须是实际视频时长内的秒数，最多 60 个');
   if(input.extractAudio!==undefined&&typeof input.extractAudio!=='boolean')throw new Error('extractAudio 必须是布尔值');
   if(input.extractAudio&&!analysis.audio)throw new Error('输入没有音轨，不能提取音频');
   const audioRange=input.audioRange===undefined?null:checkedRange(input.audioRange,analysis.audio?.durationSeconds??analysis.durationSeconds);
   if(audioRange&&!input.extractAudio)throw new Error('audioRange 仅用于 extractAudio');
-  const frames=[];
+  if((input.contactSheet||thumbEdge)&&!times.length)throw new Error('关键帧总览/缩略图需要 frameTimes');
+  const frames=[],derivativeWarnings=[];
+  let lastFrameIndex=null;
   for(const [i,requestedSeconds] of times.entries()){
     const path=join(outputDirectory,`frame-${String(i+1).padStart(3,'0')}.png`);
-    const {stderr}=await run(binaries.ffmpeg,['-hide_banner','-nostdin','-n','-i',input.path,'-map',`0:${analysis.video.streamIndex}`,'-vf',`select=gte(t\\,${requestedSeconds}),showinfo`,'-frames:v','1','-fps_mode','vfr',path]);
-    const actualSeconds=number(/\bpts_time:([\d.eE+-]+)/.exec(stderr)?.[1]);
+    await requireNewOutput(path);
+    const extract=async filter=>{
+      const {stderr}=await run(binaries.ffmpeg,['-hide_banner','-nostdin','-n','-i',input.path,'-map',`0:${analysis.video.streamIndex}`,'-vf',`${filter},showinfo`,'-frames:v','1','-fps_mode','vfr',path]);
+      return number(/\bpts_time:([\d.eE+-]+)/.exec(stderr)?.[1]);
+    };
+    let actualSeconds=await extract(`select=gte(t\\,${requestedSeconds})`),selection='at-or-after';
+    if(actualSeconds===null){
+      // A legal time can fall after the last presentation timestamp. Decode/count only on this boundary path.
+      // Do not estimate the timestamp from frame rate or container duration.
+      if(lastFrameIndex===null){
+        const {stdout}=await run(binaries.ffprobe,['-v','error','-select_streams',String(analysis.video.streamIndex),'-count_frames','-show_entries','stream=nb_read_frames','-of','json',input.path]);
+        const count=Number(JSON.parse(stdout).streams?.[0]?.nb_read_frames);
+        if(!Number.isSafeInteger(count)||count<1)throw new Error('未取得真实尾帧索引');
+        lastFrameIndex=count-1;
+      }
+      // The first command may have produced an empty file; never overwrite a real frame.
+      const empty=await stat(path).catch(error=>{if(error.code==='ENOENT')return null;throw error;});
+      if(empty){if(empty.size!==0)throw new Error('抽帧文件存在但无法确认真实时间');await unlink(path);}
+      actualSeconds=await extract(`select=eq(n\\,${lastFrameIndex})`);selection='last-frame-fallback';
+    }
     if(actualSeconds===null)throw new Error('未取得实际帧时间；不将请求时间冒充实际时间');
-    frames.push({requestedSeconds,actualSeconds,...await source(path)});
+    frames.push({requestedSeconds,actualSeconds,...await source(path),...(selection==='last-frame-fallback'?{selection}:{})});
   }
+  // The newly extracted original is shared by both derivative operations; probe it once.
+  const originals=new Map();
+  const getOriginal=async frame=>{
+    if(!originals.has(frame.path))originals.set(frame.path,{path:frame.path,sha256:frame.sha256,analysis:await probe(frame.path,binaries)});
+    return originals.get(frame.path);
+  };
+  if(thumbEdge)for(const [i,frame] of frames.entries()){
+    try{frame.thumbnail=await makeThumbnail(await getOriginal(frame),thumbEdge,{binaries,outputDirectory},`thumbnail-${String(i+1).padStart(3,'0')}.jpg`);}
+    catch(error){if(error.code==='MEDIA_CANCELLED')throw error;derivativeWarnings.push({kind:'thumbnail',framePath:frame.path,requestedSeconds:frame.requestedSeconds,error:error.message});}
+  }
+  let contactSheet=null;
+  if(input.contactSheet)try{
+    for(const frame of frames)await getOriginal(frame);
+    contactSheet=await composeImagesInternal({images:frames.map(f=>({path:f.path,label:`${f.actualSeconds.toFixed(3)}s`}))},{binaries,outputDirectory},originals);
+  }catch(error){if(error.code==='MEDIA_CANCELLED')throw error;derivativeWarnings.push({kind:'contactSheet',error:error.message});}
   let audio=null;
   if(input.extractAudio){
     const path=join(outputDirectory,'audio.wav');
@@ -45,7 +86,7 @@ export async function inspect(input,{binaries,outputDirectory}){
     if(audioRange&&Math.abs(audio.analysis.durationSeconds-(audioRange.endSeconds-audioRange.startSeconds))>0.05)throw new Error('音频区间导出时长不符');
   }
   if((await source(input.path)).sha256!==original.sha256)throw new Error('检查期间输入文件改变，请重新取得准确版本');
-  return {source:original,analysis,frames,audio,coverage:{metadata:true,frameTimes:frames.map(f=>f.actualSeconds),audioExtracted:!!audio,viewed:false,listened:false}};
+  return {source:original,analysis,frames,audio,...(contactSheet?{contactSheet}:{}),...(derivativeWarnings.length?{derivativeWarnings}:{}),coverage:{metadata:true,frameTimes:frames.map(f=>f.actualSeconds),audioExtracted:!!audio,viewed:false,listened:false}};
 }
 function checkedRange(range,available){
   keys(range,['startSeconds','endSeconds']);
@@ -181,4 +222,84 @@ async function mixTracks(input,{binaries,outputDirectory},audioEdit){
   const analysis=await probe(path,binaries);
   if(!analysis.video||!analysis.audio||Math.abs((analysis.video.durationSeconds??analysis.durationSeconds)-duration)>0.1||Math.abs(analysis.durationSeconds-duration)>0.2)throw new Error('混音输出画面、音轨或时长校验失败');
   return {video,tracks,originalAudioPreserved:!!video.analysis.audio&&!replacements.length,...(audioEdit?{replacedRanges:replacements.map(t=>({startSeconds:t.startSeconds,endSeconds:t.startSeconds+t.durationSeconds}))}:{}),output:{...await source(path),analysis},coverage:{exportVerified:true,viewed:false,listened:false}};
+}
+
+// Lightweight, deterministic image derivatives. No host fonts, Python or extra runtime dependencies.
+const GLYPHS={
+ '0':'01110/10001/10011/10101/11001/10001/01110','1':'00100/01100/00100/00100/00100/00100/01110','2':'01110/10001/00001/00010/00100/01000/11111','3':'11110/00001/00001/01110/00001/00001/11110','4':'00010/00110/01010/10010/11111/00010/00010','5':'11111/10000/10000/11110/00001/00001/11110','6':'01110/10000/10000/11110/10001/10001/01110','7':'11111/00001/00010/00100/01000/01000/01000','8':'01110/10001/10001/01110/10001/10001/01110','9':'01110/10001/10001/01111/00001/00001/01110',
+ A:'01110/10001/10001/11111/10001/10001/10001',B:'11110/10001/10001/11110/10001/10001/11110',C:'01111/10000/10000/10000/10000/10000/01111',D:'11110/10001/10001/10001/10001/10001/11110',E:'11111/10000/10000/11110/10000/10000/11111',F:'11111/10000/10000/11110/10000/10000/10000',G:'01111/10000/10000/10111/10001/10001/01111',H:'10001/10001/10001/11111/10001/10001/10001',I:'01110/00100/00100/00100/00100/00100/01110',J:'00111/00010/00010/00010/00010/10010/01100',K:'10001/10010/10100/11000/10100/10010/10001',L:'10000/10000/10000/10000/10000/10000/11111',M:'10001/11011/10101/10101/10001/10001/10001',N:'10001/11001/10101/10011/10001/10001/10001',O:'01110/10001/10001/10001/10001/10001/01110',P:'11110/10001/10001/11110/10000/10000/10000',Q:'01110/10001/10001/10001/10101/10010/01101',R:'11110/10001/10001/11110/10100/10010/10001',S:'01111/10000/10000/01110/00001/00001/11110',T:'11111/00100/00100/00100/00100/00100/00100',U:'10001/10001/10001/10001/10001/10001/01110',V:'10001/10001/10001/10001/10001/01010/00100',W:'10001/10001/10001/10101/10101/11011/10001',X:'10001/10001/01010/00100/01010/10001/10001',Y:'10001/10001/01010/00100/00100/00100/00100',Z:'11111/00001/00010/00100/01000/10000/11111','-':'00000/00000/00000/11111/00000/00000/00000','.':'00000/00000/00000/00000/00000/00110/00110',':':'00000/00110/00110/00000/00110/00110/00000','_':'00000/00000/00000/00000/00000/00000/11111','/':'00001/00001/00010/00100/01000/10000/10000'};
+function boundedInt(value, fallback, min, max, name){const n=value===undefined?fallback:value;if(!Number.isInteger(n)||n<min||n>max)throw new Error(`${name} 必须为 ${min}–${max} 的整数`);return n;}
+async function imageSource(path,binaries){
+  const original=await source(path);
+  if(!/\.(png|jpe?g|webp|bmp|tiff?|gif)$/i.test(path))throw new Error('仅支持 PNG/JPEG/WebP/BMP/TIFF/GIF 图片路径');
+  const analysis=await probe(path,binaries);
+  if(!analysis.video?.width||!analysis.video?.height||analysis.audio)throw new Error('输入必须为可解码图片');
+  return {...original,analysis};
+}
+const imageArgs=(path,stream)=>['-hide_banner','-v','error','-nostdin','-n','-i',path,'-map',`0:${stream}`,'-frames:v','1'];
+async function makeThumbnail(original,maxEdge,context,name){
+  const {binaries,outputDirectory}=context,path=join(outputDirectory,name);
+  await requireNewOutput(path);
+  await run(binaries.ffmpeg,[...imageArgs(original.path,original.analysis.video.streamIndex),'-vf',`scale=w='min(${maxEdge},iw)':h='min(${maxEdge},ih)':force_original_aspect_ratio=decrease,setsar=1`,'-c:v','mjpeg','-q:v','3','-threads','1',path]);
+  const analysis=await probe(path,binaries);
+  if(!analysis.video?.width||!analysis.video?.height||Math.max(analysis.video.width,analysis.video.height)>maxEdge)throw new Error('缩略图尺寸核验失败');
+  if((await source(original.path)).sha256!==original.sha256)throw new Error('处理期间源图片改变');
+  return {...await source(path),analysis};
+}
+export async function thumbnail(input,context){
+  keys(input,['paths','maxEdge']);
+  if(!Array.isArray(input.paths)||input.paths.length<1||input.paths.length>200)throw new Error('paths 需要 1–200 张图片');
+  const maxEdge=boundedInt(input.maxEdge,768,64,2048,'maxEdge'),images=[];
+  for(const [i,p] of input.paths.entries()){
+    const original=await imageSource(p,context.binaries);
+    images.push({source:original,thumbnail:await makeThumbnail(original,maxEdge,context,`thumbnail-${String(i+1).padStart(3,'0')}.jpg`)});
+  }
+  return {images,maxEdge,coverage:{viewed:false,listened:false}};
+}
+function drawLabel(buffer,width,height,x,y,text,scale,maxChars){
+  for(const [i,ch] of [...text.slice(0,maxChars)].entries()){
+    const rows=GLYPHS[ch]?.split('/');if(!rows)continue;
+    for(let r=0;r<7;r++)for(let c=0;c<5;c++)if(rows[r][c]==='1')for(let dy=0;dy<scale;dy++)for(let dx=0;dx<scale;dx++){
+      const px=x+i*6*scale+c*scale+dx,py=y+r*scale+dy;if(px>=width||py>=height)continue;
+      const at=(py*width+px)*3;buffer[at]=buffer[at+1]=buffer[at+2]=240;
+    }
+  }
+}
+export async function composeImages(input,context){return composeImagesInternal(input,context);}
+async function composeImagesInternal(input,context,prepared=new Map()){
+  keys(input,['images','columns','maxEdge']);
+  if(!Array.isArray(input.images)||input.images.length<1||input.images.length>200)throw new Error('images 需要 1–200 张图片');
+  const {binaries,outputDirectory}=context,n=input.images.length,maxEdge=boundedInt(input.maxEdge,3072,256,4096,'maxEdge');
+  const columns=boundedInt(input.columns,Math.ceil(Math.sqrt(n)),1,Math.min(n,20),'columns'),rows=Math.ceil(n/columns);
+  const gap=4,labelHeight=22;
+  const cellWidth=2*Math.floor(Math.min(640,(maxEdge-gap*(columns+1))/columns)/2);
+  const cellHeight=2*Math.floor(Math.min(Math.round(cellWidth*9/16),Math.floor((maxEdge-gap*(rows+1))/rows)-labelHeight)/2);
+  if(cellWidth<64||cellHeight<36)throw new Error('布局过密，请增加 maxEdge 或减少列/图片数量');
+  const width=columns*cellWidth+(columns+1)*gap,height=rows*(cellHeight+labelHeight)+(rows+1)*gap;
+  const rgb=Buffer.alloc(width*height*3,25),entries=[];
+  for(const [i,item] of input.images.entries()){
+    const spec=typeof item==='string'?{path:item}:item;keys(spec,['path','label']);
+    if(spec.label!==undefined&&(typeof spec.label!=='string'||spec.label.length>200))throw new Error('label 必须为不超过 200 字符的文本');
+    const original=prepared.get(spec.path)??await imageSource(spec.path,binaries),tmp=join(outputDirectory,`tile-${i+1}.rgb`);
+    try{
+      await run(binaries.ffmpeg,[...imageArgs(original.path,original.analysis.video.streamIndex),'-vf',`scale=${cellWidth}:${cellHeight}:force_original_aspect_ratio=decrease,pad=${cellWidth}:${cellHeight}:(ow-iw)/2:(oh-ih)/2:color=0x191919,setsar=1,format=rgb24`,'-c:v','rawvideo','-threads','1','-f','rawvideo',tmp]);
+      const tile=await readFile(tmp);if(tile.length!==cellWidth*cellHeight*3)throw new Error('聚合单元图像尺寸不符');
+      const x=gap+(i%columns)*(cellWidth+gap),y=gap+Math.floor(i/columns)*(cellHeight+labelHeight+gap);
+      for(let line=0;line<cellHeight;line++)tile.copy(rgb,((y+line)*width+x)*3,line*cellWidth*3,(line+1)*cellWidth*3);
+      const label=spec.label??'',ascii=label.toUpperCase().replace(/[^A-Z0-9 .:_/\-]/g,' ').replace(/ +/g,' ').trim();
+      const scale=cellWidth>=240?2:1,displayLabel=(`${String(i+1).padStart(2,'0')} ${ascii}`).trim().slice(0,Math.floor((cellWidth-8)/(6*scale)));
+      drawLabel(rgb,width,height,x+4,y+cellHeight+3,displayLabel,scale,displayLabel.length);
+      if((await source(original.path)).sha256!==original.sha256)throw new Error('聚合期间源图片改变');
+      entries.push({index:i+1,label,displayLabel,source:original,cell:{x,y,width:cellWidth,height:cellHeight}});
+    }finally{await unlink(tmp).catch(()=>{});}
+  }
+  const raw=join(outputDirectory,'contact-sheet.rgb'),path=join(outputDirectory,'contact-sheet.jpg');
+  await requireNewOutput(path);
+  try{
+    await writeFile(raw,rgb,{flag:'wx'});
+    await run(binaries.ffmpeg,['-hide_banner','-v','error','-nostdin','-n','-f','rawvideo','-pixel_format','rgb24','-video_size',`${width}x${height}`,'-i',raw,'-frames:v','1','-c:v','mjpeg','-q:v','3','-threads','1',path]);
+  }finally{await unlink(raw).catch(()=>{});}
+  const analysis=await probe(path,binaries);
+  if(analysis.video?.width!==width||analysis.video?.height!==height)throw new Error('聚合图尺寸核验失败');
+  return {images:entries,layout:{columns,rows,width,height},output:{...await source(path),analysis},coverage:{viewed:false,listened:false}};
 }
