@@ -17,6 +17,9 @@ function makeCanvasContext(draws) {
     createLinearGradient() {
       return { addColorStop() {} };
     },
+    createRadialGradient() {
+      return { addColorStop() {} };
+    },
     fillRect(...args) {
       draws.push({ op: "fillRect", args });
     },
@@ -93,6 +96,11 @@ class MockElement {
   }
 }
 
+const { actions: clips } = JSON.parse(readFileSync(
+  new URL("../resources/plugin-sources/pixel-studio/assets/characters/character-01/manifest.json", import.meta.url),
+  "utf8",
+));
+
 function mountStudio() {
   const draws = [];
   const bgDraws = [];
@@ -119,8 +127,13 @@ function mountStudio() {
 
   let onDataCb = null;
   const openedEmployees = [];
-  const rafQueue = [];
+  const rafQueue = new Map();
+  const reactions = new Map();
+  const seen = new Set();
+  let nextFrame = 0;
   let nowMs = 0;
+  let seed = 8128;
+  let pauseCount = 0;
 
   class MockImage {
     constructor() {
@@ -139,7 +152,9 @@ function mountStudio() {
   const roomScroll = new MockElement("room-scroll");
   roomScroll.getBoundingClientRect = () => ({ left: 0, top: 0, width: 760, height: 820 });
   const sandbox = {
-    Math,
+    Math: Object.create(Math, {
+      random: { value: () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296 },
+    }),
     Date,
     Number,
     String,
@@ -156,10 +171,10 @@ function mountStudio() {
     },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     requestAnimationFrame: (fn) => {
-      rafQueue.push(fn);
-      return rafQueue.length;
+      rafQueue.set(++nextFrame, fn);
+      return nextFrame;
     },
-    cancelAnimationFrame: () => {},
+    cancelAnimationFrame: (id) => rafQueue.delete(id),
     document: {
       hidden: false,
       getElementById: (id) => elements.get(id) ?? null,
@@ -174,6 +189,24 @@ function mountStudio() {
       addEventListener() {},
     },
     window: null,
+    PixelStudioWebM: {
+      load() {},
+      begin() { reactions.clear(); },
+      end() {},
+      departureDelay() { return 0; },
+      duration(_member, action) { return clips[action].durationSeconds; },
+      draw(_ctx, member, _x, _y, _height, _animated, options) {
+        if (member.reaction) {
+          reactions.set(member.employee.id, member.reaction.action);
+          seen.add(member.reaction.action);
+        }
+        if (options.highFiveSide) seen.add("highfive");
+        return true;
+      },
+      pause() { pauseCount++; },
+      remove() {},
+      stop() {},
+    },
   };
   sandbox.window = sandbox;
   sandbox.window.addEventListener = () => {};
@@ -188,7 +221,7 @@ function mountStudio() {
   };
 
   const ctx = createContext(sandbox);
-  for (const file of ["scene.js", "atlases.js", "characters.js", "studio.js"]) {
+  for (const file of ["scene.js", "characters.js", "studio.js"]) {
     const source = readFileSync(
       new URL(`../resources/extensions/plugins/pixel-studio/ui/${file}`, import.meta.url),
       "utf8",
@@ -199,7 +232,9 @@ function mountStudio() {
   function tick(steps = 1, dtMs = 60) {
     for (let i = 0; i < steps; i++) {
       nowMs += dtMs;
-      const batch = rafQueue.splice(0, rafQueue.length);
+      const batch = [...rafQueue.values()];
+      rafQueue.clear();
+      if (batch.length) draws.length = 0;
       for (const fn of batch) fn(nowMs);
     }
   }
@@ -209,6 +244,9 @@ function mountStudio() {
     draws,
     bgDraws,
     openedEmployees,
+    reactions,
+    seen,
+    pauseCount: () => pauseCount,
     sendData: (data) => onDataCb(data),
     tick,
     aspectRatio: () => elements.get("room-world").style.aspectRatio,
@@ -255,7 +293,8 @@ test("pixel-studio caps concurrent resting at 3, keeps desk nameplates anchored,
   // Background draws all 4 right-side zones
   const bgTexts = studio.bgDraws.filter((d) => d.op === "fillText").map((d) => d.value);
   assert.ok(bgTexts.includes("图书角"));
-  assert.ok(bgTexts.includes("休息区"));
+  assert.ok(bgTexts.includes("共享休闲区"));
+  assert.ok(bgTexts.includes("茶歇区"));
   assert.ok(bgTexts.includes("洗手间"));
   assert.ok(bgTexts.includes("咖啡角"));
 
@@ -275,7 +314,7 @@ test("pixel-studio caps concurrent resting at 3, keeps desk nameplates anchored,
     assert.equal(deskNames.length, 8);
   }
 
-  // Specialist completes task -> triggers handoff high-five with leader
+  // A specialist returns from active work and plays the existing handoff with the leader.
   studio.sendData({
     employees: sampleEmployees({ e0: "waiting_children", e1: "running" }),
   });
@@ -285,6 +324,8 @@ test("pixel-studio caps concurrent resting at 3, keeps desk nameplates anchored,
     employees: sampleEmployees({ e0: "waiting_children", e1: "idle" }),
   });
   studio.tick(180, 60);
+  assert.ok(studio.seen.has("highfive"));
+  assert.ok(studio.seen.has("celebrate"));
   const btn0Left = parseFloat(studio.elements.get("members").children[0].style.left);
   const btn1Left = parseFloat(studio.elements.get("members").children[1].style.left);
   assert.ok(Number.isFinite(btn0Left) && Number.isFinite(btn1Left));
@@ -295,4 +336,177 @@ test("pixel-studio caps concurrent resting at 3, keeps desk nameplates anchored,
   });
   studio.tick(200, 60);
   assert.equal(studio.elements.get("running-count").textContent, "3 执行中");
+});
+
+test("pixel-studio reacts to workroom encounters and available seats; task updates interrupt reactions", () => {
+  const studio = mountStudio();
+  studio.sendData({ employees: sampleEmployees() });
+  const expected = ["wave", "surprised", "chat", "nod", "happy", "confused", "sad"];
+  for (let step = 0; step < 320 && !expected.every(action => studio.seen.has(action)); step++) {
+    studio.tick(60, 80);
+  }
+  assert.deepEqual(expected.filter(action => !studio.seen.has(action)), []);
+
+  for (let step = 0; step < 320 && !studio.reactions.size; step++) studio.tick(1, 80);
+  assert.ok(studio.reactions.size, "expected a scene reaction in progress");
+  const [id] = studio.reactions.keys();
+  const positions = studio.elements.get("members").children.map(button => button.style.left);
+  studio.elements.get("animation-toggle").onclick();
+  studio.tick(30);
+  assert.ok(studio.pauseCount() > 0);
+  assert.deepEqual(studio.elements.get("members").children.map(button => button.style.left), positions);
+  studio.sendData({ employees: sampleEmployees({ [id]: "running" }) });
+  assert.equal(studio.reactions.has(id), false);
+  assert.equal(studio.elements.get("running-count").textContent, "1 执行中");
+});
+
+function mountPlayer({ failingAction } = {}) {
+  const opened = [];
+  const released = [];
+  let alpha = 0;
+
+  class Video extends EventTarget {
+    paused = true;
+    ended = false;
+    currentTime = 0;
+    readyState = 2;
+    set src(value) {
+      this.url = value;
+      const { blob } = opened.find(clip => clip.url === value);
+      void blob.text().then(action => {
+        this.dispatchEvent(new Event(action === failingAction ? "error" : "loadeddata"));
+      });
+    }
+    pause() { this.paused = true; }
+    play() {
+      this.paused = false;
+      return Promise.resolve();
+    }
+    removeAttribute() { this.url = ""; }
+    load() {}
+  }
+
+  const sample = { drawImage() {}, getImageData: () => ({ data: [0, 0, 0, alpha] }) };
+  const assets = {
+    "character-01": {
+      canvas: [192, 272],
+      anchor: [96, 250],
+      characterHeight: 230,
+      actions: Object.fromEntries(["seated-idle", "stand-up", "walk", "wave", "typing"].map(name => [name, {
+        ...clips[name],
+        src: "data:video/webm;base64," + Buffer.from(name).toString("base64"),
+      }])),
+    },
+  };
+  const context = createContext({
+    window: { PixelStudioWebMAssets: assets },
+    document: {
+      hidden: false,
+      createElement(tag) {
+        return tag === "video" ? new Video() : { getContext: () => sample };
+      },
+    },
+    atob,
+    Blob,
+    URL: {
+      createObjectURL(blob) {
+        assert.equal(blob.type, "video/webm");
+        const url = "blob:fixture/" + opened.length;
+        opened.push({ url, blob });
+        return url;
+      },
+      revokeObjectURL: url => released.push(url),
+    },
+  });
+  runInContext(readFileSync(
+    new URL("../resources/extensions/plugins/pixel-studio/ui/webm-player.js", import.meta.url), "utf8",
+  ), context);
+  const player = context.window.PixelStudioWebM;
+  const member = { employee: { id: "e0", status: "idle" }, appearance: 0, activity: "home", seed: 0, path: [] };
+  const draws = [];
+  const canvas = makeCanvasContext(draws);
+  async function frame(animated = true) {
+    draws.length = 0;
+    player.begin();
+    player.draw(canvas, member, 100, 100, 78, animated, {}, 0);
+    player.end();
+    await new Promise(resolve => setImmediate(resolve));
+    return draws.at(-1)?.args[0];
+  }
+
+  return { player, member, frame, opened, released, setAlpha: value => { alpha = value; } };
+}
+
+test("pixel-studio player loads Blob clips on demand, holds its paused frame, and releases video URLs", async () => {
+  const { player, member, frame, opened, released, setAlpha } = mountPlayer();
+  await frame(false);
+  const pausedImage = await frame(false);
+  assert.equal(opened.length, 1);
+  assert.equal(await opened[0].blob.text(), "seated-idle");
+  assert.ok(pausedImage.paused);
+  assert.equal(await frame(false), pausedImage);
+
+  member.reaction = { action: "wave" };
+  await frame();
+  await frame();
+  const wave = await frame();
+  assert.equal(await opened[1].blob.text(), "wave");
+  assert.equal(wave.url, opened[1].url);
+
+  member.employee.status = "running";
+  await frame();
+  await frame();
+  const typing = await frame();
+  assert.equal(await opened[2].blob.text(), "typing");
+  assert.equal(typing.url, opened[2].url);
+  player.stop();
+  assert.deepEqual(released.sort(), opened.map(clip => clip.url).sort());
+
+  setAlpha(255);
+  await frame(false);
+  assert.equal(await frame(false), undefined);
+  player.stop();
+  assert.deepEqual(released.sort(), opened.map(clip => clip.url).sort());
+});
+
+test("pixel-studio resumes a paused transition from its current time before switching actions", async () => {
+  const { player, member, frame, opened } = mountPlayer();
+  await frame(false);
+  await frame(false);
+
+  member.activity = "coffee";
+  member.path = [{ x: 200, y: 100 }];
+  await frame();
+  await frame();
+  const transition = await frame();
+  assert.equal(await opened.find(clip => clip.url === transition.url).blob.text(), "stand-up");
+  transition.currentTime = 0.25;
+  player.pause();
+  assert.equal(await frame(false), transition);
+  assert.equal(transition.paused, true);
+
+  assert.equal(await frame(), transition);
+  assert.equal(transition.paused, false);
+  assert.equal(transition.currentTime, 0.25);
+
+  transition.ended = true;
+  transition.pause();
+  await frame();
+  const walking = await frame();
+  assert.equal(await opened.find(clip => clip.url === walking.url).blob.text(), "walk");
+});
+
+test("pixel-studio plays the target action when its transition fails to load", async () => {
+  const { member, frame, opened } = mountPlayer({ failingAction: "stand-up" });
+  await frame(false);
+  const seated = await frame(false);
+
+  member.activity = "coffee";
+  member.path = [{ x: 200, y: 100 }];
+  assert.equal(await frame(), seated);
+  await frame();
+  const walking = await frame();
+  assert.equal(await opened.find(clip => clip.url === walking.url).blob.text(), "walk");
+  assert.equal(walking.paused, false);
+  assert.deepEqual(await Promise.all(opened.map(clip => clip.blob.text())), ["seated-idle", "stand-up", "walk"]);
 });

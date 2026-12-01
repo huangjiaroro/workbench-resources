@@ -3,7 +3,8 @@
   const {
     WIDTH, COLUMNS, AISLE_MAIN, palette, box, strokeBox, oval, text, hash, station, createScene,
   } = window.PixelStudio;
-  const {load, drawCharacter, drawTypingHands, drawHandoffEffect, seatedMood, drawDeskIdleAction} = window.PixelStudioCharacters;
+  const {drawCharacter, drawHandoffEffect} = window.PixelStudioCharacters;
+  const webm = window.PixelStudioWebM;
   const canvas = document.getElementById('room');
   const scene = createScene(canvas);
   const ctx = scene.ctx;
@@ -57,7 +58,9 @@
   let initialized = false;
   let doorOpen = 0;
   let handoff = null;
+  let encounter = null;
   let nextDepartureAt = 6;
+  let fullChoiceReaction = 'confused';
 
   const animated = () => animationOverride ?? !reducedMotion.matches;
   const active = () => initialized && members.size > 0 && animated() && !document.hidden;
@@ -84,7 +87,7 @@
         prev = p;
       }
     }
-    if (clean.length && !member.path?.length) member.departAt = elapsed + (window.PixelStudioWebM?.departureDelay(member) || 0);
+    if (clean.length && !member.path?.length) member.departAt = elapsed + webm.departureDelay(member);
     member.path = clean;
   }
 
@@ -109,6 +112,7 @@
   }
 
   function returnHome(member) {
+    member.reaction = null;
     if (member.activity === 'restroom' && (member.restroomPhase === 'entering' || member.restroomPhase === 'inside')) {
       member.restroomPhase = 'exiting';
       member.rest = 0;
@@ -118,7 +122,6 @@
     const desk = station(member.slot);
     member.activity = 'home';
     member.restroomPhase = null;
-    member.loungeSide = null;
     member.spotIndex = -1;
     member.rest = 0;
     member.restDelay = rollBreakDelay(false);
@@ -139,9 +142,9 @@
     member.departAt = 0;
     member.activity = 'home';
     member.restroomPhase = null;
-    member.loungeSide = null;
     member.spotIndex = -1;
     member.rest = 0;
+    member.reaction = null;
   }
 
   function occupiedSpots(activityName, excludeMember) {
@@ -162,30 +165,42 @@
     return free[Math.floor(Math.random() * free.length)];
   }
 
-  function startLeisure(member) {
+  function react(member, action) {
+    // Give the player a short lead-in to load the clip before the next scene beat.
+    const until = elapsed + webm.duration(member, action) + 0.3;
+    member.reaction = {action, until};
+    return until;
+  }
+
+  function startLeisure(member, availableOnly = false) {
     if (restingCount() >= MAX_RESTING || elapsed < nextDepartureAt) return;
     const z = scene.zones();
-    const candidates = [];
-    const cafeIdx = freeSpot(z.cafe.spots, 'coffee', member);
-    if (cafeIdx >= 0) candidates.push({kind: 'coffee', idx: cafeIdx});
-    const libIdx = freeSpot(z.library.spots, 'reading', member);
-    if (libIdx >= 0) candidates.push({kind: 'reading', idx: libIdx});
-    const loungeIdx = freeSpot(z.lounge.spots, 'noodles', member);
-    if (loungeIdx >= 0) candidates.push({kind: 'noodles', idx: loungeIdx});
+    const candidates = [
+      {kind: 'coffee', idx: freeSpot(z.cafe.spots, 'coffee', member)},
+      {kind: 'reading', idx: freeSpot(z.library.spots, 'reading', member)},
+      {kind: 'noodles', idx: freeSpot(z.lounge.spots, 'noodles', member)},
+    ];
     const restroomBusy = [...members.values()].some(m => m !== member && m.activity === 'restroom');
     if (!restroomBusy) candidates.push({kind: 'restroom', idx: 0});
-    if (!candidates.length) {
+    const eligible = availableOnly ? candidates.filter(c => c.idx >= 0) : candidates;
+    if (!eligible.length) {
       member.rest = 0;
       member.restDelay = rollBreakDelay(false);
       return;
     }
 
-    const varied = candidates.filter(c => c.kind !== member.lastLeisure);
-    const pool = varied.length ? varied : candidates;
+    const varied = eligible.filter(c => c.kind !== member.lastLeisure);
+    const pool = varied.length ? varied : eligible;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     member.lastLeisure = pick.kind;
+    if (pick.idx < 0) {
+      react(member, fullChoiceReaction);
+      fullChoiceReaction = fullChoiceReaction === 'confused' ? 'sad' : 'confused';
+      return;
+    }
     member.rest = 0;
     member.stayDuration = 8 + Math.random() * 6;
+    member.greeted = false;
     nextDepartureAt = elapsed + 7 + Math.random() * 7;
 
     if (pick.kind === 'coffee') {
@@ -202,13 +217,56 @@
       const spot = z.lounge.spots[pick.idx];
       member.activity = 'noodles';
       member.spotIndex = pick.idx;
-      member.loungeSide = spot.side;
       navigateTo(member, [{x: spot.x, y: spot.y}], z.lounge.aisleY);
     } else {
       member.activity = 'restroom';
       member.spotIndex = 0;
       member.restroomPhase = 'walking_to_door';
       navigateTo(member, [z.restroom.threshold], z.restroom.aisleY);
+    }
+  }
+
+  function stayingWithCompany(member) {
+    return members.get(member.employee.id) === member && member.employee.status === 'idle'
+      && !member.path.length && (member.activity === 'coffee' || member.activity === 'noodles');
+  }
+
+  function reactTogether(first, second, firstAction, secondAction = firstAction) {
+    return Math.max(react(first, firstAction), react(second, secondAction));
+  }
+
+  function updateEncounter() {
+    if (encounter) {
+      const {arrived, peer, stage, until} = encounter;
+      if (!stayingWithCompany(arrived) || !stayingWithCompany(peer) || arrived.activity !== peer.activity) {
+        if (stayingWithCompany(arrived)) arrived.reaction = null;
+        if (stayingWithCompany(peer)) peer.reaction = null;
+        encounter = null;
+      } else if (elapsed >= until) {
+        if (stage === 'greeting') {
+          encounter.stage = 'opening';
+          encounter.until = reactTogether(arrived, peer, 'chat', 'nod');
+        } else if (stage === 'opening') {
+          encounter.stage = 'replying';
+          encounter.until = reactTogether(arrived, peer, 'nod', 'chat');
+        } else if (stage === 'replying') {
+          encounter.stage = 'finishing';
+          encounter.until = reactTogether(arrived, peer, 'happy');
+        } else {
+          encounter = null;
+        }
+      }
+      return;
+    }
+
+    const available = [...members.values()].filter(m => stayingWithCompany(m) && !m.greeted && !m.reaction);
+    for (const arrived of available) {
+      if (arrived.rest > 1) continue;
+      const peer = available.find(m => m !== arrived && m.activity === arrived.activity);
+      if (!peer) continue;
+      arrived.greeted = peer.greeted = true;
+      encounter = {arrived, peer, stage: 'greeting', until: reactTogether(arrived, peer, 'wave', 'surprised')};
+      return;
     }
   }
 
@@ -268,8 +326,8 @@
       const leaderDesk = station(leader.slot);
       const deskMode = leader.employee.status === 'running';
       spec.activity = 'handoff';
+      spec.reaction = null;
       spec.restroomPhase = null;
-      spec.loungeSide = null;
       spec.spotIndex = -1;
       spec.rest = 0;
       if (deskMode) {
@@ -278,8 +336,8 @@
       } else {
         const meetY = leaderDesk.corridorY;
         leader.activity = 'handoff';
+        leader.reaction = null;
         leader.restroomPhase = null;
-        leader.loungeSide = null;
         leader.spotIndex = -1;
         leader.rest = 0;
         navigateTo(spec, [{x: AISLE_MAIN - 16, y: meetY}], meetY);
@@ -313,7 +371,12 @@
       }
       return;
     }
-    if (elapsed - handoff.at >= 1.45) {
+    if (handoff.stage === 'clapping' && elapsed - handoff.at >= 1.45) {
+      handoff.stage = 'celebrating';
+      handoff.until = !deskMode && leader.employee.status === 'idle'
+        ? reactTogether(spec, leader, 'celebrate')
+        : react(spec, 'celebrate');
+    } else if (handoff.stage === 'celebrating' && elapsed >= handoff.until) {
       returnHome(spec);
       if (!deskMode) returnHome(leader);
       handoff = null;
@@ -373,6 +436,15 @@
       return;
     }
 
+    if (member.reaction) {
+      if (elapsed < member.reaction.until) return;
+      const {action} = member.reaction;
+      member.reaction = null;
+      if (action === 'confused' || action === 'sad') {
+        startLeisure(member, true);
+        return;
+      }
+    }
     member.rest += dt;
     if (member.activity === 'home') {
       if (member.rest >= member.restDelay) startLeisure(member);
@@ -503,8 +575,8 @@
   }
 
   function paint() {
-    window.PixelStudioWebM?.begin();
-    if (!initialized) return;
+    if (!initialized || document.hidden) return;
+    webm.begin();
     const z = scene.zones();
     const list = [...members.values()];
 
@@ -560,13 +632,7 @@
       if (item.kind === 'desk') {
         const seated = seatedBySlot.get(item.slot);
         const running = seated?.employee.status === 'running';
-        const idleMood = seated && seated.employee.status === 'idle'
-          ? seatedMood(seated, elapsed, animated())
-          : {kind: 'rest', progress: 0};
-        const hideCup = idleMood.kind === 'sip' && idleMood.progress > 0.05;
-        scene.drawDeskForeground(ctx, item.desk.x, item.desk.y, running, elapsed, animated(), hideCup);
-        if (running && !seated?.webmActive) drawTypingHands(ctx, item.desk.x, item.desk.y, elapsed, animated());
-        else if (seated && !seated.webmActive) drawDeskIdleAction(ctx, item.desk.x, item.desk.y, idleMood, animated());
+        scene.drawDeskForeground(ctx, item.desk.x, item.desk.y, running, elapsed, animated());
         const owner = memberBySlot.get(item.slot);
         if (owner) drawDeskNameplate(owner, owner.employee.id === (focusedId ?? hoveredId));
       } else {
@@ -575,7 +641,7 @@
         const opts = {};
         if (clapping && (m === handoff.spec || m === handoff.leader)) {
           if (handoff.deskMode) {
-            opts.highFiveSide = m === handoff.spec ? -1 : 1;
+            if (m === handoff.spec) opts.highFiveSide = -1;
             opts.highFiveLift = m === handoff.spec ? clapLift : 0;
             if (m === handoff.leader) {
               handoffPos = {x: (handoff.spec.x + handoff.leader.x) / 2, y: handoff.leader.y};
@@ -594,7 +660,7 @@
       drawHandoffEffect(ctx, handoffPos.x, handoffPos.y - clapLift, clapProgress);
     }
 
-    window.PixelStudioWebM?.end();
+    webm.end();
     updateHover();
     const highlighted = members.get(focusedId ?? hoveredId);
     for (const m of list) if (m !== highlighted) drawBubble(m, false);
@@ -629,6 +695,7 @@
       tryStartHandoff();
       updateHandoff();
       for (const member of members.values()) update(member, dt);
+      updateEncounter();
       paint();
     }
     frameId = requestAnimationFrame(loop);
@@ -638,13 +705,7 @@
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
     lastPaint = 0;
-    if (!animated() || document.hidden) window.PixelStudioWebM?.stop();
-    if (!animated()) {
-      handoff = null;
-      handoffQueue.length = 0;
-      doorOpen = 0;
-      for (const m of members.values()) placeAtDesk(m);
-    }
+    if (!animated() || document.hidden) webm.pause();
     animationButton.textContent = animated() ? '暂停动画' : '开启动画';
     animationButton.setAttribute('aria-pressed', String(animated()));
     paint();
@@ -684,6 +745,7 @@
     for (const id of members.keys()) {
       if (!ids.has(id)) {
         members.delete(id);
+        webm.remove(id);
         controls.get(id)?.remove();
         controls.delete(id);
         if (focusedId === id) focusedId = null;
@@ -728,14 +790,14 @@
       }
 
       if (previous.status !== employee.status && employee.status !== 'idle') {
-        if (animated()) returnHome(member);
-        else placeAtDesk(member);
+        returnHome(member);
       }
     }
 
     if (scene.resize(maxSlot())) {
       for (const member of members.values()) placeAtDesk(member);
       handoff = null;
+      encounter = null;
       doorOpen = 0;
     }
 
@@ -810,14 +872,14 @@
     new ResizeObserver(fitRoom).observe(roomScroll);
   }
   window.addEventListener('pagehide', () => {
-    window.PixelStudioWebM?.stop();
+    webm.stop();
     if (frameId) cancelAnimationFrame(frameId);
     frameId = 0;
   });
   window.addEventListener('pageshow', syncAnimation);
 
   scene.onArtReady?.(() => { if (initialized && !active()) paint(); });
-  load(paint);
+  webm.load(() => { if (!active() && !document.hidden) paint(); });
   syncAnimation();
   window.workbench.onData(syncEmployees);
 })();

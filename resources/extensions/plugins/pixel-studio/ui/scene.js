@@ -49,8 +49,8 @@
     return {x, y, col, row, corridorY, side, seat: {x, y}, exit, enter};
   }
 
-  function zones(height) {
-    const cafeTop = height - 178;
+  function zones() {
+    const cafeTop = 578;
     return {
       library: {
         top: 90,
@@ -89,14 +89,40 @@
     const image = new Image(); image.onload = () => { artVersion++; for(const callback of artListeners)callback(); }; image.src = src; office[name] = image;
   }
   function artReady(name) { return !!office[name]?.naturalWidth; }
-  function artPanel(ctx, name, x, y, w, h, label) {
+  function drawFurnishings(ctx, layer, name, top, height) {
     if (!artReady(name)) return false;
-    ctx.save(); ctx.beginPath(); ctx.roundRect(x,y,w,h,11);ctx.clip();
-    ctx.drawImage(office[name],x,y,w,h);
-    const shade=ctx.createLinearGradient(0,y,0,y+35);shade.addColorStop(0,'rgba(7,12,20,.83)');shade.addColorStop(1,'rgba(7,12,20,0)');ctx.fillStyle=shade;ctx.fillRect(x,y,w,35);
-    ctx.restore();strokeBox(ctx,x,y,w,h,11,'#71604c',1);
-    text(ctx,label,x+w/2,y+17,'#f0dfc5',11.5);return true;
+    const width = 236;
+    layer.width = width * 2;
+    layer.height = height * 2;
+    const art = layer.getContext('2d');
+    art.setTransform(2, 0, 0, 2, 0, 0);
+    art.drawImage(office[name], 0, 0, width, height);
+
+    // Blend the floor of each illustration into the shared plank floor.
+    art.globalCompositeOperation = 'destination-in';
+    const vertical = art.createLinearGradient(0, 0, 0, height);
+    vertical.addColorStop(0, 'transparent');
+    vertical.addColorStop(0.09, '#000');
+    vertical.addColorStop(0.80, '#000');
+    vertical.addColorStop(1, 'transparent');
+    art.fillStyle = vertical;
+    art.fillRect(0, 0, width, height);
+    const horizontal = art.createLinearGradient(0, 0, width, 0);
+    horizontal.addColorStop(0, 'transparent');
+    horizontal.addColorStop(0.12, '#000');
+    horizontal.addColorStop(0.93, '#000');
+    horizontal.addColorStop(1, 'transparent');
+    art.fillStyle = horizontal;
+    art.fillRect(0, 0, width, height);
+    ctx.drawImage(layer, 566, top, width, height);
+    return true;
   }
+
+  function zoneSign(ctx, label, top) {
+    box(ctx, 573, top + 9, 4, 9, 1.5, '#c99964');
+    text(ctx, label, 583, top + 17, '#f3e2cc', 11, 'left');
+  }
+
   function drawWindow(ctx, x, y, w) {
     box(ctx, x, y, w, 56, 9, '#273448');
     box(ctx, x + 4, y + 4, w - 8, 48, 6, '#0f1c2e');
@@ -152,7 +178,7 @@
     drawChairBack(ctx, x, y);
   }
 
-  function drawDeskForeground(ctx, x, y, running, time, animated, hideCup = false) {
+  function drawDeskForeground(ctx, x, y, running, time, animated) {
     oval(ctx, x, y + 10, 60, 6.5, 'rgba(0,0,0,0.36)');
     box(ctx,x-64,y-10,21,24,3,'#42362f');box(ctx,x+43,y-10,21,24,3,'#42362f');
     for(const lx of [x-62,x+45]){for(let i=0;i<3;i++){box(ctx,lx,y-7+i*6,17,5,1,'#62513f');box(ctx,lx+6,y-5+i*6,5,1,0.5,'#b4a18a');}}
@@ -194,14 +220,11 @@
       oval(ctx, x + 47, y - 29, 11, 6, 'rgba(251, 191, 36, 0.14)');
       box(ctx, x + 46, y - 32, 6.5, 1.8, 1, '#fde68a');
     }
-    if (!hideCup) drawCup(ctx, x + 37, y - 16, 4.5, '#cbd5e1');
+    drawCup(ctx, x + 37, y - 16, 4.5, '#cbd5e1');
   }
 
   function drawLibrary(ctx, z) {
     const top = z.top;
-    box(ctx, 566, top, 236, 154, 14, '#171d29');
-    strokeBox(ctx, 566, top, 236, 154, 14, '#283347', 1);
-    text(ctx, '图书角', 684, top + 18, '#9fb1c9', 11.5);
     box(ctx, 588, top + 25, 186, 68, 7, '#3d2c22');
     box(ctx, 594, top + 30, 174, 58, 4, '#191417');
     const spines = ['#5b8a82', '#6d6296', '#b3834c', '#547aa5', '#9e5d68', '#4f8669'];
@@ -223,9 +246,6 @@
 
   function drawLounge(ctx, z) {
     const top = z.top;
-    box(ctx, 566, top, 236, 158, 14, '#171d29');
-    strokeBox(ctx, 566, top, 236, 158, 14, '#283347', 1);
-    text(ctx, '休息区', 684, top + 18, '#9fb1c9', 11.5);
     // Water dispenser
     box(ctx, 746, top + 24, 30, 48, 5, '#334155');
     box(ctx, 751, top + 28, 20, 13, 3, '#1e293b');
@@ -263,14 +283,6 @@
   }
 
   function drawRestroomStatic(ctx, z) {
-    const top = z.top;
-    box(ctx, 566, top, 236, 146, 14, '#151c27');
-    strokeBox(ctx, 566, top, 236, 146, 14, '#283347', 1);
-    // Single clean top bar: 洗手间 + WC plaque side by side (no overlap)
-    text(ctx, '洗手间', 648, top + 20, '#9fb1c9', 11.5);
-    box(ctx, 686, top + 8, 42, 16, 4, '#232d3d');
-    text(ctx, 'WC', 701, top + 20, '#cbd5e1', 10);
-
     const {x, y, w, h} = z.door;
     box(ctx, x - w / 2 - 4, y - h - 4, w + 8, h + 6, 5, '#313d52');
     box(ctx, x - w / 2, y - h, w, h, 3, '#090d14');
@@ -280,9 +292,8 @@
 
   function drawRestroomDynamic(ctx, z, doorOpen, occupied) {
     const top = z.top;
-    // WC status LED inside top-bar WC plaque
-    oval(ctx, artReady('restroom')?767:719, top + 16, 3, 3, occupied ? '#f87171' : '#34d399');
-    if (occupied) oval(ctx, artReady('restroom')?767:719, top + 16, 6, 6, 'rgba(248, 113, 113, 0.25)');
+    oval(ctx, 650, top + 13, 3, 3, occupied ? '#f87171' : '#34d399');
+    if (occupied) oval(ctx, 650, top + 13, 6, 6, 'rgba(248, 113, 113, 0.25)');
 
     const {x, y, w, h} = z.door;
     const leafW = Math.max(7, w * (1 - doorOpen * 0.84));
@@ -296,12 +307,8 @@
     }
   }
 
-  function drawCafe(ctx, z, height) {
+  function drawCafe(ctx, z) {
     const top = z.top;
-    const h = height - 16 - top;
-    box(ctx, 566, top, 236, h, 14, '#1c181d');
-    strokeBox(ctx, 566, top, 236, h, 14, '#362d33', 1);
-    text(ctx, '咖啡角', 684, top + 18, '#d8b496', 11.5);
     box(ctx, 588, top + 56, 184, 32, 7, '#4a3529');
     box(ctx, 584, top + 49, 192, 10, 4.5, '#7c5944');
     // Espresso machine
@@ -324,6 +331,7 @@
   function createScene(canvas) {
     const ctx = canvas.getContext('2d');
     const background = document.createElement('canvas');
+    const furnishings = document.createElement('canvas');
     const bg = background.getContext('2d');
     let height = 0, scale = 1, lastArtVersion = -1, lastSlots = 0;
 
@@ -350,7 +358,7 @@
       bg.fillRect(0, WALL_H, WIDTH, height - WALL_H);
 
       for (let y = WALL_H; y < height; y += 32) {
-        for (let x = 0; x < 556; x += 32) {
+        for (let x = 0; x < WIDTH; x += 32) {
           const even = (Math.floor(x / 32) + Math.floor((y - WALL_H) / 32)) % 2 === 0;
           bg.fillStyle = even ? '#111722' : '#141b28';
           bg.fillRect(x, y, 32, 32);
@@ -359,13 +367,6 @@
       bg.fillStyle = '#182131';
       bg.fillRect(AISLE_MID - 15, WALL_H, 30, height - WALL_H);
       bg.fillRect(AISLE_MAIN - 17, WALL_H, 34, height - WALL_H);
-
-      for (let y = WALL_H; y < height; y += 26) {
-        bg.fillStyle = (Math.floor((y - WALL_H) / 26) % 2) ? '#1a1518' : '#1f191b';
-        bg.fillRect(556, y, WIDTH - 556, 26);
-        bg.fillStyle = '#120e10';
-        bg.fillRect(556, y + 24, WIDTH - 556, 2);
-      }
 
       if(artReady('floor')) {
         for(let y=WALL_H;y<height;y+=256){for(let x=0;x<WIDTH;x+=256)bg.drawImage(office.floor,x,y,256,256);}
@@ -386,6 +387,7 @@
 
       oval(bg, 636, 38, 20, 20, '#283448');
       oval(bg, 636, 38, 16, 16, '#101620');
+      text(bg, '共享休闲区', 675, 42, '#e4cba9', 13, 'left');
       plant(bg, 774, 78, 0.78);
 
       for (let slot = 0; slot < rows * COLUMNS; slot++) {
@@ -393,12 +395,26 @@
         drawDeskStatic(bg, x, y);
       }
 
-      const z = zones(height);
-      if(!artPanel(bg,'library',566,z.library.top,236,154,'图书角'))drawLibrary(bg,z.library);
-      if(!artPanel(bg,'lounge',566,z.lounge.top,236,158,'休息区'))drawLounge(bg,z.lounge);
-      if(!artPanel(bg,'restroom',566,z.restroom.top,236,146,'洗手间 · WC'))drawRestroomStatic(bg,z.restroom);
-      else {const {x,y,w,h}=z.restroom.door;box(bg,x-w/2-4,y-h-4,w+8,h+6,4,'#392d28');box(bg,x-w/2,y-h,w,h,3,'#0b1017');}
-      if(!artPanel(bg,'cafe',566,z.cafe.top,236,height-16-z.cafe.top,'咖啡角'))drawCafe(bg,z.cafe,height);
+      const z = zones();
+      const leisureFloor = bg.createLinearGradient(AISLE_MAIN, 0, WIDTH, 0);
+      leisureFloor.addColorStop(0, 'transparent');
+      leisureFloor.addColorStop(0.34, 'rgba(128,81,45,.14)');
+      leisureFloor.addColorStop(1, 'rgba(136,83,41,.29)');
+      bg.fillStyle = leisureFloor;
+      bg.fillRect(AISLE_MAIN, WALL_H, WIDTH - AISLE_MAIN, z.cafe.top + 162 - WALL_H);
+      if (!drawFurnishings(bg, furnishings, 'library', z.library.top, 154)) drawLibrary(bg, z.library);
+      if (!drawFurnishings(bg, furnishings, 'lounge', z.lounge.top, 158)) drawLounge(bg, z.lounge);
+      if (!drawFurnishings(bg, furnishings, 'restroom', z.restroom.top, 146)) drawRestroomStatic(bg, z.restroom);
+      else {
+        const {x, y, w, h} = z.restroom.door;
+        box(bg, x - w / 2 - 4, y - h - 4, w + 8, h + 6, 4, '#392d28');
+        box(bg, x - w / 2, y - h, w, h, 3, '#0b1017');
+      }
+      if (!drawFurnishings(bg, furnishings, 'cafe', z.cafe.top, 162)) drawCafe(bg, z.cafe);
+      zoneSign(bg, '图书角', z.library.top);
+      zoneSign(bg, '茶歇区', z.lounge.top);
+      zoneSign(bg, '洗手间', z.restroom.top);
+      zoneSign(bg, '咖啡角', z.cafe.top);
       return layoutChanged;
     }
 
@@ -425,7 +441,7 @@
         ctx.stroke();
       }
 
-      const z = zones(height);
+      const z = zones();
       if (animated) {
         for (let i = 0; i < 2; i++) {
           const s = (time * 0.55 + i * 0.5) % 1;
@@ -449,7 +465,7 @@
       drawDeskForeground,
       drawRestroomDynamic,
       onArtReady: fn => artListeners.add(fn),
-      zones: () => zones(height),
+      zones,
       height: () => height,
     };
   }
