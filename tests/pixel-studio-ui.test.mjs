@@ -363,30 +363,43 @@ test("pixel-studio reacts to workroom encounters and available seats; task updat
 function mountPlayer({ failingAction } = {}) {
   const opened = [];
   const released = [];
-  let alpha = 0;
+  let videoWidth = 384;
+  let outputPixels;
 
   class Video extends EventTarget {
     paused = true;
     ended = false;
     currentTime = 0;
     readyState = 2;
+    videoHeight = 272;
+    get videoWidth() { return videoWidth; }
     set src(value) {
-      this.url = value;
-      const { blob } = opened.find(clip => clip.url === value);
-      void blob.text().then(action => {
-        this.dispatchEvent(new Event(action === failingAction ? "error" : "loadeddata"));
-      });
+      assert.ok(value.startsWith('data:video/webm;base64,'));
+      this.action = Buffer.from(value.split(',')[1], 'base64').toString();
+      opened.push(this);
+      queueMicrotask(() => this.dispatchEvent(new Event(this.action === failingAction ? "error" : "loadeddata")));
     }
     pause() { this.paused = true; }
     play() {
       this.paused = false;
       return Promise.resolve();
     }
-    removeAttribute() { this.url = ""; }
+    removeAttribute(name) {
+      assert.equal(name, "src");
+      released.push(this.action);
+    }
     load() {}
   }
 
-  const sample = { drawImage() {}, getImageData: () => ({ data: [0, 0, 0, alpha] }) };
+  const compositor = {
+    canvas: {},
+    drawImage(video) { this.video = video; },
+    getImageData(x) {
+      const rgba = x ? [0, 0, 0, 255, 123, 123, 123, 255] : [15, 45, 90, 255, 28, 64, 42, 255];
+      return { data: new Uint8ClampedArray(rgba) };
+    },
+    putImageData(image) { outputPixels = [...image.data]; },
+  };
   const assets = {
     "character-01": {
       canvas: [192, 272],
@@ -403,19 +416,8 @@ function mountPlayer({ failingAction } = {}) {
     document: {
       hidden: false,
       createElement(tag) {
-        return tag === "video" ? new Video() : { getContext: () => sample };
+        return tag === "video" ? new Video() : { getContext: () => compositor };
       },
-    },
-    atob,
-    Blob,
-    URL: {
-      createObjectURL(blob) {
-        assert.equal(blob.type, "video/webm");
-        const url = "blob:fixture/" + opened.length;
-        opened.push({ url, blob });
-        return url;
-      },
-      revokeObjectURL: url => released.push(url),
     },
   });
   runInContext(readFileSync(
@@ -431,18 +433,19 @@ function mountPlayer({ failingAction } = {}) {
     player.draw(canvas, member, 100, 100, 78, animated, {}, 0);
     player.end();
     await new Promise(resolve => setImmediate(resolve));
-    return draws.at(-1)?.args[0];
+    return draws.at(-1)?.args[0] === compositor.canvas ? compositor.video : undefined;
   }
 
-  return { player, member, frame, opened, released, setAlpha: value => { alpha = value; } };
+  return { player, member, frame, opened, released, setWidth: value => { videoWidth = value; }, pixels: () => outputPixels };
 }
 
-test("pixel-studio player loads Blob clips on demand, holds its paused frame, and releases video URLs", async () => {
-  const { player, member, frame, opened, released, setAlpha } = mountPlayer();
+test("pixel-studio player composes packed WebM alpha, holds its paused frame, and unloads clips", async () => {
+  const { player, member, frame, opened, released, setWidth, pixels } = mountPlayer();
   await frame(false);
   const pausedImage = await frame(false);
   assert.equal(opened.length, 1);
-  assert.equal(await opened[0].blob.text(), "seated-idle");
+  assert.equal(opened[0].action, "seated-idle");
+  assert.deepEqual(pixels(), [15, 45, 90, 0, 28, 64, 42, 123]);
   assert.ok(pausedImage.paused);
   assert.equal(await frame(false), pausedImage);
 
@@ -450,23 +453,21 @@ test("pixel-studio player loads Blob clips on demand, holds its paused frame, an
   await frame();
   await frame();
   const wave = await frame();
-  assert.equal(await opened[1].blob.text(), "wave");
-  assert.equal(wave.url, opened[1].url);
+  assert.equal(wave.action, "wave");
 
   member.employee.status = "running";
   await frame();
   await frame();
   const typing = await frame();
-  assert.equal(await opened[2].blob.text(), "typing");
-  assert.equal(typing.url, opened[2].url);
+  assert.equal(typing.action, "typing");
   player.stop();
-  assert.deepEqual(released.sort(), opened.map(clip => clip.url).sort());
+  assert.deepEqual(released.sort(), opened.map(clip => clip.action).sort());
 
-  setAlpha(255);
+  setWidth(192);
   await frame(false);
   assert.equal(await frame(false), undefined);
   player.stop();
-  assert.deepEqual(released.sort(), opened.map(clip => clip.url).sort());
+  assert.deepEqual(released.sort(), opened.map(clip => clip.action).sort());
 });
 
 test("pixel-studio resumes a paused transition from its current time before switching actions", async () => {
@@ -479,7 +480,7 @@ test("pixel-studio resumes a paused transition from its current time before swit
   await frame();
   await frame();
   const transition = await frame();
-  assert.equal(await opened.find(clip => clip.url === transition.url).blob.text(), "stand-up");
+  assert.equal(transition.action, "stand-up");
   transition.currentTime = 0.25;
   player.pause();
   assert.equal(await frame(false), transition);
@@ -493,7 +494,7 @@ test("pixel-studio resumes a paused transition from its current time before swit
   transition.pause();
   await frame();
   const walking = await frame();
-  assert.equal(await opened.find(clip => clip.url === walking.url).blob.text(), "walk");
+  assert.equal(walking.action, "walk");
 });
 
 test("pixel-studio plays the target action when its transition fails to load", async () => {
@@ -506,7 +507,7 @@ test("pixel-studio plays the target action when its transition fails to load", a
   assert.equal(await frame(), seated);
   await frame();
   const walking = await frame();
-  assert.equal(await opened.find(clip => clip.url === walking.url).blob.text(), "walk");
+  assert.equal(walking.action, "walk");
   assert.equal(walking.paused, false);
-  assert.deepEqual(await Promise.all(opened.map(clip => clip.blob.text())), ["seated-idle", "stand-up", "walk"]);
+  assert.deepEqual(opened.map(clip => clip.action), ["seated-idle", "stand-up", "walk"]);
 });

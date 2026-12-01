@@ -22,7 +22,7 @@
     }
 
     const alpha = options.alpha ?? 1;
-    const height = atDesk || seatedNoodles ? 78 : 76;
+    const height = atDesk ? 68 : (seatedNoodles ? 74 : 76);
     ctx.save();
     ctx.globalAlpha = alpha;
     if (options.clipRect) {
@@ -32,7 +32,8 @@
       ctx.clip();
     }
 
-    const drawn = window.PixelStudioWebM.draw(ctx, member, x, y, height, animated, options, time);
+    const drawY = atDesk ? y - 8 : y;
+    const drawn = window.PixelStudioWebM.draw(ctx, member, x, drawY, height, animated, options, time);
     if (drawn && highlighted) {
       oval(ctx, x, y + 1.5, 19, 4.2, 'rgba(110, 231, 183, 0.45)');
     }

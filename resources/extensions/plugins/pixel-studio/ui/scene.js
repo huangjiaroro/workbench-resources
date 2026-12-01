@@ -78,6 +78,26 @@
         spots: [{x: 628, y: cafeTop + 136}, {x: 722, y: cafeTop + 136}],
         aisleY: cafeTop + 136,
       },
+      'window-view': {
+        spots: [{x: 230, y: 108}, {x: 360, y: 108}],
+        aisleY: 108,
+      },
+      watering: {
+        spots: [{x: 568, y: 545}, {x: 568, y: 380}],
+        aisleY: 545,
+      },
+      cleaning: {
+        spots: [{x: 518, y: 320}, {x: 518, y: 490}],
+        aisleY: 320,
+      },
+      exercise: {
+        spots: [{x: 518, y: 210}, {x: 518, y: 620}],
+        aisleY: 210,
+      },
+      'pet-cat': {
+        spots: [{x: 620, y: 406}, {x: 742, y: 406}],
+        aisleY: 406,
+      },
     };
   }
 
@@ -194,17 +214,17 @@
     box(ctx, x - 59, y - 19, 17, 4.5, 1.5, '#334155');
     box(ctx, x - 57, y - 18, 13, 1.8, 1, '#64748b');
 
-    // Centered laptop directly in front of the employee (top at y-32, below chin/head)
+    // Centered laptop directly in front of the employee (top at y-28, below chin/head)
     if (running) {
       const pulse = animated ? 0.18 + 0.08 * Math.sin(time * 5) : 0.2;
-      oval(ctx, x, y - 28, 24, 10, `rgba(52, 211, 153, ${pulse})`);
+      oval(ctx, x, y - 25, 24, 9, `rgba(52, 211, 153, ${pulse})`);
     }
     // Laptop lid back facing viewer
-    box(ctx, x - 17, y - 32, 34, 16, 3.5, running ? '#334155' : '#263142');
-    strokeBox(ctx, x - 17, y - 32, 34, 16, 3.5, running ? '#34d399' : '#435269', 1);
-    oval(ctx, x, y - 24, 2.5, 2.5, running ? '#34d399' : '#52627a');
+    box(ctx, x - 17, y - 28, 34, 12, 3.5, running ? '#334155' : '#263142');
+    strokeBox(ctx, x - 17, y - 28, 34, 12, 3.5, running ? '#34d399' : '#435269', 1);
+    oval(ctx, x, y - 22, 2.3, 2.3, running ? '#34d399' : '#52627a');
     if (running) {
-      oval(ctx, x, y - 24, 4.8, 4.8, 'rgba(52, 211, 153, 0.22)');
+      oval(ctx, x, y - 22, 4.5, 4.5, 'rgba(52, 211, 153, 0.22)');
     }
     // Laptop base / keyboard deck & mouse
     box(ctx, x - 20, y - 17, 40, 4, 1.8, running ? '#64748b' : '#475569');

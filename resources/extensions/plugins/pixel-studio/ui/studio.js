@@ -67,7 +67,7 @@
   const maxSlot = () => Math.max(0, ...[...members.values()].map(m => m.slot + 1));
 
   function rollBreakDelay(initial = false) {
-    return initial ? 10 + Math.random() * 32 : 22 + Math.random() * 34;
+    return initial ? 4 + Math.random() * 14 : 10 + Math.random() * 18;
   }
 
   function restingCount() {
@@ -166,9 +166,12 @@
   }
 
   function react(member, action) {
+    const resolved = webm.hasAction && !webm.hasAction(member, action)
+      ? (webm.hasAction(member, 'celebrate') ? 'celebrate' : 'idle')
+      : action;
     // Give the player a short lead-in to load the clip before the next scene beat.
-    const until = elapsed + webm.duration(member, action) + 0.3;
-    member.reaction = {action, until};
+    const until = elapsed + Math.max(0.8, webm.duration(member, resolved)) + 0.3;
+    member.reaction = {action: resolved, until};
     return until;
   }
 
@@ -182,6 +185,11 @@
     ];
     const restroomBusy = [...members.values()].some(m => m !== member && m.activity === 'restroom');
     if (!restroomBusy) candidates.push({kind: 'restroom', idx: 0});
+    for (const kind of ['window-view', 'watering', 'cleaning', 'exercise', 'pet-cat']) {
+      if (webm.hasAction?.(member, kind) && z[kind]?.spots?.length) {
+        candidates.push({kind, idx: freeSpot(z[kind].spots, kind, member)});
+      }
+    }
     const eligible = availableOnly ? candidates.filter(c => c.idx >= 0) : candidates;
     if (!eligible.length) {
       member.rest = 0;
@@ -201,7 +209,7 @@
     member.rest = 0;
     member.stayDuration = 8 + Math.random() * 6;
     member.greeted = false;
-    nextDepartureAt = elapsed + 7 + Math.random() * 7;
+    nextDepartureAt = elapsed + 3.5 + Math.random() * 4.5;
 
     if (pick.kind === 'coffee') {
       const spot = z.cafe.spots[pick.idx];
@@ -218,11 +226,17 @@
       member.activity = 'noodles';
       member.spotIndex = pick.idx;
       navigateTo(member, [{x: spot.x, y: spot.y}], z.lounge.aisleY);
-    } else {
+    } else if (pick.kind === 'restroom') {
       member.activity = 'restroom';
       member.spotIndex = 0;
       member.restroomPhase = 'walking_to_door';
       navigateTo(member, [z.restroom.threshold], z.restroom.aisleY);
+    } else {
+      const zone = z[pick.kind];
+      const spot = zone.spots[pick.idx];
+      member.activity = pick.kind;
+      member.spotIndex = pick.idx;
+      navigateTo(member, [{x: spot.x, y: spot.y}], zone.aisleY);
     }
   }
 

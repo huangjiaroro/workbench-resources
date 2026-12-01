@@ -1,6 +1,6 @@
 format: 3
 id: pixel-studio
-version: 1.2.1
+version: 1.2.4
 name: 像素工作室
 description: 在暖光插画工作室中以透明 WebM 动画展示团队工位及任务协作状态。
 docs: WORKBENCH-TOOLS.md
