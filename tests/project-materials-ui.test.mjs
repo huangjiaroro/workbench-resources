@@ -28,6 +28,7 @@ class Element {
     this.open = false;
     this.isConnected = true;
     this.scrollTop = 0;
+    this.dataset = {};
     this._className = "";
     this.classList = new ClassList(this);
     if (text !== undefined && text !== null && text !== "") this.textContent = text;
@@ -41,6 +42,9 @@ class Element {
   }
   get firstChild() {
     return this.children[0];
+  }
+  get lastElementChild() {
+    return this.children.at(-1);
   }
   append(...children) {
     for (const c of children) {
@@ -65,12 +69,22 @@ class Element {
     this.children = [];
     this.append(...children);
   }
+  insertBefore(child, reference) {
+    if (reference == null) this.append(child);
+    else this.children.splice(this.children.indexOf(reference), 0, child);
+  }
   setAttribute(key, value) {
     this[key] = value;
   }
 }
 
 const walk = (node) => [node, ...node.children.flatMap(walk)];
+const viewDocument = (ids) => ({
+  createElement: (tag) => new Element(tag),
+  getElementById: (id) => ids[id],
+  querySelectorAll: () => Object.values(ids).flatMap(walk).filter((node) => node.dataset.mediaCacheKey),
+});
+const waitForView = () => new Promise(setImmediate);
 
 test("plugin library presents work documents with the current file contract, opens document preview, and renders markdown and inline media", async () => {
   const ids = Object.fromEntries(
@@ -78,6 +92,7 @@ test("plugin library presents work documents with the current file contract, ope
   );
   let publish;
   const readArtifactCalls = [];
+  const readMediaCalls = [];
   runInNewContext(
     readFileSync(
       new URL(
@@ -88,10 +103,10 @@ test("plugin library presents work documents with the current file contract, ope
     ),
     {
       addEventListener: () => {},
-      document: {
-        createElement: (tag) => new Element(tag),
-        getElementById: (id) => ids[id],
-      },
+      document: viewDocument(ids),
+      atob,
+      Blob,
+      URL: { createObjectURL: () => "blob:test-video" },
       window: {
         workbench: {
           onData: (fn) => {
@@ -107,12 +122,13 @@ test("plugin library presents work documents with the current file contract, ope
               truncated: false,
             };
           },
-          readMedia: async () => ({
-            kind: "media",
-            mediaKind: "video",
-            bytes: 100,
-            mediaRevision: "1",
-          }),
+          readMedia: async (id, range) => {
+            readMediaCalls.push({ id, range });
+            const metadata = { kind: "media", mediaKind: "video", bytes: 3, mime: "video/mp4", mediaRevision: "1" };
+            return range
+              ? { ...metadata, offset: 0, nextOffset: null, data: "YWJj" }
+              : metadata;
+          },
         },
       },
     },
@@ -136,6 +152,7 @@ test("plugin library presents work documents with the current file contract, ope
       },
     ],
   });
+  await waitForView();
 
   const labels = ids.tree.children.map((n) =>
     walk(n).find((c) => c.className === "tree-label")?.textContent,
@@ -162,7 +179,7 @@ test("plugin library presents work documents with the current file contract, ope
   assert.ok(walk(ids.reader).some((c) => c.textContent === "作品目标"));
   assert.ok(walk(ids.reader).some((c) => c.className?.includes("detail-section")));
 
-  await new Promise(setImmediate);
+  await waitForView();
   assert.ok(readArtifactCalls.includes("artifacts/story/brief/brief.md"));
   assert.ok(walk(ids.reader).some((c) => c.className === "markdown-body"));
   assert.ok(walk(ids.reader).some((c) => c.textContent === "复制"));
@@ -179,10 +196,12 @@ test("plugin library presents work documents with the current file contract, ope
     walk(ids.reader).some((c) => c.className?.includes("inline-media")),
     "video artifact renders inline in reader area",
   );
-  assert.ok(
-    walk(ids.reader).some((c) => c.className?.includes("media-play")),
-    "video load/play button is available",
-  );
+  await waitForView();
+  assert.equal(readMediaCalls[0].id, "artifacts/episodes/EP01/post/assembly/EP01.mp4");
+  assert.equal(readMediaCalls[1].range.offset, 0);
+  const video = walk(ids.reader).find((node) => node.tag === "video");
+  assert.equal(video?.src, "blob:test-video");
+  assert.equal(video?.controls, true);
 });
 
 test("project materials plugin hierarchically organizes current short-drama artifacts into story, assets, episode stages, and handles search", async () => {
@@ -201,10 +220,7 @@ test("project materials plugin hierarchically organizes current short-drama arti
     ),
     {
       addEventListener: () => {},
-      document: {
-        createElement: (tag) => new Element(tag),
-        getElementById: (id) => ids[id],
-      },
+      document: viewDocument(ids),
       window: {
         workbench: {
           onData: (fn) => {
@@ -212,10 +228,14 @@ test("project materials plugin hierarchically organizes current short-drama arti
           },
           readArtifact: async (id) => {
             readPaths.push(id);
+            const content = {
+              "assets/asset-registry.json": '{"assets":[]}',
+              "episodes/EP01/production/production.json": '{"clips":[]}',
+            }[id] ?? `# Content for ${id}`;
             return {
               kind: "text",
               path: id,
-              content: `# Content for ${id}`,
+              content,
               label: "作品文档",
               truncated: false,
             };
@@ -243,6 +263,7 @@ test("project materials plugin hierarchically organizes current short-drama arti
       { id: "research/market/research.md", relativePath: "research/market/research.md", bytes: 950 },
     ],
   });
+  await waitForView();
 
   const topLabels = ids.tree.children.map((n) =>
     walk(n).find((c) => c.className === "tree-label")?.textContent,
@@ -341,7 +362,7 @@ test("project materials renders ordinary hash and pipe text without stalling, an
   );
 });
 
-test("project materials keeps generated clips, post files and archive files distinct from delivery", () => {
+test("project materials keeps generated clips, post files and archive files distinct from delivery", async () => {
   const ids = Object.fromEntries(
     ["search", "tree", "reader"].map((id) => [id, new Element(id)]),
   );
@@ -355,10 +376,7 @@ test("project materials keeps generated clips, post files and archive files dist
       "utf8",
     ),
     {
-      document: {
-        createElement: (tag) => new Element(tag),
-        getElementById: (id) => ids[id],
-      },
+      document: viewDocument(ids),
       window: {
         workbench: {
           onData: (fn) => {
@@ -379,6 +397,7 @@ test("project materials keeps generated clips, post files and archive files dist
   publish({
     artifacts: paths.map((id) => ({ id, relativePath: id, bytes: 100 })),
   });
+  await waitForView();
 
   // Search director-plan
   ids.search.oninput({ target: { value: "director-plan" } });

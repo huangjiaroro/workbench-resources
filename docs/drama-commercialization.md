@@ -21,7 +21,7 @@
 | 权利链、平台发行、商业主张、AI 标识和商务风险 | `resources/extensions/skills/drama-release-compliance/`          |
 | 视频拼接、音轨与配乐混音、导出及专项后期      | `resources/extensions/skills/post-production/`                   |
 | 负责人通用协作方法                            | `resources/builtin/skills/project-coordination/`                 |
-| 应用的组织模板加载入口                        | `packages/resource-loader/src/pack.ts` 中的 `loadBundledPacks()` |
+| 应用的组织源码加载入口                        | `packages/resource-loader/src/pack.ts` 中的 `loadPackDefinition()` |
 
 | 岗位           | role           | 员工定义 ID            | 默认技能                             |
 | -------------- | -------------- | ---------------------- | ------------------------------------ |
@@ -65,11 +65,12 @@ pnpm check:docs
 | `organization/artifacts.yaml`     | 工单、共同背景和推广业务产物目录   |
 | `employees/{员工定义ID}/`         | 对应 YAML、身份和个人 PLAYBOOK     |
 | `skills/{技能ID}/`                | 当前依赖的完整技能包及引用资料     |
+| `plugins/{插件ID}/`               | 当前依赖的插件源码，默认随 Bundle 收集 |
 | `docs/drama-commercialization.md` | 本维护说明                         |
 
 打包器从当前源码收集员工和技能依赖，在临时目录校验后替换生成目录；缺少依赖或结构错误时停止并保留已有分发目录。生成结果只用于查看和交付，修改应回到源码后重新生成。指定 `--output /绝对路径/文件.zip` 可以另存 ZIP；构建目录仍是上述 `dist` 目录。
 
-该 ZIP 是扁平源码 Bundle，不是一次上传就能更新全部资源的 Hub 组织模板。插件只有引用，不包含在这个 ZIP 中；安装方式必须使用当前工作台支持的资源和模板入口。
+该 ZIP 是源码交付集合。默认包含插件源码，可用 `--no-plugins` 略去该目录。正式安装使用 Hub 发布的资源包和组织模板。
 
 ## 依赖与素材衔接
 
@@ -78,7 +79,7 @@ pnpm check:docs
 | 插件 | 当前能力与用途 |
 | --- | --- |
 | `media` | 媒体参数检查、抽帧、提取音频（支持指定区间）、整文件或按区间拼接（含单段裁剪）、指定音轨接入/替换及背景音乐混音；画幅转换/不同规格规范化、字幕烧录与复杂转场仍需另有实际可用能力 |
-| `project-materials` | 作品文档与媒体浏览页面；当前分组偏向短剧创作，推广活动目录下的文档归入其他资料 |
+| `project-materials` | 作品文档与媒体浏览页面；推广活动文件按原有 `campaigns` 目录层级展示 |
 | `pixel-studio` | 团队和任务状态展示页面，不提供图像生成或封面编辑 |
 
 两个页面插件在业务执行上属于辅助界面，当前模板仍将它们列为创建依赖。专业技能提供方法，不补足缺失的媒体编辑、图片生成或平台接口；实际任务按引擎与已启用插件提供的能力开展。
@@ -91,7 +92,7 @@ pnpm check:docs
 
 ## 源码、发布与本机采用
 
-源码同步、Bundle 打包、Hub 正式发布、已安装资源更新和实际组织采用是不同结果，分别核对。当前源码版本由各 YAML 或 `SKILL.md` 维护；Hub 正式版本由服务端分配。Bundle 的文件名和源码中的作者前缀不能证明正式资源已经存在。
+源码同步、Bundle 打包、Hub 正式发布、已安装资源更新和实际组织采用分别核对。当前源码版本由各 YAML 或 `SKILL.md` 维护，Hub 正式版本由服务端分配。用 Hub 记录核实正式版本、发布者及依赖。
 
 需要发布时，先按 `resources/builtin/skills/workbench-hub/SKILL.md` 及其引用读取实际来源、账号、已有资源与全部分页，确认是否已有同一套组织、员工和技能的发布关系，不猜测或另建同名资源。沿准确依赖顺序发布变化的扩展技能、员工模板和组织模板；内置协作技能随应用交付，不通过 Hub 同标识发布。发布准备、上传、提交和正式包回取核验各自保留真实结果，未知提交查询原作业，不盲目重提。
 

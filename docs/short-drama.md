@@ -20,20 +20,20 @@
 
 ## 资源身份：沿用原有发布关系
 
-当前这套组织的发布者为 `huangjiaroro`，Hub 组织标识是 **`huangjiaroro-short-drama`**；源码组织标识为 **`short-drama`**。它们不是两个待分别发布的组织。
+这套组织在源码和 Hub 中均使用 **`short-drama`**。发布者 `huangjiaroro` 记录在 Hub 的发布者字段中。同步命令用清单中的资源 ID 查询同一 Hub 的正式版本。
 
-| 岗位 | 源码员工定义 | 原有 Hub 员工标识 |
-| --- | --- | --- |
-| 主创 | `project-lead` | `huangjiaroro-project-lead` |
-| 编剧 | `screenwriter` | `huangjiaroro-screenwriter` |
-| 创作研究员 | `creative-researcher` | `huangjiaroro-creative-researcher` |
-| 视觉设计师 | `visual-designer` | `huangjiaroro-visual-designer` |
-| 分镜导演 | `storyboard-director` | `huangjiaroro-storyboard-director` |
-| AI 视频制作人 | `video-producer` | `huangjiaroro-video-producer` |
-| 音乐制作人 | `music-producer` | `huangjiaroro-music-producer` |
-| 后期制作人 | `post-producer` | `huangjiaroro-post-producer` |
+| 岗位 | 源码与 Hub 员工标识 |
+| --- | --- |
+| 主创 | `project-lead` |
+| 编剧 | `screenwriter` |
+| 创作研究员 | `creative-researcher` |
+| 视觉设计师 | `visual-designer` |
+| 分镜导演 | `storyboard-director` |
+| AI 视频制作人 | `video-producer` |
+| 音乐制作人 | `music-producer` |
+| 后期制作人 | `post-producer` |
 
-这些对应关系属于本套已有资源，不是给其他资源自动添加作者前缀的算法。技能和插件按自身实际发布身份核对。
+技能和插件按各自的资源 ID、发布者和来源核对。
 
 发布前从当前配置的 Hub 列出资源及全部分页，核对来源、发布者、标识、版本历史和本机来源记录。用猜测的标识查询得到 404，不能据此认定资源从未发布；同名卡片也不能证明同一资源。若已有资源的更新预览显示“首次发布”，先核对目标身份与历史匹配，避免创建平行模板。
 
@@ -73,7 +73,7 @@
 | `video-production` / `clip-prompt` | 视频制作人维护 production.json 当前 Clip 顺序、Shot 覆盖及取用范围；各 Clip 目录保存正式视频、实际 Prompt 和必要关键帧 |
 | `music-track` | 按需要承接 bgm-plan 的配乐意图，结合当前实际时序生成配乐并记录音乐版本；由后期按真实时序剪入和混音，不强制每 Shot 一首 |
 
-常规成片依据当前 Production 顺序拼接并按 BGM 规划混音，核对实际文件、时长和采用范围。关键帧逐 Clip 抽取与登记，生成前按需读取；不安排逐段或成片视听验收。
+常规后期按当前 Production 顺序拼接，处理已登记的待补对白等必要声轨，并按需混入 BGM。主创依据组装记录与技术回执核对实际文件、采用范围和必要声轨的完成状态。关键帧逐 Clip 抽取与登记，生成前按需读取。
 
 Shot 是连续摄影镜头，素材 Clip ID 属于视频制作人。导演按叙事与表演需要决定镜头边界，制作人按实际模型能力安排技术生成并独立索引；技术执行不修改已审定的导演设计，需要改变时交回导演修订。
 
