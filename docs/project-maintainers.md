@@ -13,4 +13,13 @@
 
 通过 Workbench 广场安装正式版本和依赖。已有组织采用新版前先核对岗位和成员组合，沿用已有身份、历史和获准配置。组织授权与定时变更遵循 [运行维护](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/maintenance-automation.md)。
 
+新建组织后，在组织的「更多岗位设置」里按交办事项配置「维护职责」，并在组织授权里设置可操作的范围。新版模板采用时保留实例的现有配置。
+
+| 岗位 | 常用权限 |
+| --- | --- |
+| 组织维护负责人 | `config.read`、`config.write`、`config.admin`、`diagnosis.read`、`resource.install` |
+| 组织资源维护员 | `config.read`、`diagnosis.read` |
+| 运行诊断员 | `config.read`、`diagnosis.read` |
+| 资源发布员 | `config.read`、`config.write`、`resource.install` |
+
 已有四岗位实例由客户端升级清单将技能工程师对应到组织资源维护员、插件工程师对应到资源发布员；员工、岗位和成员身份及实际权限保留。资源仓库只负责准确正式包的发布与核验，不直接写本机数据库。普通版本采用仍按宿主当前契约核对成员对应。

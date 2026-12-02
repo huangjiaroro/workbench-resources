@@ -20,7 +20,7 @@ flowchart TD
 
 ## 选择制作与验证方法
 
-创建或修订时使用 `workbench-plugin-creator`，读取其 `references/package-format.md`，按实际宿主协议和任务目标准备包。职责或方法归属有疑问时使用已安装的 `workbench-resource-authoring`，选择对应引用；专业方法修订和团队配置按当前组织分工交接。
+创建或修订时使用 `workbench-plugin-creator`，读取其 `library/package-format.md`，按实际宿主协议和任务目标准备包。职责或方法归属有疑问时使用已安装的 `workbench-resource-authoring`，选择对应引用；专业方法修订和团队配置按当前组织分工交接。
 
 具体 CLI 参数、工作流、运行依赖和失败恢复规则随插件包维护，个人方法只保留选择入口。缺少能力或权限时说明具体影响，不通过修改宿主、凭据或扩大范围来补足条件。
 
