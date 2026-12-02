@@ -4,7 +4,7 @@
 
 | 资源 | 定义入口 | 内容 |
 | --- | --- | --- |
-| 组织模板 | [`resources/packs/<id>/pack.yaml`](resources/packs/engineering-team/pack.yaml) | 岗位、员工定义 ID 和版本、组织插件引用，以及同目录的岗位指引、组织工作手册和成果目录约定 |
+| 组织模板 | [`resources/packs/<id>/pack.yaml`](resources/packs/engineering-team/pack.yaml) | 组织简介、岗位、员工定义 ID 和版本、组织插件引用，以及同目录的岗位指引、组织工作手册和成果目录约定。岗位简介默认使用员工简介，有组织专属职责时可在岗位上填写 `description` |
 | 员工 | [`resources/employees/<id>.yaml`](resources/employees/screenwriter.yaml) | 员工身份、工作手册和技能引用，引用的 Markdown 一并维护 |
 | 插件 | [`resources/extensions/plugins/<id>/plugin.yaml`](resources/extensions/plugins/github/plugin.yaml) | 连接字段、命令入口、使用指引和插件自带技能。连接值与密钥由 Workbench 管理 |
 | 独立技能 | [`resources/extensions/skills/<id>/SKILL.md`](resources/extensions/skills/drama-writing/SKILL.md) | 技能标识、版本、方法和配套资料。需要声明能力时使用同目录的 `workbench.yaml` |

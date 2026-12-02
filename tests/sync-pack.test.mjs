@@ -23,7 +23,7 @@ const { startDaemon } = await importWorkbenchModule(
 const { publishArchive } = await importWorkbenchModule(
   'tests/helpers/signed-gallery.mjs',
 );
-const { createSkillDistribution, createTemplateDistribution } =
+const { createSkillDistribution, createTemplateDistribution, parseDistribution } =
   await importWorkbenchModule('packages/resource-loader/src/distribution.ts');
 const { loadSkillDefinition } = await importWorkbenchModule(
   'packages/resource-loader/src/skill.ts',
@@ -190,6 +190,7 @@ test('Git changes publish skill, employee and organization in order, then update
       id: team.id,
       version: '1.0.0',
       name: team.name,
+      description: 'Team for the current test workflow',
       workMode: 'both',
       playbook: 'playbook.md',
       employees: [
@@ -252,6 +253,14 @@ test('Git changes publish skill, employee and organization in order, then update
     assert.equal(verifiedReport.total, 3);
     assert.equal(verifiedReport.matching, 3, 'source checking covers skills, employees and organization templates');
     assert.ok(published.some(row => row.event === 'verified'), 'publish-only downloads and verifies formal archives');
+    const packResponse = await fetch(
+      `${remote.url}/api/gallery/v1/packages/organization/${team.id}/versions/1.0.1/archive`,
+      { headers: { authorization: `Bearer ${remote.token}` } },
+    );
+    assert.ok(packResponse.ok);
+    const { template } = parseDistribution(Buffer.from(await packResponse.arrayBuffer()));
+    assert.equal(template.description, 'Team for the current test workflow');
+    assert.equal(template.roles[0].description, employee.description);
     const applied = await run('--apply');
     assert.equal(applied.filter((row) => row.event === 'published').length, 0);
     assert.equal(applied.at(-1).event, 'adopted');

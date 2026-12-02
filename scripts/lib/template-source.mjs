@@ -20,19 +20,22 @@ export function organizationTemplate(pack, employees, resolve) {
     version: pack.version,
     versionSemantics: "declared-semver-v1",
     name: pack.name,
-    description: "",
+    description: pack.description ?? "",
     workMode: pack.workMode,
     leaderRole: "leader",
     playbook: pack.playbook,
     artifactContract: pack.artifactContract,
-    roles: pack.employees.map((role) => ({
-      role: role.role,
-      name: role.name,
-      description: "",
-      instructions: role.roleInstructions,
-      canDelegate: role.canDelegate ?? false,
-      employee: resolve("employee", employees.get(role.role).id),
-    })),
+    roles: pack.employees.map((role) => {
+      const employee = employees.get(role.role);
+      return {
+        role: role.role,
+        name: role.name,
+        description: role.description || employee.description,
+        instructions: role.roleInstructions,
+        canDelegate: role.canDelegate ?? false,
+        employee: resolve("employee", employee.id),
+      };
+    }),
     plugins: (pack.plugins ?? []).map(({ id }) => resolve("plugin", id)),
   };
 }
