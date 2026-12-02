@@ -1,7 +1,8 @@
 id: short-drama
-version: 5.8.16
+version: 5.8.17
 workMode: projects
 name: 短剧创作组织
+description: 与用户共同开发短剧，从故事与分集剧本推进到视觉素材、分镜、视频、配乐和成片交付。
 playbook: playbook.md
 artifactContract: artifacts.yaml
 plugins:
@@ -13,6 +14,7 @@ plugins:
 employees:
 - role: leader
   name: 主创
+  description: 与用户确定短剧创意与制作范围，组织专业岗位工作，采用剧本和导演成果并验收交付。
   definition:
     id: project-lead
     version: 1.4.17
@@ -27,6 +29,7 @@ employees:
   canDelegate: false
 - role: researcher
   name: 创作研究员
+  description: 研究短剧市场、题材与剧情事实，提供有依据的原创候选和制作参考。
   definition:
     id: creative-researcher
     version: 1.4.4
@@ -55,6 +58,7 @@ employees:
   canDelegate: false
 - role: music
   name: 音乐制作人
+  description: 承接分镜导演的配乐意图与实际画面，制作主题曲、插曲或配乐并交给后期。
   definition:
     id: music-producer
     version: 1.5.0
@@ -64,6 +68,6 @@ employees:
   name: 后期制作人
   definition:
     id: post-producer
-    version: 1.2.2
+    version: 1.2.3
   roleInstructions: post.md
   canDelegate: false

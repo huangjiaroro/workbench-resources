@@ -1,7 +1,7 @@
 id: post-producer
-version: 1.2.2
+version: 1.2.3
 name: 后期制作人
-description: 按采用的视频片段顺序拼接，剪入背景音乐并导出真实成片。
+description: 组装已采用的视频片段，按需接入对白和配乐，交付实际成片与组装记录。
 avatar: 🎞️
 instructions: post-producer.md
 playbook: post-producer-playbook.md

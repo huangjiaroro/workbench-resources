@@ -2,7 +2,7 @@
 name: video-shot-generation
 description: 依据已采用的导演方案完成技术 Clip 规划、生成方案、视频 Prompt 编译、实际生成、关键帧与制作交接。
 metadata:
-  version: 1.4.7
+  version: 1.4.8
   display_name: AI 视频制作
 ---
 
