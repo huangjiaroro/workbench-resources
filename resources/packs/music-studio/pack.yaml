@@ -1,22 +1,26 @@
 id: music-studio
-version: 1.7.19
+version: 1.7.20
 workMode: projects
 name: 音乐创作组织
+description: 与用户共同创作歌词、歌曲和配乐，按需制作音频并独立审查。
 playbook: playbook.md
 artifactContract: artifacts.yaml
 employees:
   - role: leader
     name: 音乐主创
+    description: 与用户确定音乐目标，负责歌词、音乐设计、实际音频制作及成果采用。
     definition: { id: music-producer, version: 1.5.0 }
     roleInstructions: leader.md
     canDelegate: true
   - role: researcher
     name: 创作研究员
+    description: 按曲目用途研究主题、语言音色或音乐风格，为音乐主创提供依据和候选。
     definition: { id: creative-researcher, version: 1.4.4 }
     roleInstructions: researcher.md
     canDelegate: false
   - role: reviewer
     name: 质量审查员
+    description: 独立核对指定版本的歌词、音乐设计或实际音频，回传证据与改进意见。
     definition: { id: quality-reviewer, version: 2.4.9 }
     roleInstructions: reviewer.md
     canDelegate: false
