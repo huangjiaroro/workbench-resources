@@ -1,7 +1,8 @@
 id: drama-commercialization
-version: 2.0.5
+version: 2.0.6
 workMode: projects
 name: 短剧运营中心
+description: 为短剧和漫剧开展市场研究、宣发物料制作、渠道运营、发行合作和收益核对。
 playbook: playbook.md
 artifactContract: artifacts.yaml
 plugins:
@@ -34,7 +35,7 @@ employees:
     name: 宣传素材导演
     definition:
       id: promo-producer
-      version: 1.2.2
+      version: 1.2.3
     roleInstructions: producer.md
     canDelegate: false
   - role: operator
