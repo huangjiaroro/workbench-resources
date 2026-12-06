@@ -67,11 +67,11 @@
       state = {
         asset,
         clips: new Map(),
+        failedClips: new Set(),
         variantBySlot: new Map(),
         current: null,
         pending: null,
         used: tick,
-        preloaded: false,
       };
       states.set(id, state);
     }
@@ -94,26 +94,24 @@
   }
 
   function get(state, name, advance = false, preferReady = false) {
+    const { current, pending } = state;
+    if (pending?.name === name && !pending.failed) return pending;
+    if (!advance && current?.name === name && !current.failed) return current;
     const list = variantsFor(state.asset, name);
     if (!list.length) return null;
     if (preferReady && list.length > 1) {
       for (const candidate of list) {
         const key = candidate.id ? `${name}:${candidate.id}` : name;
         const cached = state.clips.get(key);
-        if (cached?.ready && !cached.failed) {
-          cached.used = tick;
-          return cached;
-        }
+        if (cached?.ready && !cached.failed) return cached;
       }
     }
     const entry = pickEntry(state, name, advance);
     if (!entry) return null;
     const clipKey = entry.id ? `${name}:${entry.id}` : name;
+    if (state.failedClips.has(clipKey)) return null;
     const existing = state.clips.get(clipKey);
-    if (existing) {
-      existing.used = tick;
-      return existing;
-    }
+    if (existing) return existing;
 
     const video = document.createElement('video');
     video.muted = true;
@@ -132,7 +130,6 @@
       failed: false,
       starting: false,
       released: false,
-      used: tick,
     };
     state.clips.set(clipKey, clip);
 
@@ -152,6 +149,9 @@
       clip.failed = true;
       clip.ready = false;
       video.pause();
+      if (state.pending === clip && state.target && state.target !== name) {
+        state.pending = get(state, state.target);
+      }
       refresh?.();
     }, {once: true});
     video.src = entry.src;
@@ -376,22 +376,10 @@
   function draw(ctx, member, x, y, height, animated, options, time) {
     if (document.hidden) return false;
     const state = stateFor(member);
-    if (state.asset?.format === 2 && !state.preloaded) {
-      state.preloaded = true;
-      for (const warm of ['seated-idle', 'typing', 'think', 'walk', 'idle']) {
-        const list = variantsFor(state.asset, warm);
-        const count = Math.min(2, list.length);
-        for (let i = 0; i < count; i++) {
-          state.variantBySlot.set(warm, i);
-          get(state, warm, false, false);
-        }
-        state.variantBySlot.set(warm, 0);
-      }
-    }
     if (!animated) {
-      state.pending = null;
       const still = state.current ?? get(state, 'seated-idle');
-      if (still?.ready) state.current = still;
+      if (still?.ready && !still.failed) state.current = still;
+      state.pending = state.current ? null : still;
       return drawFrame(ctx, state, still, member, x, y, height, options);
     }
 
@@ -417,7 +405,8 @@
       const advanceVariant = slotChanged || (current?.name === target && current.video.ended && !current.video.loop);
       let wanted = get(state, name, advanceVariant, moving);
       if (name !== target && (!wanted || wanted.failed)) wanted = get(state, target, slotChanged, moving);
-      state.pending = wanted;
+      if (wanted !== current) state.pending = wanted;
+      else if (state.pending?.name !== target) state.pending = null;
       if (wanted && !wanted.failed) {
         if (reaction) wanted.reaction = true;
         if (wanted !== current) {
@@ -440,23 +429,18 @@
       if (readyWalk?.ready) {
         current.video.pause();
         state.current = current = readyWalk;
+        state.pending = null;
         play(current);
-      }
+      } else if (readyWalk && !readyWalk.failed) state.pending = readyWalk;
     }
 
     if (!current?.ready || current.failed) return false;
-    if (!reaction && !current.reaction) {
-      if (current.name !== target) get(state, target);
-      else if (target === 'typing' || target === 'seated-idle') get(state, 'stand-up');
-      else if (target === 'walk') {
-        if (member.activity === 'home') get(state, 'sit-down');
-        else if (leisure.has(member.activity)) get(state, member.activity + '-start');
-        else if (member.activity === 'handoff') get(state, hasAction(member, 'highfive') ? 'highfive' : 'celebrate');
-      } else if (leisure.has(target)) get(state, target + '-end');
-    }
     if (urgent && current.reaction) {
       current.video.pause();
       return false;
+    }
+    if (!state.pending && !current.reaction && !reaction && current.name !== target) {
+      state.pending = get(state, target);
     }
     return drawFrame(ctx, state, current, member, x, y, height, options);
   }
@@ -467,15 +451,16 @@
         remove(id);
         continue;
       }
-      const spare = [];
       for (const clip of state.clips.values()) {
         const selected = clip === state.current || clip === state.pending;
-        if (state.used === tick && selected) continue;
-        if (!clip.video.paused) clip.video.pause();
-        if (!selected) spare.push(clip);
-      }
-      const keepSpare = state.asset?.format === 2 ? 16 : 4;
-      for (const clip of spare.sort((a, b) => b.used - a.used).slice(keepSpare)) {
+        if (selected && !clip.failed) {
+          if (state.used !== tick && !clip.video.paused) clip.video.pause();
+          continue;
+        }
+        if (clip === state.current) state.current = null;
+        if (clip === state.pending) state.pending = null;
+        if (clip === state.requested) state.requested = null;
+        if (clip.failed) state.failedClips.add(clip.clipKey);
         state.clips.delete(clip.clipKey);
         release(clip);
       }

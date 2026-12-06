@@ -360,10 +360,11 @@ test("pixel-studio reacts to workroom encounters and available seats; task updat
   assert.equal(studio.elements.get("running-count").textContent, "1 执行中");
 });
 
-function mountPlayer({ failingAction } = {}) {
+function mountPlayer({ failingAction, nativeAlpha = false, holdAction } = {}) {
   const opened = [];
   const released = [];
-  let videoWidth = 384;
+  const held = [];
+  let videoWidth = nativeAlpha ? 192 : 384;
   let outputPixels;
 
   class Video extends EventTarget {
@@ -375,9 +376,11 @@ function mountPlayer({ failingAction } = {}) {
     get videoWidth() { return videoWidth; }
     set src(value) {
       assert.ok(value.startsWith('data:video/webm;base64,'));
-      this.action = Buffer.from(value.split(',')[1], 'base64').toString();
+      this.action = Buffer.from(value.split(',')[1], 'base64').toString().split('@')[0];
       opened.push(this);
-      queueMicrotask(() => this.dispatchEvent(new Event(this.action === failingAction ? "error" : "loadeddata")));
+      const load = () => this.dispatchEvent(new Event(this.action === failingAction ? "error" : "loadeddata"));
+      if (this.action === holdAction) held.push(load);
+      else queueMicrotask(load);
     }
     pause() { this.paused = true; }
     play() {
@@ -393,6 +396,7 @@ function mountPlayer({ failingAction } = {}) {
 
   const compositor = {
     canvas: {},
+    clearRect() {},
     drawImage(video) { this.video = video; },
     getImageData(x) {
       const rgba = x ? [0, 0, 0, 255, 123, 123, 123, 255] : [15, 45, 90, 255, 28, 64, 42, 255];
@@ -402,13 +406,15 @@ function mountPlayer({ failingAction } = {}) {
   };
   const assets = {
     "character-01": {
+      format: nativeAlpha ? 2 : 1,
       canvas: [192, 272],
       anchor: [96, 250],
       characterHeight: 230,
-      actions: Object.fromEntries(["seated-idle", "stand-up", "walk", "wave", "typing"].map(name => [name, {
-        ...clips[name],
-        src: "data:video/webm;base64," + Buffer.from(name).toString("base64"),
-      }])),
+      actions: Object.fromEntries(["seated-idle", "stand-up", "walk", "wave", "typing", "think", "idle"].map(name => {
+        const src = value => "data:video/webm;base64," + Buffer.from(value).toString("base64");
+        const entry = { ...clips[name], src: src(name) };
+        return [name, name === holdAction ? [entry, { ...entry, id: "alternate", src: src(`${name}@alternate`) }] : entry];
+      })),
     },
   };
   const context = createContext({
@@ -427,16 +433,17 @@ function mountPlayer({ failingAction } = {}) {
   const member = { employee: { id: "e0", status: "idle" }, appearance: 0, activity: "home", seed: 0, path: [] };
   const draws = [];
   const canvas = makeCanvasContext(draws);
-  async function frame(animated = true) {
+  async function frame(animated = true, members = [member]) {
     draws.length = 0;
     player.begin();
-    player.draw(canvas, member, 100, 100, 78, animated, {}, 0);
+    for (const actor of members) player.draw(canvas, actor, 100, 100, 78, animated, {}, 0);
     player.end();
     await new Promise(resolve => setImmediate(resolve));
     return draws.at(-1)?.args[0] === compositor.canvas ? compositor.video : undefined;
   }
 
-  return { player, member, frame, opened, released, setWidth: value => { videoWidth = value; }, pixels: () => outputPixels };
+  return { player, member, frame, opened, released, finishLoading: () => held.splice(0).forEach(load => load()),
+    setWidth: value => { videoWidth = value; }, pixels: () => outputPixels };
 }
 
 test("pixel-studio player composes packed WebM alpha, holds its paused frame, and unloads clips", async () => {
@@ -468,6 +475,43 @@ test("pixel-studio player composes packed WebM alpha, holds its paused frame, an
   assert.equal(await frame(false), undefined);
   player.stop();
   assert.deepEqual(released.sort(), opened.map(clip => clip.action).sort());
+});
+
+test("pixel-studio opens only the actions in use for eight employees and releases the superseded clips", async () => {
+  const { player, member, frame, opened, released } = mountPlayer({ nativeAlpha: true });
+  const team = Array.from({ length: 8 }, (_, index) => ({
+    ...member, employee: { id: `e${index}`, status: "idle" }, appearance: index,
+  }));
+  await frame(true, team);
+  await frame(true, team);
+  await frame(true, team);
+  assert.deepEqual(opened.map(clip => clip.action), Array(8).fill("seated-idle"));
+  assert.equal(released.length, 0);
+
+  team.forEach(actor => { actor.employee.status = "running"; });
+  await frame(true, team);
+  assert.deepEqual(opened.slice(8).map(clip => clip.action), Array(8).fill("typing"));
+  await frame(true, team);
+  await frame(true, team);
+  assert.deepEqual(released, Array(8).fill("seated-idle"));
+  assert.equal(opened.length - released.length, 8);
+  assert.equal(opened.filter(clip => !clip.paused).length, 8);
+  player.stop();
+  assert.equal(opened.length, released.length);
+});
+
+test("pixel-studio keeps the chosen action variant while its video is loading", async () => {
+  const { member, frame, opened, released, finishLoading } = mountPlayer({ holdAction: "typing" });
+  await frame();
+  await frame();
+  await frame();
+  member.employee.status = "running";
+  for (let i = 0; i < 5; i++) assert.equal((await frame()).action, "seated-idle");
+  assert.deepEqual(opened.map(video => video.action), ["seated-idle", "typing"]);
+  finishLoading();
+  await frame();
+  assert.equal((await frame()).action, "typing");
+  assert.deepEqual(released, ["seated-idle"]);
 });
 
 test("pixel-studio resumes a paused transition from its current time before switching actions", async () => {

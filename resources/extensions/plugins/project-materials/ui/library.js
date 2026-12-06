@@ -181,45 +181,65 @@
 
   // Keep the mounted reader media alive; bound the idle cache independently of the live view.
   const mediaRevision = item => JSON.stringify([item.updatedAt??null,item.mediaRevision??null,item.bytes??null]);
-  const mediaKey = item => JSON.stringify([item.id,mediaRevision(item)]);
+  const mediaKey = (item,preview=false) => JSON.stringify([item.id,mediaRevision(item),preview?"preview-512":"original"]);
   const MAX_IDLE_BYTES=128*1024*1024, MAX_IDLE_ENTRIES=64, MAX_IDLE_VIDEOS=2;
   function releaseMedia(key,entry){
     if(cached.get(key)===entry)cached.delete(key);
-    void entry.promise.then(url=>URL.revokeObjectURL(url)).catch(()=>{});
+    void entry.promise.then(({url})=>URL.revokeObjectURL(url)).catch(()=>{});
   }
   function pruneMedia(){
     const active=new Set([...document.querySelectorAll('[data-media-cache-key]')].map(el=>el.dataset.mediaCacheKey));
-    const idle=[...cached.entries()].filter(([key])=>!active.has(key)).reverse();
+    const idle=[...cached.entries()].filter(([key,entry])=>!entry.loading&&!active.has(key)).reverse();
     let bytes=0,entries=0,videos=0;
     for(const [key,entry] of idle){
-      const size=entry.bytes??250000000;
+      const size=entry.bytes;
       if(entries>=MAX_IDLE_ENTRIES||bytes+size>MAX_IDLE_BYTES||(entry.kind==='video'&&videos>=MAX_IDLE_VIDEOS))releaseMedia(key,entry);
       else{bytes+=size;entries++;if(entry.kind==='video')videos++;}
     }
   }
-  async function mediaUrl(item, onProgress) {
-    const key=mediaKey(item),existing=cached.get(key);
-    if(existing){cached.delete(key);cached.set(key,existing);return existing.promise;}
-    const entry={kind:item.kind,bytes:Number.isFinite(item.bytes)&&item.bytes>0?item.bytes:null,promise:null};
-    const promise = (async () => {
-      const file = await window.workbench.readMedia(item.id), parts = [];
-      if (file.kind !== 'media' || file.mediaKind !== item.kind || file.bytes < 1 || file.bytes > 250000000) throw new Error('此文件无法预览');
-      if(item.mediaRevision!=null&&String(file.mediaRevision)!==String(item.mediaRevision))throw new Error('素材版本已更新，请重新读取');
-      entry.bytes=file.bytes;
-      let offset = 0;
-      while (offset < file.bytes) {
-        const chunk = await window.workbench.readMedia(item.id, { offset, mediaRevision: file.mediaRevision });
-        if (chunk.kind !== 'media' || chunk.mediaRevision !== file.mediaRevision || chunk.bytes !== file.bytes || chunk.mime !== file.mime || chunk.offset !== offset || typeof chunk.data !== 'string') throw new Error('素材读取结果发生变化');
-        const decoded = atob(chunk.data), bytes = new Uint8Array(decoded.length); for (let index = 0; index < decoded.length; index++) bytes[index] = decoded.charCodeAt(index);
-        if (!bytes.length || bytes.length > 512000 || offset + bytes.length > file.bytes) throw new Error('素材分块读取失败');
-        offset += bytes.length; if (chunk.nextOffset !== (offset < file.bytes ? offset : null)) throw new Error('素材读取不完整'); parts.push(bytes); onProgress?.(Math.round(offset / file.bytes * 100));
-      }
-      return URL.createObjectURL(new Blob(parts, { type: file.mime }));
-    })(); entry.promise=promise;cached.set(key,entry);
-    try { const url=await promise;return url; } catch (error) { if(cached.get(key)===entry)cached.delete(key);throw error; }
-    finally{pruneMedia();}
+  async function readMediaBlob(item, onProgress) {
+    const file = await window.workbench.readMedia(item.id), parts = [];
+    if (file.kind !== 'media' || file.mediaKind !== item.kind || file.bytes < 1 || file.bytes > 250000000) throw new Error('此文件无法预览');
+    if(item.mediaRevision!=null&&String(file.mediaRevision)!==String(item.mediaRevision))throw new Error('素材版本已更新，请重新读取');
+    let offset = 0;
+    while (offset < file.bytes) {
+      const chunk = await window.workbench.readMedia(item.id, { offset, mediaRevision: file.mediaRevision });
+      if (chunk.kind !== 'media' || chunk.mediaRevision !== file.mediaRevision || chunk.bytes !== file.bytes || chunk.mime !== file.mime || chunk.offset !== offset || typeof chunk.data !== 'string') throw new Error('素材读取结果发生变化');
+      const decoded = atob(chunk.data), bytes = new Uint8Array(decoded.length); for (let index = 0; index < decoded.length; index++) bytes[index] = decoded.charCodeAt(index);
+      if (!bytes.length || bytes.length > 512000 || offset + bytes.length > file.bytes) throw new Error('素材分块读取失败');
+      offset += bytes.length; if (chunk.nextOffset !== (offset < file.bytes ? offset : null)) throw new Error('素材读取不完整'); parts.push(bytes); onProgress?.(Math.round(offset / file.bytes * 100));
+    }
+    return new Blob(parts, { type: file.mime });
   }
-
+  async function imagePreview(blob) {
+    const sourceUrl=URL.createObjectURL(blob);
+    try {
+      const image=new Image(); image.src=sourceUrl; await image.decode();
+      const w=image.naturalWidth,h=image.naturalHeight;
+      if(!w||!h)throw new Error('图片尺寸无效');
+      const scale=Math.min(1,512/Math.max(w,h));
+      if(scale===1)return blob;
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+      const ctx=canvas.getContext('2d');if(!ctx)throw new Error('预览绘制不可用');
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      return await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('预览编码失败')),'image/png'));
+    }finally{URL.revokeObjectURL(sourceUrl);}
+  }
+  async function cachedMedia(item, onProgress, preview=false) {
+    const key=mediaKey(item,preview),existing=cached.get(key);
+    if(existing){cached.delete(key);cached.set(key,existing);return existing.promise;}
+    const entry={kind:item.kind,bytes:0,loading:true,promise:null};
+    const promise = (async () => {
+      const blob=preview
+        ? await imagePreview((await cachedMedia(item,onProgress)).blob)
+        : await readMediaBlob(item,onProgress);
+      entry.bytes=blob.size;
+      return {blob,url:URL.createObjectURL(blob)};
+    })(); entry.promise=promise;cached.set(key,entry);
+    try { return await promise; } catch (error) { if(cached.get(key)===entry)cached.delete(key);throw error; }
+    finally{entry.loading=false;pruneMedia();}
+  }
   async function documentText(item) {
     const revision = item.updatedAt || String(item.bytes || '');
     const entry = docCache.get(item.id);
@@ -235,8 +255,21 @@
     try { return await promise; } catch (error) { if (docCache.get(item.id)?.promise === promise) docCache.delete(item.id); throw error; }
   }
 
-  function thumbnail(item, container) {
-    const load = () => { container.dataset.mediaCacheKey=mediaKey(item); void mediaUrl(item).then(url => { if (!container.isConnected) return; const image = make('img', '', item.name); image.src = url; image.alt = item.name; image.loading = 'lazy'; image.onerror = () => container.replaceChildren(make('span', 'media-unavailable', '图片无法解码')); container.replaceChildren(image); }).catch(() => { if (container.isConnected) container.replaceChildren(make('span', 'media-unavailable', '图片暂不可用')); }); };
+  function thumbnail(item, container, indexed) {
+    const unavailable=()=>{if(container.isConnected)container.replaceChildren(make('span','media-unavailable','图片暂不可用'));};
+    const loadOriginal=()=>display(item,true,unavailable).catch(unavailable);
+    const fallback=()=>{if(container.isConnected)void loadOriginal();};
+    async function display(source,scaled,onError){
+      container.dataset.mediaCacheKey=mediaKey(source,scaled);
+      const {url}=await cachedMedia({...source,kind:'image'},undefined,scaled);
+      if(!container.isConnected)return;
+      const image=make('img','',item.name);image.alt=item.name;image.loading='lazy';image.onerror=onError;image.src=url;
+      container.replaceChildren(image);
+    }
+    const load=()=>{
+      if(indexed&&indexed.id!==item.id)void display(indexed,false,fallback).catch(fallback);
+      else void loadOriginal();
+    };
     if (typeof IntersectionObserver === 'undefined') { load(); return; }
     observer ??= new IntersectionObserver(entries => { for (const entry of entries) if (entry.isIntersecting) { observer.unobserve(entry.target); entry.target.loadThumbnail?.(); } }, { root: document.getElementById('reader'), rootMargin: '150px' });
     container.loadThumbnail = load; observer.observe(container);
@@ -245,18 +278,18 @@
    // Current deliverables are grouped by their business object, not file type.
   const titles = {
     story:'故事设定', assets:'全剧资产', episodes:'分集制作', research:'研究资料',
-    brief:'作品目标', 'project-design':'整体故事设计', blueprint:'故事蓝图', canon:'锁定事实', units:'承重单元',
+    brief:'作品目标', blueprint:'故事蓝图', canon:'锁定事实', units:'承重单元',
     characters:'人物', costumes:'服装', scenes:'场景', props:'道具', music:'音乐',
     writing:'编剧', director:'导演规划', production:'视频制作', post:'后期交付',
-    'episode-design':'单集戏剧设计', script:'分场剧本', state:'续作状态',
+    script:'分场剧本', state:'续作状态',
     'director-plan':'导演整体方案', 'performance-plan':'表演设计', 'shot-plan':'镜头规划',
     'bgm-plan':'背景音乐规划', clips:'视频片段', references:'本集参考素材', assembly:'成片',
     'asset-registry.json':'素材登记', 'production.json':'制作索引', 'design.md':'设计说明',
     'prompt.md':'生成提示词', 'track.md':'曲目设计', 'overview.jpg':'素材总览', 'contact-sheet.jpg':'关键帧总览'
   };
-  const branchOrder = ['story','assets','episodes','research','brief','project-design','blueprint','canon','units',
+  const branchOrder = ['story','assets','episodes','research','brief','blueprint','canon','units',
     'asset-registry.json','characters','costumes','scenes','props','music','writing','director','production','post',
-    'episode-design','script','state','director-plan','performance-plan','shot-plan','bgm-plan','production.json','clips','references','assembly'];
+    'script','state','director-plan','performance-plan','shot-plan','bgm-plan','production.json','clips','references','assembly'];
   const rank = key => { const i = branchOrder.indexOf(key); return i < 0 ? 999 : i; };
   const parts = path => path.split('/').filter(Boolean);
   const parent = path => parts(path).slice(0,-1).join('/');
@@ -273,12 +306,13 @@
     const p = parts(path);
     if (p[0] === 'assets' && ['characters','costumes','scenes','props','music'].includes(p[1]) && p.length >= 4) return p.slice(0,3).join('/');
     if (p[0] === 'episodes' && /^EP\d+$/i.test(p[1] || '')) {
-      if (['writing','director'].includes(p[2]) && p.length >= 5) return p.slice(0,4).join('/');
+      if (p[2] === 'writing' && ['script','state'].includes(p[3]) && p.length >= 5) return p.slice(0,4).join('/');
+      if (p[2] === 'director' && p.length >= 5) return p.slice(0,4).join('/');
       if (p[2] === 'production' && ['clips','references'].includes(p[3]) && p.length >= 6) return p.slice(0,5).join('/');
       if (p[2] === 'post' && p[3] === 'assembly' && p.length >= 5) return p.slice(0,4).join('/');
     }
     if (p[0] === 'story' && p[1] === 'units' && p.length >= 4) return p.slice(0,3).join('/');
-    if (p[0] === 'story' && ['brief','project-design','blueprint','canon'].includes(p[1]) && p.length >= 3) return p.slice(0,2).join('/');
+    if (p[0] === 'story' && ['brief','blueprint','canon'].includes(p[1]) && p.length >= 3) return p.slice(0,2).join('/');
     if (p[0] === 'research' && p.length >= 3) return p.slice(0,2).join('/');
     return null;
   }
@@ -378,7 +412,7 @@
       container.dataset.mediaCacheKey=mediaKey(item);
       container.replaceChildren(make('p','loading','正在读取素材…'));
       try {
-        const url=await mediaUrl({...item,kind}, percent=>{if(container.isConnected&&container.firstChild)container.firstChild.textContent='正在读取素材 · '+percent+'%';});
+        const {url}=await cachedMedia({...item,kind}, percent=>{if(container.isConnected&&container.firstChild)container.firstChild.textContent='正在读取素材 · '+percent+'%';});
         if(!container.isConnected)return;
         const el=make(kind==='image'?'img':kind==='video'?'video':'audio');
         el.src=url;
@@ -440,8 +474,7 @@
         if(entry.purpose)card.append(make('small','',String(entry.purpose)));
         if(entry.file){
           const image=make('div','overview-thumbnail','图片');card.prepend(image);
-          const thumb=derivedFile(entry.thumbnail,node.path);
-          thumbnail({...((thumb||entry.file).item),kind:'image'},image);
+          thumbnail(entry.file.item,image,derivedFile(entry.thumbnail,node.path)?.item);
           card.onclick=()=>{preview.replaceChildren();const head=make('p','detail-meta',label+' · '+basename(entry.path));const viewer=make('div','inline-media');preview.append(head,viewer);void showMedia(viewer,entry.file);};
         }else{
           card.disabled=true;card.append(make('small','','文件缺失'));
@@ -478,8 +511,7 @@
       const preview=folderMedia(child);
       if(preview&&getMediaKind(preview.item)==='image'){
         const image=make('div','overview-thumbnail','图片');card.append(image);
-        const thumb=derivedFile(indexMeta.get(child.path)?.thumbnail,child.path);
-        thumbnail({...((thumb||preview).item),kind:'image'},image);
+        thumbnail(preview.item,image,derivedFile(indexMeta.get(child.path)?.thumbnail,child.path)?.item);
       }else if(preview&&getMediaKind(preview.item)==='video')card.append(make('div','overview-thumbnail','▷'));
       const label=make('strong','',child.label);card.append(label);
       if(child.kind==='folder')card.append(make('small','',child.children.length+' 项'));

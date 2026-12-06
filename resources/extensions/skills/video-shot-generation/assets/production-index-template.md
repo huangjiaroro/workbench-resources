@@ -1,62 +1,44 @@
-# Production：Scene / Shot ↔ 技术 Clip 完成范围与来源索引
+# Production：Scene / Shot ↔ 技术 Clip 来源与取用索引
 
-唯一正式制作索引为当前契约的 `video-production`（production.json）。`clips` 数组按当前交接顺序排列，未采用候选可保留但不参与组装；Clip ID 是稳定身份而非排序。`shots` 包含本轮全部导演 Shot（未生成也列出），按 Scene → Shot 顺序；一个 Clip 可映射连续多个 Shot，一个 Shot 也可对应多个技术 Clip。导演成果只读；从 Shot Plan 的逐 P 画面演绎行和 P4 确认全部对白、镜头时间及覆盖关系；相邻同一 Shot ID 的行共享局部时钟，以完整播放区间（区间并集）确定 Shot 自然时长，每个实际 Shot 在 shots 中只登记一次，发现具体疑点才回查对应 Script 原文。每个 Clip 的 E 完成时更新真实索引，供下一轮 B 按需定位帧。
+唯一正式制作索引为当前契约的 `video-production`（production.json）。它服务于生产覆盖、当前媒体定位、必要状态承接及后期取用，不承担导演摘要、工具探测报告或准备审批记录。
 
-## 当前成果与覆盖索引
+## 最小记录及信息归属
 
-各 Clip 在 clip-prompt 所在目录保存实际视频（如 video.mp4）、完整实际 prompt.md（含必要参考绑定与模型参数）、必要关键帧及来源记录。路径均相对 artifacts。内部回执和尝试自由管理；需保留的备选及旧结果放入该对象 archive/，不要求版本索引。待采用候选不覆盖既有正式结果。`clips` 可记录真实生成的候选；只有当前确定交给后期使用的技术取用范围才写入 `segments`，已知错误或明确不采用的候选不计入连续技术覆盖。登记索引不要求固定读图。
+- `sources` 集中记录当前采用的导演依据（相对 artifacts 的路径、版本或哈希）；同一依据不在每条 Shot 重复，只有真实来源差异才在相关条目补充引用。
+- `shots` 按导演 Scene → Shot 顺序逐一登记全部获准 Shot（未生成也列出），包含 `scene`、`shot`、`naturalDurationSeconds`、客观 `status` 与实际采用的 `segments`。关联表演和局部时序按导演原文读取，不复写正文。一个 Clip 可覆盖多 Shot，一个 Shot 也可由多 Clip 承接；分组方法见[Clip 规划](../core/clip-planning.md)。
+- `clips` 数组按当前交接顺序排列，ID 是稳定身份，不随插入重编号。保存 `id`、`name`、`scene`、`prompt`、`status`，已有真实输出时保存 `video`、实际 `duration`、`sha256`、`frames` 。`notes` 仅在需要时记录具体取用说明、已知缺口或后期待办；不为未生成逐条复制相同说明。
+- `references` 定位本集辅助参考的实际文件/提示词、来源和用途；共同依赖或缺口集中记录一次，相关 Clip 以引用或简短说明承接。真实模型绑定顺序与参数、完整实际 Prompt 留在对应 `prompt.md`，不在索引重复复制。实际观察仅记录下游需要的状态及来源帧/时间，仍适用时复用，不新增状态报告。
 
-JSON 索引示例（值为示意，不代表真实媒体）：
+路径统一相对 artifacts。以下为同一索引的精简字段示意，不代表实际生成结果。计划尚未生成时可按需在当前 Clip 记录 `plannedMappings`（scene、shot、shotRange、clipRange），或直接从当前 Prompt 与导演依据定位。计划只用于生成，不写入 `segments`；已采用实际区间成立后不再重复维护无用途的计划副本。未生成的准备稿使用已有 `PENDING` / `BLOCKED` 状态，无需新 schemaVersion、准备采用状态体系或独立准备索引。
 
 ```json
 {
+  "sources": {
+    "shotPlan": {"path":"episodes/EP01/director/shot-plan/shot-plan.md","version":"DP01","sha256":"实际哈希"}
+  },
   "clips": [
-    {"id":"C001","name":"艾里克进入法庭","scene":"SC01","video":"episodes/EP01/production/clips/C001/video.mp4","prompt":"episodes/EP01/production/clips/C001/prompt.md","status":"GENERATED","sha256":"实际哈希","duration":5,"notes":"技术取用按计划映射，画面切点和声画未核实","frames":[{"path":"episodes/EP01/production/clips/C001/frames/t2.png","time":2}]}
+    {"id":"C001","name":"进入法庭","scene":"SC01","prompt":"episodes/EP01/production/clips/C001/prompt.md","status":"GENERATED","video":"episodes/EP01/production/clips/C001/video.mp4","sha256":"实际哈希","duration":5,"notes":"按计划映射技术取用；实际画面切点未核实","frames":[{"path":"episodes/EP01/production/clips/C001/frames/t2.png","time":2}]},
+    {"id":"C002","name":"听者反应","scene":"SC01","prompt":"episodes/EP01/production/clips/C002/prompt.md","status":"BLOCKED","notes":"待正式角色参考","plannedMappings":[{"scene":"SC01","shot":"S003","shotRange":[0,4],"clipRange":[0,4]}]}
   ],
   "shots": [
-    {"scene":"SC01","shot":"S001","shotPlanRef":"采用的 Shot Plan 版本或哈希","segments":[{"clipId":"C001","shotRange":[0,2.5],"clipRange":[0,2.5]}],"status":"GENERATED"},
-    {"scene":"SC01","shot":"S002","shotPlanRef":"采用的 Shot Plan 版本或哈希","segments":[{"clipId":"C001","shotRange":[0,2.5],"clipRange":[2.5,5]}],"status":"GENERATED"},
-    {"scene":"SC01","shot":"S003","segments":[],"status":"PENDING"}
+    {"scene":"SC01","shot":"S001","naturalDurationSeconds":2.5,"status":"GENERATED","segments":[{"clipId":"C001","shotRange":[0,2.5],"clipRange":[0,2.5]}]},
+    {"scene":"SC01","shot":"S002","naturalDurationSeconds":2.5,"status":"GENERATED","segments":[{"clipId":"C001","shotRange":[0,2.5],"clipRange":[2.5,5]}]},
+    {"scene":"SC01","shot":"S003","naturalDurationSeconds":4,"status":"PENDING","segments":[]}
   ],
   "references":[]
 }
 ```
 
-clipRange 和 shotRange 单位为秒；clips 每项 frames 列出当前视频的关键帧实际路径与源内时间，可按需补充用途（如位置转换、伤损、道具）及源哈希便于定位。必要声音待办、真实观察、来源引用和辅助图用途随相关条目保存。抽帧记录不是观察结论；员工按实际需要自主查看总览、缩略图或独立高清帧，必要的实际观察及来源随相关记录保存。`segments` 记录当前确定交给后期使用的技术取用区间（采用是制作取舍，不是声画认证），不表示逐镜内容已验收；若区间来自计划换算，在对应 Clip 的现有说明（例如 notes）中注明计划映射、实际画面切点未核实。未确认内容不等于已知错误，也不自动阻塞正常技术交付。参考图按 reference-prompt 所在目录保存并在 references 中引用。内部分析和尝试由员工自行管理，无需另建帧索引。
+例中仅演示 Shot Plan 来源；实际使用的 director-plan、performance-plan 等同样在 sources 集中登记。没有真实媒体时省略视频、实际时长、输出哈希等字段，不虚填。非必要字段按实际业务使用；不把示例扩展为固定填表流程，不长期维护工具探测过程、重复导演摘要、全局盘点快照或分组理由。若特殊任务需要准备稿，沿用同一索引和客观生产状态；采用准备方案不等于生成授权、输入就绪或媒体采用。
 
-以下表格仅说明覆盖关系，不另建 Markdown 索引。
+## 真实覆盖与连续性
 
-| Scene | Shot ID | 当前导演 Shot 版本 / 哈希 | Clip ID / 实际生成范围（Shot 局部） | 实际视频路径 / 哈希 / 时间 | 关键帧索引（路径、源内时间） | 生成状态 / 后期待办 |
-| --- | --- | --- | --- | --- | --- | --- |
-| SC01 | S001 | Shot Plan 版本或 SHA256 | C001：S001 局部 0–2.5s | C001 当前视频 / SHA256 / 源内 0–2.5s | 对应真实关键帧 / 00:02 | GENERATED；技术取用，声画未核实 |
-| SC01 | S002 | 同上 | C001：S002 局部 0–2.5s | 同一视频，源内 2.5–5s | 对应真实关键帧 / 00:04 | GENERATED；技术取用，实际切点未核实 |
-| SC01 | S003 | 同上 | — | — | — | PENDING |
+`shotRange`、`clipRange`、`duration` 及帧 `time` 单位为秒。状态采用 `PENDING`、`RUNNING`、`GENERATED`（真实文件存在）、`FAILED`、`BLOCKED` 等客观值。`segments` 只登记当前确定交给后期使用的真实媒体技术取用区间；未采用候选、已知错误范围与计划覆盖不计入。若区间来自计划换算，在对应 Clip 的 `notes` 简要注明实际切点未核实。技术取用不代表逐镜内容或视听验收；未观察内容不得声称已核实，未知不自动阻塞正常技术交付。
 
-上述均为**字段格式示例，不代表真实媒体存在**。一次 Clip 多 Shot 可按计划映射与真实媒体时长在相应 Shot 行登记同一 Clip 的技术取用范围，并注明实际切点未核实；发现明确偏差时更新受影响范围，不把计划切点当作实际画面边界；不能用一个已生成 Clip 代表尚未完成的其他 Shot。一个 Shot 分为多个 Clip 时，逐一登记其 Shot 源内区间、对应 Clip 区间和连续性要求，不增加硬切。
+按每个获准 Shot 的导演自然时序核对 `shotRange` 并集覆盖完整局部时间，`clipRange` 对应实际存在的源媒体及有效时长；有效重叠只计一次，不以重复文件、预计时长或源视频总长度填补缺口。按真实生成和采用情况更新索引，避免并发覆盖。关键帧 `frames[].path` 为真实高清图，`time` 为源内时间；按实际需要补充来源哈希、用途与必要观察。聚合图及缩略图按需生成，不作为正式索引必填内容；更新视频时同步实际帧和受影响的状态引用，失效图不得作为当前依据。抽帧不是观察，按[连续性](../core/continuity.md)判断实际表现与依赖。无需另建帧索引。
 
-状态用 `PENDING`（未生成）、`RUNNING`、`GENERATED`（真实文件已存在）、`FAILED`、`BLOCKED` 等客观值。按每个获准 Shot 的当前导演版本及自然时序核对技术取用 `segments`：源 Clip、实际媒体时长及 `clipRange` 须对应实际存在的源媒体及有效时长，`shotRange` 的区间并集须覆盖该 Shot 的全部获准局部时间；有效的既定重叠只计一次，不以重复媒体、预计时长或未生成区间填补缺口。整体覆盖以各 Shot 的实际媒体支持的技术取用区间为依据，不以生成文件数量或源视频总长度替代。生成和抽帧记录只说明对应技术结果；本轮生产覆盖按真实媒体和技术采用区间确认，不等于声画内容验收。已知视觉/声音缺口如实交接；发现明确失配时定向调整相关取用及依赖，不因未知而要求全量查看。
+当前媒体、实际 Prompt、绑定与帧对应保存；内部尝试自由管理，需保留的备选/旧结果放该对象 archive/，不要求另建版本索引或正式尝试表。候选不覆盖既有采用结果。替换 Clip 时同步更新受影响的实际取用与状态依赖，按[状态版本](../core/continuity.md#状态版本)定位真正受影响范围；补充过渡 Clip 按实际位置插入，不重编号或擅改艺术切点。需要改变导演艺术设计时交主创协调原作者，剧情、关键动作及对白变更由主创协调编剧并重新采用。
 
-## 技术生成尝试（员工内部自由管理）
+## 后期取用
 
-以下为需要追溯时可使用的记录内容，不强制每次填表或写入正式索引：
-
-```markdown
-### Clip C001 / 尝试 1（Scene SC01）
-- 覆盖导演 Shot：S001 + S002；对应已审定 Shot Plan 版本/哈希：...
-- 分组依据：连续相邻 Shot 的实际生成兼容性与表演范围；需拆分时记录实际技术请求或工具时长上限或其他实际限制，以及自然承接位置
-- 模型 / 模式 / 技术生成秒数：按真实插件请求与回执
-- 实际 Prompt：...
-- 输入绑定：实际资产/图片/视频/音频、来源版本、用途、模式与对应标签
-- 任务 ID、回执、失败/重试：...
-- 输出媒体：真实路径、实际时长、哈希；若无输出明确 FAILED/BLOCKED
-- 抽帧：源视频时间点、图片路径、哈希；观察记录：实际查阅状态、观察内容及来源版本
-- 状态：GENERATED（实际视频已生成）；声音、裁剪、组装等后期待办：...
-```
-
-导演镜头结构、机位或切点需要变更时交主创协调导演；剧情、关键动作和对白内容变更由主创协调编剧修订并重新采用，导演与制作人不自行删改或精简。已有 Clip 更换时同步替换媒体、Prompt 与帧并更新索引，按[连续性状态版本规则](../core/continuity.md#状态版本)核对真正受影响范围；补充独立过渡视频时新建 Clip，将其按实际位置插入 clips 数组，无需重编号或擅改导演硬切。后期只基于真实生成文件和当前采用的技术取用范围组织成片；不把未经采用的候选或已知失配区间当作有效连续覆盖，不承担常规内容自检。
-
-后期按 `shots` 的导演顺序及各 Shot 的局部区间排序取用，以 `segments` 定位采用的 `clips`。同一 Clip 的相邻连续源区间且成片无另行声音安排时合成一次取用，避免在同一源片的计划切点反复裁剪。沿用 `notes` 记录计划映射和已知缺口。采用片段有必要声轨待补时，在对应 `notes` 写明 Shot、片段内时段、所需声音及可用音源或缺口。需要补对白时一并记录发声者、原文、声线依据与接入要求，供后期在 `assembly` 对照记录处理结果。
-
-## 关键帧派生预览（可选字段）
-
-Clip 的 `contactSheet` 为实际总览图相对路径（如 `episodes/EP01/production/clips/C001/contact-sheet.jpg`）；每项 `frames` 可加 `thumbnail` 为独立缩略图相对路径（如 `episodes/EP01/production/clips/C001/thumbnails/frame-001.jpg`）。`frames[].path` 始终是原始高清帧，`time` 为实际源时间。按媒体插件真实回执保存相应文件与来源，更新时与当前视频、原始帧同步；失效派生图不得登记。总览与缩略图不计入独立帧、不作为质量验收凭证。缺少派生字段的旧索引继续有效。
+后期按 `shots` 导演顺序及各 Shot 局部区间排序，依据 `segments` 定位真实 `clips`。同一 Clip 的相邻连续源区间且无另行声音安排时合为一次取用，不在计划切点反复裁剪。必要声轨待补在对应 `notes` 写明 Shot、片段内时段、所需声音、可用音源或缺口；补对白另注明发声者、原文、声线依据及接入要求，供 `assembly` 对照处理。实际能力未经核实的后期方案不当作已有兜底。专业质量判断与技术覆盖分别成立。

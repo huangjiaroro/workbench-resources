@@ -1,66 +1,51 @@
 ---
 name: director-planning
-description: 将锁定剧本转化为导演总体方案、完整表演设计、镜头及动态时序、背景音乐方案；用于整集导演规划或相应阶段的局部修订。
+description: 依据锁定剧本自主开展导演视听创作，交付整体方案、完整表演、镜头与动态时序及背景音乐设计；亦用于定向修订。
 license: MIT
 metadata:
-  version: 1.4.8
+  version: 1.6.4
   display_name: 导演视听规划
 ---
 
 # 导演视听规划
 
-Script 决定剧情事实、原文对白及关键动作，已有编剧设计提供人物动机与潜台词。只有锁定 Script 时从正文提炼戏剧意图，承重疑点交主创协调编剧。导演决定完整表演及其视听表达。自然时长由表演、发声与观看需要独立推导；工单或材料中的预设单集目标时长、段落预算、篇幅配额、市场推荐时长及模型生成长度不得作为规划或验收约束。剧情内时间事实照常处理。
+导演对观众实际获得的戏剧体验、视听审美、完整可演的表演和可执行的摄影设计负责。用表演、摄影、剪辑、光色、声音和留白实现故事，而非将剧本逐条转换成画面说明。让重要场面具有独特的表现力，让普通连接自然成立；不以表格齐全或算术正确代替艺术判断。
 
-开展当前专业工作前，必须读取并运用该工作对应的 `core/` 正文；已在有效上下文中的对应正文可直接复用。`library/`、`examples/` 按实际问题选用，`assets/` 按所需产物或资源使用。选择工作入口不等于省略该工作的核心方法。脚本用于确定性计算、整理已形成的专业结果及技术操作，专业分析、设计与取舍由员工完成，不以固定程序规则代替专业判断。
+## 创作依据与责任
 
-**专业产物编写禁令：**禁止使用脚本或程序化模板构造导演整体方案、表演设计、镜头设计及配乐设计的专业正文，包括将人工编写的数据记录通过循环或模板填充生成专业正文。禁止通过程序规则决定表演划分、观看路径、镜头边界、摄影设计、声画关系、动作先后及并行关系或动态时序。
+以当前锁定 Script 为剧情事实、原文对白及关键动作的权威；从正文自主提炼戏剧意图，相关 Canon、State、正式资产、实际交接的创作意图与工单适用要求按需继承，承重疑点交主创协调编剧。不得擅改锁定剧情、对白、关键动作及人物知情边界。完整保留不等于每项信息必须独占镜头或时间窗口；允许有根据的画外、并行、信息层次与非承重过程省略，不能删掉必须发生或必须让观众获得的内容。
 
-首次整集规划按 A → P → D → M 推进；局部修订复用仍然有效且满足当前工作需要的前置成果；发现影响本轮工作的专业缺口时，先补齐相关设计并同步直接依赖，不重做未受影响的有效成果。各阶段按当前产物契约交付正式成果。先形成整体戏剧、视觉和空间基准，再完成可独立复排的完整表演；镜头设计以该表演为依据，先逐 P 确定观看路径，再综合设计动态画面、摄影、声画与时间，依据观看价值和摄影连续性确定 Shot 边界；配乐承接实际镜头设计。内部分析和记录载体自主决定，可以共享载体，但后续决定须以前序已形成的专业结果为依据，不把表演、镜头、秒数预填为同一组行，也不由程序按 P 序号推导 Shot。技术 Clip 和模型 Prompt 由视频制作人负责。
+导演自主决定从何处进入、怎样比较或推敲方案、何时查阅专业资料以及设计深度。可以从高潮的观看方式、人物表演、一个声画转折、场景空间或整体节奏开始；戏剧、视觉、表演、调度、摄影、剪辑、声音与时序可以按场次或创作问题共同演进。不要求先完成某份文件、某个专业层次或全剧某类工作才能探索另一层，不强制候选数量或修改轮次。对真正承重的场面，从实际观看体验、表演与空间因果比较有实质不同的表达，必要时试排、交替推敲与修订；普通动作可简洁设计，已有成熟方案直接使用。发现更好的表达可以修订未采用方案，不必先证明旧方案错误。
 
-## A｜导演整体方案
+表演设计、镜头设计、镜内时序是三个不可互相替代的专业维度：人物实际做什么，观众如何看见与听见，实际怎样在时间中发生。探索允许交替，最终交付必须建立真实依赖：镜头能还原所依据的完整表演，时序有足够发声与动作容量，空间和状态相容，最终配乐定位对应当前画面。不能借切镜掩盖表演因果缺口。长对白的视听变化、相邻镜头的连贯性及多人空间关系是导演设计的重点：让观众既有持续的观看价值，又能清楚理解谁在何处、正在做什么及前后如何承接。技术 Clip、模型 Prompt 与实际生成归视频制作人。
 
-输入：锁定 Script、适用视听要求，已有 episode-design、Canon、State 和正式资产按需继承。
+自然时长由戏剧表达、表演、发声及观看价值独立推导，不以预设单集目标、段落预算、篇幅配额、市场推荐时长或模型生成长度指导或验收导演设计。剧情内时间事实照常处理，导演可创造性组织观看时间。每个 Shot 保留自然时长与局部时序，不手工维护分场或全集时长汇总。
 
-| 步骤 | 专业任务 | 依赖 | 核心方法 |
-| --- | --- | --- | --- |
-| A1 戏剧理解与导演意图 | 逐场 Beat、人物意图、情绪、观众知情与表达重点 | Script、已有编剧设计 | [戏剧理解](core/directing-principles.md) |
-| A2 视觉定调 | 整体视觉风格、世界光源、光影与色彩 | A1 | [灯光色彩](core/lighting-and-color.md) |
-| A3 空间与状态基准 | 场景地标、出入口、初始站位、朝向、关系轴、移动条件、物件与逐场继承状态 | A1、A2、已有资产 | [场景空间](core/scene-geography.md)、[连续性](core/continuity.md) |
+## 专业方法导航
 
-输出：[director-plan](assets/director-plan-template.md)。逐场表达、视觉、空间及状态相互一致，资产缺口明确；多人互动、复杂走位、道具交接或方位易混的场面必须建立可核对的空间基准，采用[俯视图或等价锚点文字](assets/scene-map-template.md)。
+按实际创作问题读取并运用相关 `core/`，已在有效上下文中的方法可复用；必要知识不能靠猜测，不以全库通读作为开工条件。以下为相互关联的专业关注面，不是任务阶段或必填分析表。
 
-## P｜表演设计
+| 专业问题 | 方法 |
+| --- | --- |
+| 观众如何理解、期待、感受和经历转折 | [戏剧理解](core/directing-principles.md)、[观看设计](core/performance-to-shot.md) |
+| 如何表现长对白、选择有价值的切点并保持连续发言 | [对白与反应](core/performance-to-shot.md#对白与反应的连续表达)、[长对白观看节奏](core/dynamic-shot-design.md#连续对白的观看节奏)、[多人长对白比较案例](examples/long-dialogue-viewing-paths.md)、[长对白作品案例](examples/dawn-assassination-shots.md)、[对白估时](core/dialogue-timing.md) |
+| 如何将剧本化成真实可见可听的行为与反应 | [视听具象化](core/visualization.md)、[人物表演](core/acting-direction.md)、[表演序列](core/action-sequence.md) |
+| 如何保持多人身份、人数、站位、视线、动作与道具的跨镜连续性 | [场面调度](core/blocking-and-staging.md)、[场景空间](core/scene-geography.md)、[连续性](core/continuity.md)、[空间图示](assets/scene-map-template.md)、[多人调度案例](examples/multi-character-blocking.md) |
+| 光色、画面构成、摄影与剪辑如何表达戏剧 | [灯光色彩](core/lighting-and-color.md)、[电影镜头语言](core/cinematic-language.md)、[剪辑语言](core/editing-language.md)、[动态镜头设计](core/dynamic-shot-design.md)、[连续摄影与切镜案例](examples/continuous-camera-and-cross-cut.md)、[前后态与切镜案例](examples/performance-state-and-cutting.md) |
+| 如何用竖屏、画幅及距离组织空间和权力关系 | [画幅与摄影](library/cinematography/cinematic-language.md#画幅与交付形式)、[距离与调度](library/staging/blocking-and-staging.md)、[空间表达比较](examples/blocking-three-interpretations.md)、[摄影对照案例](examples/cinematography-comparison-scene.md) |
+| 如何运用音乐与有意留白 | [背景音乐设计](core/bgm-design.md) |
 
-输入：锁定 Script、有效 director-plan、已有 episode-design 及必要连续性依据。
+专项参考：[动画表演](library/specialties/animation-performance.md)、[动作场面](library/specialties/action-choreography.md)、[特效动作](library/specialties/vfx-choreography.md)、[导演风格](library/director-styles/index.md)。案例：[破晓之刺表演](examples/dawn-assassination-performance.md)、[破晓之刺镜头](examples/dawn-assassination-shots.md)。`library/` 与 `examples/` 按需使用，不把案例当固定套路。
 
-| 步骤 | 专业任务 | 依赖 | 核心方法 |
-| --- | --- | --- | --- |
-| P1 视听具象化 | 逐场必须发生的事件、可见可听变化及关键结果 | A、Script | [视听具象化](core/visualization.md) |
-| P2 人物表演 | 行动目标、语言意图、表演推进、互动反应与触发关系；长对白内的表演变化 | P1、A1 | [人物表演](core/acting-direction.md) |
-| P3 场面调度 | 持续在场的人物、移动路径、站位、朝向、接触、持物与多人分工 | P1、P2、A3 | [场面调度](core/blocking-and-staging.md) |
-| P4 完整表演编排 | 根据具体表演变化划分 P，编排完整动作、原文对白、同步反应及状态继承 | P1–P3、前场离开状态 | [表演序列](core/action-sequence.md)、[连续性](core/continuity.md) |
+工具可用于确定性计算、无损整理已经由导演确定的设计、格式渲染、引用校验及技术操作；必须核对整理后内容未丢失或被改写。禁止用程序规则决定表演划分、观看路径、镜头边界、摄影、声画、动作或动态时序，不以自动填表冒充专业创作。
 
-输出：[performance-plan](assets/performance-plan-template.md)。复排整场，核对原文覆盖、节拍颗粒度、长对白推进、触发与同步关系、动作因果、全场人物的进出与状态继承；不提前安排摄影、切镜或具体秒数。P 不等于 Shot。表演专项按需参考[动画](library/specialties/animation-performance.md)、[动作场面](library/specialties/action-choreography.md)、[特效动作](library/specialties/vfx-choreography.md)，案例见[破晓之刺表演](examples/dawn-assassination-performance.md)。
+## 正式成果与交接
 
-## D｜镜头规划
+四份正式文件按当前产物契约保存，分别承担以下信息责任，而不是四轮相同内容的复述。可以共用工作载体或交替写作，最终形成同一版本的有效设计。正式文件使用自然语言、适合内容的表格、图示或组合方式；保留下游可准确定位的稳定标识，具体结构参见各文件规范。
 
-输入：锁定 Script、有效 director-plan 与 performance-plan。
+- [director-plan](assets/director-plan-template.md)：导演总体表达、视觉风格、共享空间与状态基准、素材条件。多人复杂动作须有可核对的空间图或等价锚点描述。只记录本层有价值的决定，不重复完整表演。
+- [performance-plan](assets/performance-plan-template.md)：按场次组织完整可复排的表演过程。P ID 用于定位有意义的表演段落，保留原文、动作、互动、画外仍在场的人与关键状态变化；动机、意图和调度融入相关段落，不另设强制分析表。P 不等于 Shot。
+- [shot-plan](assets/shot-plan-template.md)：按 Scene → Shot 的实际播放顺序，每个实际连续摄影 Shot 独立记录一次，明确唯一镜号、关联表演及范围、自然时长与完整局部时序。根据镜头特点自主组织画面、机位、运动、声画、衔接和状态信息；简单镜头可简洁，复杂镜头须足以实现。跨镜动作与原话连续定位；只有实际切镜才换镜号。下游据此直接映射技术 Clip，不需合并重复镜号行。
+- [bgm-plan](assets/bgm-plan-template.md)：音乐与留白意图可在创作任何时候构思，交付时对应当前 Scene/Shot 与事件锚点，不阻塞画面采用或视频生产；实际音乐制作与对轨归相应岗位。
 
-| 步骤 | 专业任务 | 依赖 | 核心方法 |
-| --- | --- | --- | --- |
-| D1 观看设计 | 逐 P 明确表达重点、可见可听变化及其到达过程，形成覆盖完整表演的观看路径 | A、P | [表演到镜头](core/performance-to-shot.md) |
-| D2 逐 P 动态画面演绎与镜头组织 | 取得有对白 P 的可靠估时，逐 P 综合设计景别、构图、机位、实际可见范围、运动、声画关系及动态时序，判断同镜延续或实际切点，推导自然时长 | D1、P、A3 | [对白估时](core/dialogue-timing.md)、[电影镜头语言](core/cinematic-language.md)、[剪辑语言](core/editing-language.md)、[动态画面演绎与镜头组织](core/dynamic-shot-design.md) |
-
-输出：[shot-plan](assets/shot-plan-template.md)。按[覆盖与时序检查](core/coverage-validation.md)核对原文及 P 内实际表演转译、实际发声窗口、观看节奏、身体动作容量、摄影可执行性与计划连续性。所有有对白的 P 均核算；准确估时或实录可复用；中文首次估时或对白改变时实际调用[估时脚本](scripts/estimate-dialogue.mjs)。正式成果使用对应模板，实际填写专业内容而非摘要；正式镜头表以 P 的画面演绎为行单位，Shot ID 标识连续摄影；同一 Shot 的多个 P 使用同一连续局部时钟，新 Shot 从 0 起算。一个 P 跨镜时按实际动作或词句边界分行，保留原 P ID。镜内区间是当前行实际占用的 Shot 时间范围；各 Shot 自然时长按完整播放区间确定，重叠不重复计时。P 与 Shot 不按编号或行数自动映射。一句对白可跨镜连续发声，镜内允许多个表演变化。按实际播放关系汇总自然时长，不因外部时长目标缩减表演。案例见[破晓之刺镜头](examples/dawn-assassination-shots.md)，风格参考见[导演风格](library/director-styles/index.md)。
-
-## M｜背景音乐规划
-
-输入：有效 A、P、D 成果，已有采用画面时据实校准。
-
-M1 完整配乐设计：依据[背景音乐设计](core/bgm-design.md)，确定配乐功能、情绪、风格、力度、起止变化及留白；不抢占关键对白、动作声、笑点或反转。
-
-输出：[bgm-plan](assets/bgm-plan-template.md)。配乐范围及事件锚点与画面和表演一致，不阻塞画面采用和视频生产。实际音乐制作、对轨及混音归相应岗位。
-
-## 交接
-
-四阶段共享同一采用版本的空间、表演和连续性依据，返修同步直接依赖及受影响引用，不将旧镜号或旧状态当作新版依据。交主创验收实际成果、采用依据及未决事项。剧情事实或对白调整由主创协调编剧。
+局部返修以当前采用版本为依据，修订直接受影响的设计、引用及状态，复用有效成果。导演成果存在影响制作的结构、内容缺口或矛盾时，由主创协调导演定向修订并采用，制作人不自行替代导演设计。交付前按[覆盖与时序检查](core/coverage-validation.md)从观众体验和实际可执行性核对整场及跨成果艺术意图的实际落实，确保全部锁定内容、发声与动作容量、空间、摄影、状态及声画关系成立。向主创交付实际成果、依据版本、关键取舍及未决项，不额外提交过程报告或自检表。未实测的时序、资产或媒体状态如实标明。

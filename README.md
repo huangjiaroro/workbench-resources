@@ -13,7 +13,9 @@
 
 编写资源时参考应用项目的[员工、组织与技能编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)和[插件包规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/plugin-packages.md)。字段类型、校验和加载行为以应用项目的[资源加载器](https://github.com/huangjiaroro/zero-point-workbench/tree/v1.0.0/packages/resource-loader/src)为准。
 
-Git 记录源码改动。资源通过独立发布流程进入 Workbench Hub，用户在 Workbench 内安装所需版本。组织源码通过本仓库的同步命令发布，Workbench 负责安装和切换正式版本。已创建的组织、用户定制、成员授权、连接值和任务历史保存在 Workbench 内。
+Git 记录源码改动。资源通过独立发布流程进入 Workbench Hub，用户在 Workbench 内安装所需版本。开发测试可通过 Workbench 开发页或获准员工的本地更新入口直接替换当前资源并标记开发版，不维护开发副本；Git 管理源码历史。测试通过后从同一份源码通过本仓库的同步命令发布，Workbench 再更新本地为正式版本。已创建的组织、用户定制、成员授权、连接值和任务历史保存在 Workbench 内。
+
+组织模板提供默认人员、插件与技能组合。实例创建后，成员增减、岗位任职、负责人、组织插件及员工技能分配可在 Workbench 中独立配置，采用新版资源时保留当前配置。岗位职责、组织协作方法、员工身份与专业方法继续通过源码和版本维护。
 
 
 ## 开发环境

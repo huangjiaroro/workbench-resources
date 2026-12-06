@@ -1,7 +1,7 @@
 id: post-producer
-version: 1.2.3
+version: 1.2.7
 name: 后期制作人
-description: 组装已采用的视频片段，按需接入对白和配乐，交付实际成片与组装记录。
+description: 按采用时间轴组合视频与已交付音频，按需观察相邻画面衔接，交付实际成片与组装记录。
 avatar: 🎞️
 instructions: post-producer.md
 playbook: post-producer-playbook.md

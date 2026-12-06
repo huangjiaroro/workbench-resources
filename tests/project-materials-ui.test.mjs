@@ -424,3 +424,75 @@ test("project materials keeps generated clips, post files and archive files dist
   );
   assert.ok(clipBtn);
 });
+
+test("project materials prefers indexed thumbnails and reuses the original when a preview falls back", async () => {
+  const ids = Object.fromEntries(["search", "tree", "reader"].map(id => [id, new Element(id)]));
+  const document = viewDocument(ids);
+  const previewSizes = [];
+  document.createElement = tag => {
+    const element = new Element(tag);
+    if (tag === "canvas") {
+      element.getContext = () => ({ drawImage() {} });
+      element.toBlob = callback => {
+        previewSizes.push([element.width, element.height]);
+        callback(new Blob(["thumbnail"]));
+      };
+    }
+    return element;
+  };
+  const asset = "assets/characters/lead/board.png";
+  const assetThumbnail = "assets/characters/lead/thumbnail.jpg";
+  const frame = "episodes/EP01/production/clips/C001/frames/t1.png";
+  const frameThumbnail = "episodes/EP01/production/clips/C001/thumbnails/t1.jpg";
+  const index = {
+    "assets/asset-registry.json": { assets: [{
+      asset_id: "lead", kind: "character", name: "主角", image_board_path: asset, thumbnail_path: assetThumbnail,
+    }] },
+    "episodes/EP01/production/production.json": { clips: [{
+      id: "C001", frames: [{ path: frame, thumbnail: frameThumbnail, time: 1 }],
+    }] },
+  };
+  const requests = [];
+  let publish;
+  runInNewContext(readFileSync(new URL("../resources/extensions/plugins/project-materials/ui/library.js", import.meta.url), "utf8"), {
+    document, addEventListener() {}, atob, Blob, URL,
+    Image: class {
+      naturalWidth = 2048;
+      naturalHeight = 1024;
+      async decode() {}
+    },
+    window: { workbench: {
+      onData: fn => { publish = fn; },
+      readArtifact: async id => ({ content: JSON.stringify(index[id]) }),
+      readMedia: async (id, range) => {
+        requests.push(id);
+        const meta = { kind: "media", mediaKind: "image", bytes: 3, mime: "image/png", mediaRevision: "1" };
+        return range ? { ...meta, offset: 0, nextOffset: null, data: "YWJj" } : meta;
+      },
+    } },
+  });
+  publish({ artifacts: [...Object.keys(index), asset, assetThumbnail, frame, frameThumbnail].map(id => ({ id, relativePath: id, bytes: 3 })) });
+  await waitForView();
+
+  ids.search.oninput({ target: { value: "characters" } });
+  walk(ids.tree).find(node => node.className === "tree-label" && node.textContent === "人物").onclick();
+  await waitForView();
+  assert.deepEqual(requests, [assetThumbnail, assetThumbnail]);
+  const card = walk(ids.reader).find(node => node.className === "overview-card");
+  walk(card).find(node => node.tag === "img").onerror();
+  await waitForView();
+  assert.deepEqual(requests.slice(2), [asset, asset]);
+  assert.deepEqual(previewSizes, [[512, 256]]);
+  card.onclick();
+  await waitForView();
+  assert.equal(requests.length, 4);
+  assert.ok(walk(ids.reader).find(node => node.tag === "img")?.src);
+
+  ids.search.oninput({ target: { value: "C001" } });
+  walk(ids.tree).find(node => node.className === "tree-label" && node.textContent === "C001").onclick();
+  const frames = walk(ids.reader).find(node => node.tag === "details" && node.firstChild?.textContent === "关键帧 · 1");
+  frames.open = true;
+  frames.ontoggle();
+  await waitForView();
+  assert.deepEqual(requests.slice(4), [frameThumbnail, frameThumbnail]);
+});

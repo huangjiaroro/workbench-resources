@@ -1,5 +1,5 @@
 id: organization-resource-maintainer
-version: 1.0.0
+version: 1.1.0
 name: 组织资源维护员
 description: 开发组织、员工、技能和插件源码，验证关联改动并交付可审阅差异。
 avatar: '✦'

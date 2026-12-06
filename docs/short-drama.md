@@ -51,7 +51,7 @@
 | 故事构思、创作与专业审核 | `drama-project`、`drama-writing`、`story-ideation`（本组织实际安装清单以 `pack.yaml` 为准） |
 | 导演四份成果设计、视频制作、后期 | `director-planning`、[video-shot-generation（含 Prompt 编译）](../resources/extensions/skills/video-shot-generation/SKILL.md)、[post-production](../resources/extensions/skills/post-production/SKILL.md) |
 
-完整依赖以组织和员工定义为准，表格不是额外的安装清单。组织管分工与交接，员工管身份和个人工作方式，技能管专业方法；同一规则在所属位置维护，其他位置引用。修改前按[资源编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)检查归属。
+完整依赖以组织和员工定义为准，表格不是额外的安装清单。组织管分工与交接，员工身份明确职责和职业标准，个人 PLAYBOOK 表达工作态度与协作方式，技能管专业方法；同一规则在所属位置维护，其他位置引用。修改前按[资源编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)检查归属。
 
 `artifacts.yaml` 是组织模板中的目录约定源码；执行时宿主将当前作品目录约定写入会话根目录的 `project-contract.yaml`。员工从该会话文件解析 `${WB_PROJECT_ROOT}/artifacts` 下的产物路径。
 
@@ -61,23 +61,26 @@
 
 ## 日常讨论的共同理解
 
-主创与用户共创、定方向和委派。编剧完成单集设计、正文与 State 后自检，导演完成画面规划后自检，随后均由主创直接验收并决定采用。有具体问题需要额外专业意见时，主创委派合适的专业员工定向分析。原作者负责返修，主创验收修订。完整方法以[组织 PLAYBOOK](../resources/packs/short-drama/playbook.md)为准。
+主创与用户共创、定方向和委派。编剧完成单集正文与 State 后自检，导演完成画面规划后自检，随后均由主创直接验收并决定采用。有具体问题需要额外专业意见时，主创委派合适的专业员工定向分析。原作者负责返修，主创验收修订。完整方法以[组织 PLAYBOOK](../resources/packs/short-drama/playbook.md)为准。
 
-工单与共同背景由`project-coordination` 技能指导，维护必要上下文，具体专业方案交作者发展，保留用户决定与团队采用方案的真实来源。编剧的整体开发和单集阶段分别以 [drama-project](../resources/extensions/skills/drama-project/SKILL.md)、[drama-writing](../resources/extensions/skills/drama-writing/SKILL.md) 为准，导演总体、表演、镜头与 BGM 统一以 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 为准；按各技能明确的阶段依赖、阅读及复用规则执行，不要求全包通读或逐场重读，阶段方法和设计深度不在工单复制。
+工单与共同背景由`project-coordination` 技能指导，维护必要上下文，具体专业方案交作者发展，保留用户决定与团队采用方案的真实来源。编剧的整体开发和单集专业方法分别以 [drama-project](../resources/extensions/skills/drama-project/SKILL.md)、[drama-writing](../resources/extensions/skills/drama-writing/SKILL.md) 为准，导演总体、表演、镜头与 BGM 统一以 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 为准；按各技能明确的真实依赖、专业方法、阅读及复用规则开展工作，不要求全包通读或逐场重读，专业方法和设计深度不在工单复制。
 
 | 成果 | 负责人和用途 |
 | --- | --- |
-| `project-design` | 编剧交付的整体故事设计，保留人物、因果、系列机制与重要取舍，供用户和相关员工查看，与整体故事成果一并交接 |
-| `episode-design` | 编剧交付的单集戏剧设计，与正文和 State 一并交接。导演按需读取已有设计以理解人物意图、潜台词与场景目的。剧情事实以有效正文为准 |
-| `director-plan` / `performance-plan` / `shot-plan` / `bgm-plan` | 分镜导演交付的四份视听设计文件；导演切点在镜头规划内；画面规划自检后交主创验收，无需等待 BGM；局部返修只更新受影响内容 |
+| `brief` | 用户目标、作品定位、有效要求与授权范围；不复述故事 |
+| `blueprint` | 编剧的完整故事蓝图，保留人物发展、冲突、因果、系列机制、关键取舍与分集规划 |
+| `canon` | 稳定人物、世界规则、能力边界及固定空间等事实；未来事件归 Blueprint |
+| `story-unit` | 按需深化承重单元，非通用必交产物 |
+| `episode` / `episode-state` | 单集正文与精简续作状态；设计及内部草稿由编剧自主管理 |
+| `director-plan` / `performance-plan` / `shot-plan` / `bgm-plan` | 分镜导演交付的四份视听设计文件；创作可共同演进，Shot Plan 每个实际镜号独立记录一次、以单镜自然时长及局部时序为准；导演切点在镜头规划内；画面规划自检后交主创验收，无需等待 BGM；局部返修只更新受影响内容 |
 | `video-production` / `clip-prompt` | 视频制作人维护 production.json 当前 Clip 顺序、Shot 覆盖及取用范围；各 Clip 目录保存正式视频、实际 Prompt 和必要关键帧 |
 | `music-track` | 按需要承接 bgm-plan 的配乐意图，结合当前实际时序生成配乐并记录音乐版本；由后期按真实时序剪入和混音，不强制每 Shot 一首 |
 
-常规后期按当前 Production 顺序拼接，处理已登记的待补对白等必要声轨，并按需混入 BGM。主创依据组装记录与技术回执核对实际文件、采用范围和必要声轨的完成状态。关键帧逐 Clip 抽取与登记，生成前按需读取。
+全组织声音按设计生成，仅核对实际媒体文件及必要技术参数，不开展音频内容检查。常规后期按当前 Production 的采用顺序与明确区间组合视频，保留原声并按已确定的音频安排接入曲目或已交付音轨，在 `assembly` 记录真实时间轴与导出。不自行重新剪辑、音频分析或修复；可按需使用已有或补抽的关键帧、聚合图观察明显相邻画面衔接问题，源片问题交主创协调。主创依据实际输出、采用范围及已知缺口决定采用。
 
 Shot 是连续摄影镜头，素材 Clip ID 属于视频制作人。导演按叙事与表演需要决定镜头边界，制作人按实际模型能力安排技术生成并独立索引；技术执行不修改已审定的导演设计，需要改变时交回导演修订。
 
-优先保持单个 Shot 完整，表演与素材兼容的相邻 Shot 可合并生成；超出实际模型能力时合理技术拆分，完整覆盖导演方案。技术长度以 `video-shot-generation` 模型适配方法和真实工具能力为准。本组织出图优先员工原生能力，受限后使用获准插件，具体顺序见[制作插件选择](../resources/packs/short-drama/playbook.md#制作插件选择)。
+以连续表演的实现质量与真实模型能力安排 Clip；强连续依赖的相邻 Shot 在实际模式可承载时优先考虑共同生成，必要时精确技术拆分与状态承接。不默认一 Shot 一 Clip，不为合并压缩自然时序。当前 Clip 的范围、参考、模式和 Prompt 可共同演进，真实生产按实际依赖自主组织生成、观察、修订与登记。技术长度以 `video-shot-generation` 模型适配方法和真实工具能力为准。本组织出图优先员工原生能力，受限后使用获准插件，具体顺序见[制作插件选择](../resources/packs/short-drama/playbook.md#制作插件选择)。
 
 本页只作沟通摘要，正式产物的专业结构与记录方法分别由 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 和 [video-shot-generation](../resources/extensions/skills/video-shot-generation/SKILL.md) 的技能入口导航。
 

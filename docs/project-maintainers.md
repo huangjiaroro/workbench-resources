@@ -11,7 +11,9 @@
 
 在 Workbench 资源开发页绑定个人 Git 仓库，从相应资源进入开发对话。开发方法见 [组织资源开发](../resources/extensions/skills/organization-resource-development/SKILL.md)，源码与打包入口见 [开发环境](../README.md#开发环境)。需要远端 Git 操作时为组织启用 GitHub 插件并选择命名连接。
 
-通过 Workbench 广场安装正式版本和依赖。已有组织采用新版前先核对岗位和成员组合，沿用已有身份、历史和获准配置。组织授权与定时变更遵循 [运行维护](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/maintenance-automation.md)。
+本地验证通过 `organization-resource-development` 的方法安排：由具备 `resource.install`、所需 `config.write` 和实际资源范围的员工使用 `workbench-hub` 本地更新入口，预览后直接更新当前资源并标记开发版，不先上传 Hub。资源维护员负责源码和返修，负责人验收实际效果，资源发布员按授权执行本机更新与正式交付。
+
+测试通过后从同一源码打包发布，通过 Workbench 广场采用正式版本和依赖；正式内容直接替换当前开发内容。已有组织采用新版前先核对岗位和成员组合，沿用已有身份、历史和获准配置。组织授权与定时变更遵循 [运行维护](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/maintenance-automation.md)。
 
 新建组织后，在组织的「更多岗位设置」里按交办事项配置「维护职责」，并在组织授权里设置可操作的范围。新版模板采用时保留实例的现有配置。
 
