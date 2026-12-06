@@ -15,21 +15,9 @@
 
 模型支持发声者编号或音色输入时，逐一核对角色 ID、音色素材与音频槽位；**不能从画面人物顺序推断声源**。具体编号及标签按实际接口使用；画面中可见的非发声者不承担该句口型。具体语法按模型适配资料，不将示例强制用于所有工作流。
 
-## 七类常见情绪具象声学词库
-声学描述遵循公式：
-$$\text{有效语气描述} = \text{声线物理特征} + \text{语速节奏} + \text{呼吸与气息} + \text{具象情绪微线索}$$
+## 声音表达
 
-不要**仅**使用空洞情绪词（如“愤怒地吼道”“悲伤地哭诉”）来替代声学信息。下表是按导演意图可选择的辅助声学措辞，不要求每句话机械套用，也不允许擅自改变导演指定的声音表现：
-
-| 情绪类型 | 英文声学描述模板 | 物理声学特征与听觉线索 |
-| :--- | :--- | :--- |
-| **1. 委屈 / 压抑** | `in a fragile, slightly trembling voice with a subtle nasal tone and audible caught breath` | 声线发紧微颤、轻带鼻音、尾音发虚、吸气声明显 |
-| **2. 愤怒 / 暴烈** | `in a harsh, gravelly voice with heavy, aggressive emphasis and rapid, tense cadence` | 声线粗粝低沉、重音前置、语速骤快、咬字发力 |
-| **3. 冷淡 / 决绝** | `in a flat, detached, and steady tone with crisp, resolute enunciation and no trailing inflection` | 语调平直无起伏、吐字清晰决断、音量中等偏轻、无多余拖音 |
-| **4. 温柔 / 抚慰** | `in a warm, soft-spoken voice with gentle breathiness and a relaxed, melodious cadence` | 气声偏重、语速舒缓轻柔、尾音自然下落 |
-| **5. 紧张 / 慌乱** | `in a hurried, breathless tone with sharp, uneven pauses and a tense, rising inflection` | 语速断续、频繁短促换气、句间停顿不自然、尾音上扬 |
-| **6. 嘲讽 / 讥笑** | `in a mocking, condescending voice with a slight sneering nasal exhale and deliberately drawn-out vowels` | 尾音轻蔑上挑、带轻微鼻息冷笑、字句间故意拉长重音 |
-| **7. 虚弱 / 垂危** | `in a faint, raspy whisper with shallow, strained breathing and intermittent pauses between syllables` | 气若游丝、中途换气断裂、声音沙哑无力 |
+根据角色、情境与导演指定的情绪、声线、语速和节奏选择具体声学描述，避免机械套用统一语气公式。需要英文措辞或更多具象表达时参考[声学措辞参考](../library/voice-expression.md)。仅作生成设计，不检查实际声音内容。
 
 ## 视频音频范围
 * 按组织及工单确定视频阶段是否包含独立非剧情音乐。不为无需独立配乐的生成任务添加非剧情音乐；模型音乐字段按适配资料处理。
