@@ -1,7 +1,7 @@
 id: knowledge-production
-version: 1.0.6
+version: 1.1.0
 name: 知识库制作
-description: 从获准资料制作可追溯的知识库，安排编辑、独立审查、发布和按需检索。
+description: 从获准资料制作可追溯的知识库，安排编辑、负责人审查、发布和按需检索。
 workMode: projects
 playbook: playbook.md
 artifactContract: artifacts.yaml
@@ -15,8 +15,4 @@ employees:
   - role: editor
     name: 知识编辑
     definition: { id: knowledge-editor, version: 1.0.3 }
-    canDelegate: false
-  - role: reviewer
-    name: 知识审核员
-    definition: { id: knowledge-reviewer, version: 1.0.3 }
     canDelegate: false

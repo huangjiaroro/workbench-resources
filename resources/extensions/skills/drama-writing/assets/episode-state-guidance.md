@@ -8,4 +8,4 @@ State 是续作需要的故事记忆。以最终 Script、有效 Canon、前集 
 
 只保留影响续作的空间位置、动作与物件状态。导演的空间、光线、表演与镜头衔接由相应导演成果维护，实际生成衔接、素材与技术 Clip 归 Production；不将导演计划写成已发生剧情。
 
-按[单集连续性方法](../core/continuity-guidance.md)核对最终正文，正文与 State 一并交主创验收。正文返修按[修订影响核验](../core/revision-guidance.md)同步实际受影响的状态；下一集读取有效版本，State 不能覆盖正文。无需额外状态证明或防错清单。
+按[单集连续性方法](../references/continuity-guidance.md)核对最终正文，正文与 State 一并交主创验收。正文返修按[修订影响核验](../references/revision-guidance.md)同步实际受影响的状态；下一集读取有效版本，State 不能覆盖正文。无需额外状态证明或防错清单。

@@ -12,7 +12,7 @@
 | Hub 正式模板与能力包 | 明确来源、发布者、资源标识、正式版本及摘要 | 供他人下载安装；发布组织不自动发布员工或技能 |
 | 本机实际组织与员工 | 工作台持久化配置、模板来源和采用记录 | 有独立实例 ID、定制、权限与历史；安装模板不等于已采用 |
 
-下载的 `short-drama-bundle-vX.Y.Z.zip` 是源码交付集合。组织、员工、技能分别映射到现有源码，核对新增、修改、删除和相对链接；它不是上传一次就更新全部资源的 Hub 组织包。v5.8.31 为按需交付的组织、员工与技能源码集合，不附插件源码；沿用现有插件标识、安装及权限，不删除组织的插件引用。使用现有插件源码或已安装正式插件满足依赖，不把本次省略理解为卸载插件。
+下载的 `short-drama-bundle-vX.Y.Z.zip` 是源码交付集合。组织、员工、技能分别映射到现有源码，核对新增、修改、删除和相对链接；它不是上传一次就更新全部资源的 Hub 组织包。v5.8.34 为组织、员工与技能源码集合，附 MiniMax CLI、ComfyUI、Media 三个插件的配套技能及原技术源码。工作室插件不附、不改；无配套 Skill 的作品资料插件沿用现有安装，组织原有插件引用保持不变。本次省略不代表卸载。两项应用内置技能 project-coordination、memory-management 只保留员工原引用，不随组织源码分发，不覆盖应用版本。知识资料作为独立交付物，未来由 Workbench 知识库插件统一导入、发现与访问；专业技能不绑定知识库目录、名称或查询命令。不假定知识库插件已经实现。
 
 使用 `pnpm bundle:pack --no-desktop` 从当前源码生成交付集合；构建先在临时目录校验组织、员工与技能，成功后替换 `dist/short-drama-bundle/` 并生成 ZIP。缺少源码依赖或结构不合法时停止并保留原目录，不沿用旧包内容。正式发布及已有实例更新见[一键同步](#一键同步)。
 
@@ -51,7 +51,7 @@
 | 故事构思、创作与专业审核 | `drama-project`、`drama-writing`、`story-ideation`（本组织实际安装清单以 `pack.yaml` 为准） |
 | 导演四份成果设计、视频制作、后期 | `director-planning`、[video-shot-generation（含 Prompt 编译）](../resources/extensions/skills/video-shot-generation/SKILL.md)、[post-production](../resources/extensions/skills/post-production/SKILL.md) |
 
-完整依赖以组织和员工定义为准，表格不是额外的安装清单。组织管分工与交接，员工身份明确职责和职业标准，个人 PLAYBOOK 表达工作态度与协作方式，技能管专业方法；同一规则在所属位置维护，其他位置引用。修改前按[资源编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)检查归属。
+完整依赖以组织和员工定义为准，表格不是额外的安装清单。组织管分工与交接，员工身份明确职责和职业标准，个人 PLAYBOOK 表达工作态度与协作方式，技能管核心专业能力与方法；独立知识库管通用理论、作品研究与案例；插件管确定性技术操作，Memory 管有条件的经验与偏好，项目管实际作品事实与成果。同一要求在所属位置维护，其他位置按需引用。修改前按[资源编写规范](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/resources/builtin/skills/workbench-resource-authoring/SKILL.md)检查归属。
 
 `artifacts.yaml` 是组织模板中的目录约定源码；执行时宿主将当前作品目录约定写入会话根目录的 `project-contract.yaml`。员工从该会话文件解析 `${WB_PROJECT_ROOT}/artifacts` 下的产物路径。
 
@@ -63,7 +63,7 @@
 
 主创与用户共创、定方向和委派。编剧完成单集正文与 State 后自检，导演完成画面规划后自检，随后均由主创直接验收并决定采用。有具体问题需要额外专业意见时，主创委派合适的专业员工定向分析。原作者负责返修，主创验收修订。完整方法以[组织 PLAYBOOK](../resources/packs/short-drama/playbook.md)为准。
 
-工单与共同背景由`project-coordination` 技能指导，维护必要上下文，具体专业方案交作者发展，保留用户决定与团队采用方案的真实来源。编剧的整体开发和单集专业方法分别以 [drama-project](../resources/extensions/skills/drama-project/SKILL.md)、[drama-writing](../resources/extensions/skills/drama-writing/SKILL.md) 为准，导演总体、表演、镜头与 BGM 统一以 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 为准；按各技能明确的真实依赖、专业方法、阅读及复用规则开展工作，不要求全包通读或逐场重读，专业方法和设计深度不在工单复制。
+工单与共同背景由`project-coordination` 技能指导，维护必要上下文，具体专业方案交作者发展，保留用户决定与团队采用方案的真实来源。编剧的整体开发和单集专业方法分别以 [drama-project](../resources/extensions/skills/drama-project/SKILL.md)、[drama-writing](../resources/extensions/skills/drama-writing/SKILL.md) 为准，导演总体、表演、镜头与 BGM 统一以 [director-planning](../resources/extensions/skills/director-planning/SKILL.md) 为准；按真实依赖与专业方法开展工作；知识库按问题自主发现，不要求全包通读或逐场重读，专业方法和设计深度不在工单复制。
 
 | 成果 | 负责人和用途 |
 | --- | --- |

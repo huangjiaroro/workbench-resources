@@ -1,28 +1,36 @@
 id: project-maintainers
-version: 2.4.0
+version: 2.5.0
 workMode: conversations
 name: 项目维护者
-description: 诊断 Workbench 运行问题，维护组织资源源码，协调获准的配置变更和正式版本交付。
+description: 诊断 Workbench 运行问题，维护组织资源源码，处理自进化改进事项与记忆更正，协调获准的配置变更和正式版本交付。
 playbook: playbook.md
 employees:
   - role: leader
     skills:
       - id: memory-management
       - id: workbench-resource-authoring
+      - id: self-evolution-maintenance
+      - id: memory-maintenance
+    maintenancePermissions: [config.read, config.write, config.admin, resource.install, diagnosis.read]
     name: 组织维护负责人
-    definition: { id: organization-maintainer, version: 1.10.0 }
+    definition: { id: organization-maintainer, version: 1.11.0 }
     canDelegate: true
   - role: resource-maintainer
+    maintenancePermissions: [config.read, resource.install, diagnosis.read]
     name: 组织资源维护员
     definition: { id: organization-resource-maintainer, version: 1.1.0 }
     canDelegate: false
   - role: diagnostician
     skills:
       - id: memory-management
+      - id: self-evolution-maintenance
+      - id: memory-maintenance
+    maintenancePermissions: [diagnosis.read, memory.write]
     name: 运行诊断员
-    definition: { id: runtime-diagnostician, version: 1.4.1 }
+    definition: { id: runtime-diagnostician, version: 1.5.0 }
     canDelegate: false
   - role: resource-publisher
+    maintenancePermissions: [config.read, resource.install, diagnosis.read]
     name: 资源发布员
     definition: { id: resource-publisher, version: 1.1.0 }
     canDelegate: false

@@ -2,12 +2,13 @@
 name: media-inspection
 description: 读取获准媒体的实际参数，按指定时间或自动抽帧、提取音频、生成图片缩略及总览，保存来源哈希与检查范围。
 metadata:
+  version: 1.0.1
   display_name: 媒体检查
 ---
 
 # 媒体检查
 
-需要了解实际视频、图片或音频文件，提取指定画面或声音证据时使用。命令见 [插件入口](../../WORKBENCH-TOOLS.md)，字段与支持边界见 [参数说明](../../README.md)。
+需要读取实际媒体参数或派生获准的画面、音频文件时使用。本技能提供确定性技术能力，不承担艺术判断；实际内容观察及音频派生遵循调用任务的授权与所属组织限制；提取音频仅限获准用途。命令见 [插件入口](../../WORKBENCH-TOOLS.md)，字段与支持边界见 [参数说明](../../README.md)。
 
 1. 取得准确文件路径与 SHA-256；直接使用作品成果或本轮 inputs/work/outputs 路径。缺少路径时回查对应记录，不扫描电脑寻找同名文件。
 2. 先查看准确来源对应的已有输出；所需时间点缺失、清晰度不足或来源版本变化时再补抽。在本轮 work 写 JSON：`path` 为准确文件；按目的选择 `frameTimes`（秒）和 `extractAudio`（可用 audioRange 的 startSeconds/endSeconds 指定第一条音轨的相对时间范围，须 extractAudio:true）。仅需媒体信息时只传 path；需要自动总览时可传 contactSheet:true 并省略 frameTimes，由实际时长均匀取样。需要指定时间时传 frameTimes。静态图片或纯音频不传抽帧时间。

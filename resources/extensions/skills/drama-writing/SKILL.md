@@ -2,7 +2,7 @@
 name: drama-writing
 description: 根据有效蓝图、设定、相关剧情单元与前集状态，创作或修订单集正式分场剧本及续作状态时使用。
 metadata:
-  version: 1.5.0
+  version: 1.5.2
   display_name: 单集剧本创作
 ---
 
@@ -40,21 +40,15 @@ metadata:
 
 首次创作以主创已确认、足以支撑本集的大纲为基础，使用工单、有效 Blueprint、Canon、相关 Story Unit、前集 State 与必要前情；首集依据有效故事起始条件。修订时继承有效既有成果、已确认的剧情、关键台词、真相与事实。区分必须发生的结果、世界边界与仍可自主创造的呈现。改变已确认的重要决定由主创协调；需要探索实质不同的新创意时使用 `story-ideation`，普通叙事创造在本技能中完成。
 
-编剧自主组织构思、试写、完整写作、回读和修订，人物、结构、信息、场景及语言相互形成。成熟选择直接发展；用具体场面检验不确定的设计，有价值的新发现可改变未锁定方案。不设思考顺序、候选数量或固定修改轮次。专业知识贯穿创作，根据实际问题查阅、续读、回查或复用，读过不等于运用。完整正文从整体体验与人物、因果、连续性判断，有实质改善价值则修订实际受影响成果。脚本用于确定性计算、整理既定结果及技术操作，不替代戏剧判断或构造正式剧本。
+编剧自主组织构思、试写、完整写作、回读和修订，人物、结构、信息、场景及语言相互形成。成熟选择直接发展；用具体场面检验不确定的设计，有价值的新发现可改变未锁定方案。不设思考顺序、候选数量或固定修改轮次。完整正文从整体体验与人物、因果、连续性判断，有实质改善价值则修订实际受影响成果。脚本用于确定性计算、整理既定结果及技术操作，不替代戏剧判断或构造正式剧本。
 
-## 专业知识导航
+## 专业方法与参考
 
-| 专业领域 | 方法与用途 |
-| --- | --- |
-| 人物与关系 | [人物行动](core/character-action.md)：欲望、知情、魅力、互动、反应、选择；[人物模型](library/character-action/character-models-and-psychology.md)。 |
-| 单集叙事与观众体验 | [单集结构](core/episode-structure.md)：开场、因果、信息、情绪、节奏、结尾与承接。 |
-| 场景与可演表达 | [场景设计](core/scene-craft.md)、[写作原则](core/writing-principles.md)：情境、行动、细节、留白及写作中的新发现；[场景理论](library/scene-craft/theory.md)。 |
-| 对白与人物声音 | [对白](core/dialogue.md)、[对白理论](library/dialogue/theory.md)：语言行动、情感、潜台词、幽默及听者反应。 |
-| 类型与表达专项 | [喜剧方法](library/comedy/craft.md)、[同一处境的不同写法](examples/scene-experience-contrast.md)、[夜灯铺单集案例](examples/night-lamp-episode.md)；需要开拓题材或类型视角时参考 `story-ideation`。 |
-| 作品判断与修订 | [返修](core/revision-guidance.md)：观察效果、定位根因、选择修订层级与试写。 |
-| 连续性与续作 | [连续性](core/continuity-guidance.md)：承重事实、人物知情、关系、物件及后续依赖。 |
+剧本首先是文学与艺术创作，而不是情节点的转写。用具体情境、人物行为、语言、细节与节奏形成真实而有趣的经历；对白是有上下文的交流，不以冲突或包袱数量衡量质量。喜剧来自人物、处境、生活趣味和表达，情感来自经历与关系，结构与技术服务作品。回读时判断是否真正好看、自然、动人、有余味，而不只检查是否成立。
 
-各领域相互关联，不是工作阶段。专项知识和案例用于理解专业选择及其代价，不照搬理论数量、固定格子和传统媒介格式。模板按实际成果使用。
+补充方法：[人物行动](references/character-action.md)、[单集叙事](references/episode-structure.md)、[返修](references/revision-guidance.md)、[连续性](references/continuity-guidance.md)。[同一处境的不同写法](examples/scene-experience-contrast.md)、[夜灯铺单集](examples/night-lamp-episode.md) 示范实际运用。
+
+专项方法：[对白与潜台词](references/dialogue.md)；[场景创作](references/scene-craft.md)；[正文表达与写作中的新发现](references/writing-principles.md)。
 
 ## 正式成果与交接
 

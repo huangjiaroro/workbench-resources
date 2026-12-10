@@ -3,7 +3,7 @@ name: director-planning
 description: 依据锁定剧本自主开展导演视听创作，交付整体方案、完整表演、镜头与动态时序及背景音乐设计；亦用于定向修订。
 license: MIT
 metadata:
-  version: 1.7.0
+  version: 1.7.2
   display_name: 导演视听规划
 ---
 
@@ -25,7 +25,7 @@ metadata:
 
 | 概念 | 专业含义 |
 | --- | --- |
-| 故事时间与银幕时间 | 故事中的“一瞬”“十秒”“几年”是故事事实，不自动等于播放时长。导演可选择实时、主观延展、时间重叠、压缩或省略，保持事件因果、唯一性及人物知情；只有明确适用的播放时长要求才构成相应约束。Shot 的自然时长与局部时序是规划银幕时间，不是故事物理时钟。见[剪辑与电影时间](core/editing-language.md#电影时间与故事时间)。 |
+| 故事时间与银幕时间 | 故事中的“一瞬”“十秒”“几年”是故事事实，不自动等于播放时长。导演可选择实时、主观延展、时间重叠、压缩或省略，保持事件因果、唯一性及人物知情；只有明确适用的播放时长要求才构成相应约束。Shot 的自然时长与局部时序是规划银幕时间，不是故事物理时钟。见[剪辑与电影时间](references/editing-language.md#电影时间与故事时间)。 |
 | 戏剧节拍与表演段落 | Beat 是戏剧变化；P 是有意义的完整表演过程的定位。二者不等于摄影切换或技术分段，连续发言和同时反应可共享表演时间。 |
 | 连续表演与连续摄影 | 同一表演可以用不同摄影视点持续呈现；Shot 标识一次连续摄影，实际切镜才换镜号。发言未结束不妨碍切向听者、关系或细节，原声可连续跨镜。 |
 | 发言者与观看主体 | 谁发声与观众此刻最值得看谁是不同决定。镜内调度和切镜都应带来有意义的观看变化，而非重复信息。 |
@@ -40,26 +40,17 @@ metadata:
 
 导演自主选择从何处进入、如何推敲及设计深度。整体表达、表演、调度、摄影、剪辑、声音和时序可以按场次或问题共同演进；重要场面值得比较具有实质差异的观看方式，普通连接简洁处理，成熟选择直接使用。不设工作阶段、固定候选数、平均镜长或修订轮次。若表达不成立，可重新选择视听语言，不为保住自身假设牺牲情绪、表演或可读性。
 
-专业知识贯穿创作过程。根据当下专业问题查阅相关方法、参考和案例，必要时续读、回查或重新运用；已有效掌握的知识可复用，不把全库通读作为开工条件，也不将读取视为有效运用。案例用来理解选择的理由与代价，不照搬具体镜数、时长和构图。
+案例用来理解选择的理由与代价，不照搬具体镜数、时长和构图。
 
 工具用于可靠估算、定位、整理既定设计与技术辅助；核对整理未丢失原有内容。不用程序规则替导演决定表演划分、镜头边界、观看路径、摄影、声画或动态时序，也不为展示精确而增加无意义计算。实际排演、试剪或媒体不可取得时，明确规划的估计、假设与未决条件，不冒充实测。
 
-## 专业知识导航
+## 专业方法与参考
 
-下列领域相互关联，按正在处理的专业问题使用，并非阶段或必读文件顺序。`core/` 保留各领域核心方法；`library/` 深入专项知识，`examples/` 提供可比较的艺术表达，`assets/` 与 `scripts/` 服务成果和专业辅助。
+围绕观众的观看体验组织完整表演与镜头。先理解人物的行动和关系、信息释放及情绪变化；视听方式与表演可共同发展。长对白连续发声，不等于一直拍说话者；镜内运动和切镜均可承接听者反应、空间关系及有意义的细节。故事时间不等于银幕时间，不用精密坐标或几何计算代替合理调度。
 
-| 专业领域 | 核心方法与问题入口 |
-| --- | --- |
-| 戏剧与叙事 | [戏剧理解与观众体验](core/directing-principles.md)：主题、期待、信息释放与情绪转折；[视听具象化](core/visualization.md)：文学内容怎样化为可感知行为。 |
-| 人物表演 | [人物表演](core/acting-direction.md)：目标、潜台词、发言与反应；[表演过程](core/action-sequence.md)：完整动作、节拍与同步反应；[破晓之刺表演](examples/dawn-assassination-performance.md)。 |
-| 场面调度 | [场面调度](core/blocking-and-staging.md)：关系、移动、接触、多人互动；[距离与调度资料](library/staging/blocking-and-staging.md)、[三种空间表达](examples/blocking-three-interpretations.md)、[多人调度案例](examples/multi-character-blocking.md)。 |
-| 摄影语言 | [电影镜头语言](core/cinematic-language.md)：视点、构图、景别、焦距和运动；[动态镜头设计](core/dynamic-shot-design.md)：镜内变化、观看停留、镜头组织；[摄影资料及画幅](library/cinematography/cinematic-language.md)、[摄影对照](examples/cinematography-comparison-scene.md)。 |
-| 剪辑与电影时间 | [剪辑语言](core/editing-language.md)：切点、声画关系、时间延展与压缩；[观看设计](core/performance-to-shot.md)：发言、反应、关系与信息；[长对白的观看节奏](core/dynamic-shot-design.md#连续对白的观看节奏)、[长对白案例](examples/long-dialogue-viewing-paths.md)、[电影时间比较](examples/cinematic-time.md)、[连续摄影与切镜](examples/continuous-camera-and-cross-cut.md)、[前后态与切镜](examples/performance-state-and-cutting.md)、[破晓之刺镜头](examples/dawn-assassination-shots.md)。 |
-| 视听风格与声音 | [灯光色彩](core/lighting-and-color.md)、[背景音乐与留白](core/bgm-design.md)；人物发声、环境声、动作声音与画面结合，参考表演、摄影及剪辑方法。 |
-| 空间与连续性 | [场景空间](core/scene-geography.md)：世界位置、摄影空间与画面可见性；[计划连续性](core/continuity.md)：人物与道具状态、跨镜因果；[空间图示](assets/scene-map-template.md)。 |
-| 艺术判断与实现 | [覆盖与时序判断](core/coverage-validation.md)：整体观看价值、保真与可执行性；[对白估时](core/dialogue-timing.md)：自然发声容量和辅助脚本；成果模板见下方。 |
+需要展开具体方法时，参考 [人物表演](references/acting-direction.md)、[动作过程](references/action-sequence.md)、[场面调度](references/blocking-and-staging.md)、[摄影](references/cinematic-language.md)、[动态镜头](references/dynamic-shot-design.md)、[剪辑与电影时间](references/editing-language.md)、[表演与镜头](references/performance-to-shot.md)、[光色](references/lighting-and-color.md)、[空间](references/scene-geography.md)、[连续性](references/continuity.md)、[覆盖与时序判断](references/coverage-validation.md)、[对白估时](references/dialogue-timing.md)。必要应用示例见 [长对白](examples/long-dialogue-viewing-paths.md)、[电影时间](examples/cinematic-time.md)、[连续摄影](examples/continuous-camera-and-cross-cut.md)、[前后态](examples/performance-state-and-cutting.md)、[多人调度](examples/multi-character-blocking.md) 与 [空间表达](examples/blocking-three-interpretations.md)。
 
-专项参考：[动画表演](library/specialties/animation-performance.md)、[动作场面](library/specialties/action-choreography.md)、[特效动作](library/specialties/vfx-choreography.md)、[导演风格](library/director-styles/index.md)。
+专项方法：[戏剧理解与观众体验](references/dramatic-experience.md)；[背景音乐设计](references/bgm-design.md)；[视听具象化](references/visualization.md)。
 
 ## 正式成果与交接
 
@@ -70,4 +61,4 @@ metadata:
 - [shot-plan](assets/shot-plan-template.md)：按 Scene → Shot 的实际播放顺序，每个连续摄影 Shot 独立记录一次，明确唯一镜号、关联表演及范围、自然播放时长与局部时序。根据特点组织画面、机位、运动、声画、衔接与状态；简单镜头可简洁，复杂镜头须足以实现。有意的非实时表达写清其观看方式及必要的事件关系，不需增加另一套正式时钟。只有实际切镜才换镜号；下游直接映射技术 Clip，不手工维护分场或全集时长汇总。
 - [bgm-plan](assets/bgm-plan-template.md)：音乐与留白意图可随创作演进，交付时对应当前 Scene/Shot 与事件锚点，不阻塞画面采用或视频生产；实际音乐制作与对轨归相应岗位。
 
-交付前从完整作品的观看体验和实际可执行性判断设计是否充分，参见[覆盖与时序判断](core/coverage-validation.md)。局部返修以当前采用版本为基准，针对问题自主修订受影响的表达、事实与引用，复用有效成果；需改变锁定故事依据交主创协调。技术 Clip、模型 Prompt、实际生成及后期工程由对应岗位承担，不自行替代导演设计。回传实际成果、依据版本、关键取舍与未决项，不增加正式自检表或过程报告。声音按设计交接，不开展实际声音内容检查。
+交付前从完整作品的观看体验和实际可执行性判断设计是否充分，参见[覆盖与时序判断](references/coverage-validation.md)。局部返修以当前采用版本为基准，针对问题自主修订受影响的表达、事实与引用，复用有效成果；需改变锁定故事依据交主创协调。技术 Clip、模型 Prompt、实际生成及后期工程由对应岗位承担，不自行替代导演设计。回传实际成果、依据版本、关键取舍与未决项，不增加正式自检表或过程报告。声音按设计交接，不开展实际声音内容检查。

@@ -2,7 +2,7 @@
 name: drama-project
 description: 创作或修订短剧项目目标、完整故事蓝图、稳定事实设定与特定剧情单元时使用。
 metadata:
-  version: 1.4.0
+  version: 1.4.3
   display_name: 故事大纲创作
 ---
 
@@ -39,20 +39,15 @@ metadata:
 
 整体故事设计直接形成完整 Blueprint；专业构思、试写和内部草稿由编剧自主管理，不另设正式整体设计稿或替代文档。故事核心、人物、关系、结构、系列引擎、分集及稳定设定可共同演进，不以固定步骤作为前置条件。已有有效成果从实际缺口进入；需要探索实质不同创意时使用 `story-ideation`，事实需要核验时经主创定向研究，改变已确认的重要决定由主创协调。
 
-知识查阅与创作可交替进行，按当前专业问题读取、续读或回查方法和案例，已掌握的适用知识直接运用；不强制全库通读。脚本只用于确定性计算、整理既定结果和技术操作，不替代故事、人物、分集及正式正文创作。
+脚本只用于确定性计算、整理既定结果和技术操作，不替代故事、人物、分集及正式正文创作。
 
-## 专业知识导航
+## 专业方法与参考
 
-| 专业领域 | 核心方法与专项入口 |
-| --- | --- |
-| 故事与叙事体验 | [故事结构](core/story-structure.md)：前提、主题、因果、信息、节奏与结局；[故事机制](library/story-structure/story-mechanisms.md)。 |
-| 人物与长期关系 | [人物与冲突](core/character-arc.md)：人物魅力、欲望、关系、选择及弧光；[人物模型与心理学](library/character-arc/character-models-and-psychology.md)。 |
-| 故事动力与系列 | [系列引擎](core/series-engine.md)、[系列引擎框架](library/series-engine/series-engine-frameworks.md)。 |
-| 季线、单元与分集 | [整季与分集](core/season-structure.md)：独立体验、长线、揭示、变奏与兑现。 |
-| 整体作品判断与成果 | [蓝图标准](core/blueprint-criteria.md)、[成果边界](core/brief-canon-unit-guide.md)、[夜灯铺案例](examples/night-lamp-project.md)。 |
-| 维护与修订 | [项目维护](core/project-maintenance.md)：根因、采用决定、连续性与实际依赖。 |
+从具体人物、生活观察、处境及作品体验发现故事价值。人物应具有独特性格、相处方式和选择，而非承担结构功能的工具。结构服务故事；先有值得讲述的经历，再选择适合它的叙述组织。整体故事、人物、系列动力、主题与分集可以共同发展。
 
-各领域相互关联，不是工作阶段。喜剧任务可参考 `drama-writing` 的喜剧方法；不同类型的创意与案例可从 `story-ideation` 进入。传统页数、幕数、节拍配额不是短剧标准。资源和模板按实际需要使用。
+补充方法：[故事结构](references/story-structure.md)、[人物塑造](references/character-arc.md)、[系列引擎](references/series-engine.md)、[整季与分集](references/season-structure.md)、[项目维护](references/project-maintenance.md)；[夜灯铺](examples/night-lamp-project.md) 为成果应用示范。
+
+专项方法：[蓝图质量判断](references/blueprint-criteria.md)；[故事成果内容边界](references/brief-canon-unit-guide.md)。
 
 ## 正式成果与交接
 
@@ -63,4 +58,4 @@ metadata:
 
 同一类详细信息维护在承担其责任的正式成果中，其他文件按需引用准确位置，仅保留当前表达所需的上下文。稳定设定与故事事件互相约束但不必各写一遍；若创作发现新稳定事实或影响已采用依据，更新实际受影响成果。
 
-整体开发交付有效 Brief、Blueprint、Canon 及确有需要的 Story Unit，由主创确认整体方向与可写性后成为单集依据；已有有效且适用的成果直接复用。依据[项目维护](core/project-maintenance.md)核对人物选择、主因果、引擎、分集、稳定事实及采用决定。采用的故事按有效 Blueprint、Canon 与 Script 的各自信息责任继承；已发生剧情以有效 Script 为准。保持具体可用的专业设计，不以文档数量或信息复述替代质量判断。
+整体开发交付有效 Brief、Blueprint、Canon 及确有需要的 Story Unit，由主创确认整体方向与可写性后成为单集依据；已有有效且适用的成果直接复用。依据[项目维护](references/project-maintenance.md)核对人物选择、主因果、引擎、分集、稳定事实及采用决定。采用的故事按有效 Blueprint、Canon 与 Script 的各自信息责任继承；已发生剧情以有效 Script 为准。保持具体可用的专业设计，不以文档数量或信息复述替代质量判断。

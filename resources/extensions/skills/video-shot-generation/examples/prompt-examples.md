@@ -1,6 +1,6 @@
 # 典型切片提示词编译范例库 (prompt-examples.md)
 
-本文件汇集 AI 视频制作人将**已经审定的导演 Shot Plan**转为模型输入时的**编译范例**，以 MiniMax H3 为演示。具体镜头、动作、节奏、发声关系都假定已由导演决定；范例示范语法、共享状态及输入适配；实际由制作人自主设计技术实现，不照搬范例中的导演创作决策。遵循 [H3 适配](../library/models/minimax-h3/overview.md)及[画面与时序](../core/visual-prompt.md)。
+本文件汇集 AI 视频制作人将**已经审定的导演 Shot Plan**转为模型输入时的**编译范例**，以 MiniMax H3 为演示。具体镜头、动作、节奏、发声关系都假定已由导演决定；范例示范语法、共享状态及输入适配；实际由制作人自主设计技术实现，不照搬范例中的导演创作决策。遵循 [H3 适配](../references/models/minimax-h3/overview.md)及[画面与时序](../references/visual-prompt.md)。
 
 ---
 

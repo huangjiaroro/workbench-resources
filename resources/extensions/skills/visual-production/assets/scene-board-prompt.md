@@ -23,6 +23,6 @@
 
 ---
 
-实际 Prompt 应替换所有占位并忠于当前已确认设计。共同生成约束与交付要求见[图片生成](../core/image-generation.md)；本文件只负责本类型的专业版式与特有约束。
+实际 Prompt 应替换所有占位并忠于当前已确认设计。共同生成约束与交付要求见[图片生成](../references/image-generation.md)；本文件只负责本类型的专业版式与特有约束。
 
 来源：zero-point-ai的asset-design/references/prompt_templates.md，源版本a261bc0516caaf35f29dc97023a00161e6fa2732。

@@ -2,24 +2,24 @@
 name: visual-production
 description: 根据故事与制作需求设计、生成、修订和登记正式人物、服装、场景、道具及角色声音素材时调用本技能。
 metadata:
-  version: 1.3.1
+  version: 1.3.3
   display_name: 视觉设计与素材
 ---
 
 # 视觉设计与素材生产
 
-把故事中的人物、世界和戏剧需求转化为有辨识度、风格统一且可用于后续制作的美术资产。根据当前任务选择专业工作入口，承接有效的已有设计，不为局部调整重做整套资产。稳定设计与临时剧情状态的边界见素材规划。
+把故事中的人物、世界和戏剧需求转化为有辨识度、风格统一且可用于后续制作的美术资产。根据当前任务选择专业工作入口，承接有效的已有设计，不为局部调整重做整套资产。正式资产负责独立稳定且需要复现的设计，临时姿态、表情、伤损和光照由导演状态与实际关键帧承接；镜头临时补图不冒充正式资产。
 
-根据实际专业问题读取并运用相关 `core/` 方法，已在有效上下文中的知识可复用；工作与知识查阅可交替开展，不以通读作为开工条件。`library/`、`examples/` 按实际问题选用，`assets/` 按所需产物或资源使用。以下为相互关联的方法，不是固定执行阶段。脚本用于确定性计算、整理已形成的专业结果及技术操作，专业分析、设计与取舍由员工完成，不以固定程序规则代替专业判断。
+以下为按需使用的专业方法，并非固定执行阶段。工具服务确定性操作，专业判断由员工完成。
 
 | 专业工作 | 核心方法 | 依赖 |
 |---|---|---|
-| 素材规划 | [资产规划与复用](core/asset-planning.md) | 已采用的故事、制作需求及已有素材 |
-| 视觉设计 | [视觉风格](core/visual-style.md)，按类型使用[人物](core/character-design.md)、[服装](core/costume-design.md)、[场景](core/scene-design.md)、[道具](core/prop-design.md) | 明确的资产需求与有效美术基准 |
-| 素材制作 | [图片生成](core/image-generation.md)与对应类型设定板模板 | 有效设计、实际参考素材与生成能力 |
+| 素材规划 | [资产规划与复用](references/asset-planning.md) | 已采用的故事、制作需求及已有素材 |
+| 视觉设计 | [视觉风格](references/visual-style.md)，按类型使用[人物](references/character-design.md)、[服装](references/costume-design.md)、[场景](references/scene-design.md)、[道具](references/prop-design.md) | 明确的资产需求与有效美术基准 |
+| 素材制作 | [图片生成](references/image-generation.md)与对应类型设定板模板 | 有效设计、实际参考素材与生成能力 |
 | 正式交付 | [素材登记契约与示例](assets/asset-registry-template.md) | 实际生成并保存的素材 |
 
-需要稳定声音身份时，按需使用[角色声音设计](core/voice-design.md)，不要求走一遍视觉制作流程。复杂造型与环境叙事可参考[美术设计专题](library/visual-design-theory.md)，正式素材补图和生成偏差处理见[图片生成技法](library/image-generation-techniques.md)。
+需要稳定声音身份时，按需使用[角色声音设计](references/voice-design.md)，不要求走一遍视觉制作流程。
 
 ## 交付标准
 

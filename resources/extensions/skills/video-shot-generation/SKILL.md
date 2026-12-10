@@ -2,7 +2,7 @@
 name: video-shot-generation
 description: 依据已采用的导演方案自主设计 AI 视频技术实现，完成 Clip 分组、连续性承接、模型 Prompt、实际生成与媒体交接。
 metadata:
-  version: 1.8.0
+  version: 1.8.3
   display_name: AI 视频制作
 ---
 
@@ -44,26 +44,20 @@ metadata:
 
 按组织共同质量重点和采用的导演设计判断实际表现。观察、参考选择及修订以当前专业价值和真实依赖决定，不以技术回执或静帧替代完整动态判断。需要改变艺术决定或产生显著额外成本时交主创协调。声音按导演设计生成，只核对文件及必要媒体技术参数，不进行实际声音内容检查、转录、试听、波形分析或以声音诊断为目的的检查。
 
-专业知识贯穿制作过程，根据实际问题查阅、续读、回查或直接复用已掌握方法；不以读完整个知识库为开工条件，不将方法已读视为实现已完成。工具负责真实技术操作，不替代制作人的实现决策和成果采用判断。
+工具负责真实技术操作，不替代制作人的实现决策和成果采用判断。
 
-## 专业知识导航
+## 专业方法与参考
 
-| 专业领域 | 核心方法与专项入口 |
-| --- | --- |
-| 技术分组与时间 | [Clip 规划](core/clip-planning.md)：连续表演、真实依赖、技术范围和银幕时间映射。 |
-| 模型与参考实现 | [生成策略](core/generation-strategy.md)、[参考图技法](library/reference-image-techniques.md)：模式、参考、辅助图、复杂构图与形变。 |
-| 画面与动态表达 | [画面与时序](core/visual-prompt.md)、[Prompt 示例](examples/prompt-examples.md)：人物、表演、摄影、切点及模型语言。 |
-| 对白与声音实现 | [对白与声音](core/dialogue-and-sound.md)、[声学措辞参考](library/voice-expression.md)：声源、原文、画内外发声、跨镜连续及模型支持。 |
-| 空间与连续性 | [连续性](core/continuity.md)、[跨 Clip 接合与多人空间案例](examples/clip-continuity-and-space.md)：实际状态、参考来源、跨镜/跨 Clip 承接。 |
-| 实际表现与修订 | [制作质量判断](core/quality-judgment.md)、[故障诊断](library/generation-troubleshooting.md)：观看价值、表演、摄影实现、证据与定向修订。 |
-| 媒体与交接 | [媒体交付](core/media-delivery.md)、[制作索引](assets/production-index-template.md)：真实媒体、来源、采用区间、覆盖与正式交接。 |
+根据实际表演与摄影依赖选择技术 Clip、模式、参考和模型语言。以当前实际素材为依据，区分同一 Shot 续接与换机位，保护世界状态、身份及导演表达，不机械绑定旧整帧。实际生成与质量判断应对应真实媒体，技术成功不等于艺术实现。
 
-各领域相互关联，不是固定工作步骤。使用 H3 时查阅[模型适配入口](library/models/minimax-h3/overview.md)及实际模式指南（Ref2VA 涉及对白、声源或切镜时也读基础指南）；其他模型按真实接口适配。镜头专用构图、临时状态、局部参考及首尾帧辅助图由制作人按需制作，正式原始素材缺口交视觉设计师。专项资料与案例按实际问题使用。
+补充方法：[Clip 规划](references/clip-planning.md)、[生成策略](references/generation-strategy.md)、[画面与时序](references/visual-prompt.md)、[对白与声音](references/dialogue-and-sound.md)、[连续性](references/continuity.md)、[制作质量判断](references/quality-judgment.md)。应用示例：[Prompt](examples/prompt-examples.md)、[跨 Clip 与空间](examples/clip-continuity-and-space.md)。使用 H3 时按实际模式参考 [H3 模型适配入口](references/models/minimax-h3/overview.md)及对应完整字段指南，Ref2VA 涉及对白、声源或切镜时也参考基础指南。实际接口以当前插件说明为准。
 
 ## 工具与资源
 
 按实际模型选用生成插件及其原生请求、任务查询、恢复和下载能力。Media 提供模型无关的 `wb-media inspect`（实际媒体信息、按需高清抽帧及聚合）、`compose-images` 等工具；参数和回执以已安装插件说明为准。工具返回真实技术结果，不替代制作人的质量判断、媒体采用和 Production 维护。
 
+专项方法：[真实生成与媒体交付](references/media-delivery.md)。
+
 ## 正式成果与交接
 
-按当前契约保存真实视频、实际提交的完整 Prompt 与绑定参数、关键帧和 Production，保持来源及版本一致。Production 按[制作索引](assets/production-index-template.md)维护实际业务关系，来源集中、必要状态单处记录；Prompt 按[画面与时序](core/visual-prompt.md#提示词文件与模型正文)保存实际输入，不重复制作管理说明。无需另交整体 Clip 设计稿、生成方案、分组理由表或连续性分析稿。以全部获准 Shot 的真实技术覆盖、连续性实现条件及有效媒体交接为目标；保留完整自然时序、动作、原文对白、摄影及声画关系。实际内容未观察不得宣称已核实，计划切点不冒充实际切点，生成回执不代替媒体。已知偏差、依赖未成立及必要声音待办按实际范围记录并协调。缩略图与聚合图按需生成，不作为必交产物。
+按当前契约保存真实视频、实际提交的完整 Prompt 与绑定参数、关键帧和 Production，保持来源及版本一致。Production 按[制作索引](assets/production-index-template.md)维护实际业务关系，来源集中、必要状态单处记录；Prompt 按[画面与时序](references/visual-prompt.md#提示词文件与模型正文)保存实际输入，不重复制作管理说明。无需另交整体 Clip 设计稿、生成方案、分组理由表或连续性分析稿。以全部获准 Shot 的真实技术覆盖、连续性实现条件及有效媒体交接为目标；保留完整自然时序、动作、原文对白、摄影及声画关系。实际内容未观察不得宣称已核实，计划切点不冒充实际切点，生成回执不代替媒体。已知偏差、依赖未成立及必要声音待办按实际范围记录并协调。缩略图与聚合图按需生成，不作为必交产物。

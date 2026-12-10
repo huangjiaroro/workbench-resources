@@ -2,7 +2,7 @@
 
 本页路径相对于本资源仓库。开发工具使用 `WORKBENCH_APP_ROOT` 指定应用项目，默认读取旁边的 `zero-point-workbench`。
 
-研发工程部是面向不同软件项目的通用研发组织，覆盖需求讨论、技术研究、开发、测试、独立代码审查与集成发布。负责人先按目标工程确认仓库、技术栈、平台和验收条件，再选择必要员工；专业员工沿用工程实际方法维护成果及返修。完整协作方法以[组织 PLAYBOOK](../resources/packs/engineering-team/playbook.md)为准；本页维护源码入口、打包操作和使用边界。
+研发工程部是面向不同软件项目的通用研发组织，覆盖需求讨论、技术研究、开发、测试、负责人代码审查与集成发布。负责人先按目标工程确认仓库、技术栈、平台和验收条件，再选择必要员工；专业员工沿用工程实际方法维护成果及返修。完整协作方法以[组织 PLAYBOOK](../resources/packs/engineering-team/playbook.md)为准；本页维护源码入口、打包操作和使用边界。
 
 ## 源码与岗位
 
@@ -15,12 +15,11 @@
 | backend | [backend-developer.yaml](../resources/employees/backend-developer.yaml) | 后端开发工程师：业务逻辑、接口、数据、后台任务与运行机制 |
 | frontend | [frontend-developer.yaml](../resources/employees/frontend-developer.yaml) | 前端开发工程师：界面、组件、交互、状态与接口接入 |
 | qa | [qa-engineer.yaml](../resources/employees/qa-engineer.yaml) | 独立测试、复现、回归及覆盖缺口 |
-| reviewer | [code-reviewer.yaml](../resources/employees/code-reviewer.yaml) | 基于准确差异的独立代码审查 |
 | release | [release-engineer.yaml](../resources/employees/release-engineer.yaml) | 按授权集成、构建候选、数据升级检查与发布 |
 
 员工显示名称采用中文职责名，源码标识采用表达专业职责的小写英文及连字符，不加入作者、账号或发布者前缀。员工定义、身份文件、个人工作方法及组织引用使用同一标识；发布者身份由 Hub 来源单独记录，不混入员工名称。
 
-7 个岗位按需要参与。简单低风险任务可以只安排一名开发者及必要检查；研究与独立审查按组织主流程的条件启动。角色有无委派资格以组织定义为准；负责人可委派，其他岗位不再向下组织另一支团队。
+6 个岗位按需要参与。简单低风险任务可以只安排一名开发者及必要检查；研究与代码审查按组织主流程的条件启动。角色有无委派资格以组织定义为准；负责人可委派，其他岗位不再向下组织另一支团队。
 
 前后端职责不表示难度等级。没有界面或独立服务端的 CLI、库、纯前端和单体项目，由负责人按实际模块分工；不为匹配岗位新增服务或要求所有员工出场。项目专用的语言、框架、存储和部署要求留在工程说明与开发约定中，通用技能按实际需求采用。
 
@@ -83,7 +82,7 @@ node --test tests/integration/organization-bundle.test.mjs tests/integration/def
 
 ## 工作台配置与执行边界
 
-引擎是实际工作台配置，不由本组织的方法文件授予。负责人和审查员可配置 Codex，其他岗位按可用账号选择 Antigravity 或 Claude Code；Gemini 是 Antigravity 中的模型选择，不是新的 Workbench 引擎标识。混用员工引擎时组织与输入框使用 Auto，避免整轮手选覆盖员工偏好；准确规则见[引擎执行配置](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/engine-configuration.md)。模板没有预设具体模型、账号或执行模式。
+引擎是实际工作台配置，不由本组织的方法文件授予。负责人可配置 Codex，其他岗位按可用账号选择 Antigravity 或 Claude Code；Gemini 是 Antigravity 中的模型选择，不是新的 Workbench 引擎标识。混用员工引擎时组织与输入框使用 Auto，避免整轮手选覆盖员工偏好；准确规则见[引擎执行配置](https://github.com/huangjiaroro/zero-point-workbench/blob/v1.0.0/docs/engine-configuration.md)。模板没有预设具体模型、账号或执行模式。
 
 模板要求安装 GitHub 插件，创建后组织成员可发现其命令和配套技能。已有研发组织可在组织插件中加入并启用 GitHub，按需配置命名连接。研究、UI 验证与构建使用工程实际可用的工具和环境。
 

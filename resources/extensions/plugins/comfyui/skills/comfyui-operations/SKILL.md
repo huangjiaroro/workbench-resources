@@ -1,11 +1,13 @@
 ---
 name: comfyui-operations
 description: 使用 zp-comfy 生成视频（h3-flex/h3 多参考、h3-flex-fl 首尾帧）与 MiniMax Music 3 音乐，下载结果并恢复中断任务。
+metadata:
+  version: 1.0.0
 ---
 
 # ComfyUI 操作与恢复
 
-使用 [插件命令说明](../../WORKBENCH-TOOLS.md) 获取实际调用参数；底层节点与参数见 [工作流资料](../../README.md)。专业生成方案、参考素材选择与 Prompt 由调用岗位使用相应专业技能确定。
+本技能只承担插件操作、实际输入约束与任务恢复，不负责镜头、音乐或模型艺术设计。使用 [插件命令说明](../../WORKBENCH-TOOLS.md) 获取实际调用参数；底层节点与参数见 [工作流资料](../../README.md)。专业生成方案、参考素材选择与 Prompt 由调用岗位使用相应专业技能确定。
 
 ## 工作流与输入约束
 
@@ -18,7 +20,7 @@ description: 使用 zp-comfy 生成视频（h3-flex/h3 多参考、h3-flex-fl �
 
 运行 `zp-comfy video generate` 或 `zp-comfy music generate`，按实际连接和输入参数提交任务；将输出下载至 outputs 并保存对应回执。Flex 的低清档可用 `--quality low` 或 JSON 顶层 `"quality": "low"`。首尾帧参数为 `--first-frame` 与可选 `--last-frame`。具体调用示例见插件入口。
 
-## 执行规范与恢复
+## 技术约束与任务恢复
 
 1. **参数与路径**：
    - 记录请求文件、所选连接路径与回执路径，严禁输出密钥内容。

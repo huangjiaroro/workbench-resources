@@ -20,7 +20,7 @@
 {"assets":[{"asset_id":"CHAR-01","kind":"character","name":"主角","source_refs":["story/blueprint/blueprint.md"],"design_path":"assets/characters/CHAR-01/design.md","image_board_path":"assets/characters/CHAR-01/board.png","prompt_path":"assets/characters/CHAR-01/prompt.md"}]}
 ```
 
-正式设计说明写在各资产自己的 design.md，而不是复制进索引。按类型使用[人物](../core/character-design.md)、[服装](../core/costume-design.md)、[场景](../core/scene-design.md)、[道具](../core/prop-design.md)的适用设计维度；说明提取依据、适用范围、必要的视觉特征与实际设计结果。全剧风格基准可引用已采用的主角标杆及实际图片。声音配置、样本文本、实际音频及适用范围按[角色声音设计](../core/voice-design.md)保存。无发声需求的人物不要求音频，服装、场景和道具不登记音色。
+正式设计说明写在各资产自己的 design.md，而不是复制进索引。按类型使用[人物](../references/character-design.md)、[服装](../references/costume-design.md)、[场景](../references/scene-design.md)、[道具](../references/prop-design.md)的适用设计维度；说明提取依据、适用范围、必要的视觉特征与实际设计结果。全剧风格基准可引用已采用的主角标杆及实际图片。声音配置、样本文本、实际音频及适用范围按[角色声音设计](../references/voice-design.md)保存。无发声需求的人物不要求音频，服装、场景和道具不登记音色。
 
 仅登记当前正式设计及实际媒体；设计稿和未生成的需求不充当已完成资产。实际图片和 Prompt 同目录，替换时保持两者对应；历史与备选归档按组织契约自主管理。已有资产使用范围、缺口与实际状态如实交接，不另设全剧登记簿。
 
