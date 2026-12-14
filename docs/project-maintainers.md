@@ -1,5 +1,7 @@
 # 项目维护者模板
 
+> 本页记录旧组织包的职责、授权和维护方式，供离线查阅；不是新团队创建、发布或采用指南。不要依据旧清单授予实际权限。新团队请参考[团队扩展示例](engineering-team.md)。
+
 项目维护者通过组织对话开展获准的运行诊断、资源源码开发、配置维护和正式交付。岗位、员工和依赖以 [组织清单](../resources/packs/project-maintainers/pack.yaml) 为准，协作与交接见 [组织工作方法](../resources/packs/project-maintainers/playbook.md)。
 
 | 岗位 | 职责 |

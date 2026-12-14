@@ -1,6 +1,6 @@
-format: 3
+format: 4
 id: comfyui
-version: 1.0.11
+version: 1.1.0
 name: ComfyUI
 description: 连接 ComfyUI 服务，支持全能多模态参考生视频 (h3-flex/h3)、首尾帧生视频 (h3-flex-fl) 以及
   MiniMax Music 3 音乐生成，支持任务恢复与结果下载。
@@ -19,7 +19,10 @@ commands:
   - name: zp-comfy
     path: comfy.mjs
     interpreter: node
-dependencies: []
+dependencies:
+  packages: []
+  extensions: []
+  runtimes: {}
 configuration:
   schema:
     type: object
@@ -39,4 +42,9 @@ configuration:
 ui: []
 recommendedSkills: []
 skills:
+  - skills/comfy-managed
   - skills/comfyui-operations
+
+main: managed.mjs
+provides: [{"service": "comfyui.managed", "scope": "session", "methods": {"comfy_queue": {"access": "read"}, "comfy_generate": {"access": "write"}, "comfy_status": {"access": "read"}}}]
+tools: [{"id": "comfy_queue", "label": "查看队列数量", "service": "comfyui.managed", "method": "comfy_queue", "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}}, {"id": "comfy_generate", "label": "提交固定文本视频或音乐工作流", "service": "comfyui.managed", "method": "comfy_generate", "inputSchema": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["video", "music"]}, "text": {"type": "string", "minLength": 1, "maxLength": 4000}, "requestKey": {"type": "string", "minLength": 1, "maxLength": 80}}, "required": ["kind", "text"], "additionalProperties": false}}, {"id": "comfy_status", "label": "恢复并查询本会话生成回执", "service": "comfyui.managed", "method": "comfy_status", "inputSchema": {"type": "object", "properties": {"receiptId": {"type": "string", "minLength": 64, "maxLength": 64}}, "required": ["receiptId"], "additionalProperties": false}}]

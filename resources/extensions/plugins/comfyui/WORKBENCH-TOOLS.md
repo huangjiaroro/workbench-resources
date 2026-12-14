@@ -1,3 +1,6 @@
+
+
+**员工托管工具**：使用 comfy_queue 或 comfy_generate，后者仅接收 kind 和 text，提交固定 5 秒视频或 30 秒音乐工作流。没有可用连接时请停止并请所有者配置。以下原生 CLI 是本机人工使用说明，员工不可查找令牌、登录目录或连接文件。
 # ComfyUI
 
 安装／切换插件版本后，本轮 PATH 提供 `zp-comfy`。先运行 `zp-comfy --help`，使用本轮 configurations 中明确选择的连接路径，不输出配置正文。

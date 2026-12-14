@@ -20,7 +20,7 @@
 | 宣发定位、钩子、渠道、本地化、增长测量        | `resources/extensions/skills/drama-marketing/`                   |
 | 权利链、平台发行、商业主张、AI 标识和商务风险 | `resources/extensions/skills/drama-release-compliance/`          |
 | 视频拼接、音轨与配乐混音、导出及专项后期      | `resources/extensions/skills/post-production/`                   |
-| 负责人通用协作方法                            | `resources/builtin/skills/project-coordination/`                 |
+| 负责人通用协作方法                            | `resources/extensions/skills/project-coordination/`                 |
 | 应用的组织源码加载入口                        | `packages/resource-loader/src/pack.ts` 中的 `loadPackDefinition()` |
 
 | 岗位           | role           | 员工定义 ID            | 默认技能                             |
@@ -70,16 +70,16 @@ pnpm check:docs
 
 打包器从当前源码收集员工和技能依赖，在临时目录校验后替换生成目录；缺少依赖或结构错误时停止并保留已有分发目录。生成结果只用于查看和交付，修改应回到源码后重新生成。指定 `--output /绝对路径/文件.zip` 可以另存 ZIP；构建目录仍是上述 `dist` 目录。
 
-该 ZIP 是源码交付集合。默认包含插件源码，可用 `--no-plugins` 略去该目录。正式安装使用 Hub 发布的资源包和组织模板。
+该 ZIP 是源码交付集合。默认包含插件源码，可用 `--no-plugins` 略去该目录。它不是可安装的团队 provider；不能通过发布或采用这个 ZIP 创建新的团队工作区。
 
 ## 依赖与素材衔接
 
-完整依赖以组织和员工 YAML 为准。组织引用 `media`、`pixel-studio`、`project-materials` 三个扩展插件；技能包括内置 `project-coordination`，以及扩展 `drama-marketing`、`drama-release-compliance`、`post-production`。扩展源码用于开发和发布，不随客户端自动安装；创建组织前应安装完整依赖，配置实际需要的连接。缺少依赖时宿主拒绝创建残缺组织。
+完整依赖以组织和员工 YAML 为准。组织引用 `media`、`pixel-studio` 两个扩展插件；技能包括内置 `project-coordination`，以及扩展 `drama-marketing`、`drama-release-compliance`、`post-production`。扩展源码用于开发和发布，不随客户端自动安装；创建组织前应安装完整依赖，配置实际需要的连接。缺少依赖时宿主拒绝创建残缺组织。
 
 | 插件 | 当前能力与用途 |
 | --- | --- |
 | `media` | 媒体参数检查、抽帧、提取音频（支持指定区间）、整文件或按区间拼接（含单段裁剪）、指定音轨接入/替换及背景音乐混音；画幅转换/不同规格规范化、字幕烧录与复杂转场仍需另有实际可用能力 |
-| `project-materials` | 作品文档与媒体浏览页面；推广活动文件按原有 `campaigns` 目录层级展示 |
+| 工作区文件（宿主） | 读取当前工作的资料与产物，推广活动按 campaigns 目录组织。 |
 | `pixel-studio` | 团队和任务状态展示页面，不提供图像生成或封面编辑 |
 
 两个页面插件在业务执行上属于辅助界面，当前模板仍将它们列为创建依赖。专业技能提供方法，不补足缺失的媒体编辑、图片生成或平台接口；实际任务按引擎与已启用插件提供的能力开展。
@@ -94,7 +94,7 @@ pnpm check:docs
 
 源码同步、Bundle 打包、Hub 正式发布、已安装资源更新和实际组织采用分别核对。当前源码版本由各 YAML 或 `SKILL.md` 维护，Hub 正式版本由服务端分配。用 Hub 记录核实正式版本、发布者及依赖。
 
-需要发布时，先按 `resources/builtin/skills/workbench-hub/SKILL.md` 及其引用读取实际来源、账号、已有资源与全部分页，确认是否已有同一套组织、员工和技能的发布关系，不猜测或另建同名资源。沿准确依赖顺序发布变化的扩展技能、员工模板和组织模板；内置协作技能随应用交付，不通过 Hub 同标识发布。发布准备、上传、提交和正式包回取核验各自保留真实结果，未知提交查询原作业，不盲目重提。
+需要将短剧运营中心作为新团队交付时，应先提供并验证独立的团队工作区 provider，再按插件流程发布。不要把旧组织元数据及员工模板依赖当作团队发布物。独立技能仍可按技能发布流程更新。
 
 已有组织更新前核对目标模板、完整依赖和本机定制，采用宿主的差异预览与原位更新入口，保留组织与员工 ID、成员、权限、连接、设置、作品及历史。安装模板不等于覆盖实例，不通过重建组织绕过差异处理。开发和发布共用的原则由 `AGENTS.md`、`resources/README.md` 和资源 Hub 技能维护。
 
@@ -110,4 +110,4 @@ pnpm check:docs
 
 Bundle 校验验证组织、员工和技能结构及完整依赖收集；组织回归使用独立临时数据库，检查依赖缺失拒绝、成员与技能分配、目录约定、任务上下文和重开保留。Mermaid 渲染、真实员工委派、媒体加工、平台操作、Hub 发布及安装包升级分别验证，不能由离线回归推定通过。
 
-后续可直接提出：按 `docs/drama-commercialization.md` 查看或维护短剧运营中心，修改所属源码并重新校验、打包；需要发布或更新已有组织时，明确目标来源与采用范围，并分别报告实际结果。
+后续可直接提出：按 `docs/drama-commercialization.md` 查看或维护短剧运营中心，修改所属源码并重新校验、打包；需要交付可安装团队时，另行核对 provider 的实现及验收结果。

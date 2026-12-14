@@ -1,0 +1,7 @@
+<section><h2>短剧制作</h2><p>只管理当前作品。岗位决定推荐技能，不改变员工权限。</p>
+<nav aria-label="当前作品"><button id="show-production">制作看板</button><button data-mount-conversation>并排打开对话</button><button id="open-materials">作品资料</button><button id="open-pixel">像素工作室</button></nav><p data-mount-status role="status"></p><section id="production-content"><h3>制作进度</h3><p id="progress-state"></p><label>阶段 <select id="stage"></select></label><label>进度说明 <textarea id="progress-note" maxlength="600"></textarea></label><button id="save-progress">记录进度</button><label>作品简报<textarea id="brief" maxlength="4000"></textarea></label><button id="save">保存简报</button>
+<h3>岗位分工</h3><select id="employee" aria-label="员工"></select><select id="role" aria-label="岗位"><option value="">不分配</option></select><p id="role-description"></p><p id="role-skills"></p><button id="assign">保存岗位</button><button id="refresh">重新读取</button><p id="status" role="status"></p></section>
+
+</section>
+
+<details id="handbook"><summary>工作方法与产物约定</summary><p id="handbook-status" role="status"></p><h3>团队工作方法</h3><pre style="white-space:pre-wrap" id="team-methods"></pre><h3>产物类型与路径约定</h3><pre style="white-space:pre-wrap" id="artifact-conventions"></pre></details>

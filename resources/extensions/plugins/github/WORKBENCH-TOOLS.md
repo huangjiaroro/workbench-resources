@@ -1,3 +1,6 @@
+
+
+**员工托管工具**：使用 github_repository 或 github_pull_request；必须由本机所有者在当前工作区绑定具备该仓库只读权限的连接。没有可用连接时请停止并请所有者配置。以下原生 CLI 是本机人工使用说明，员工不可查找令牌、登录目录或连接文件。
 # GitHub 插件
 
 组织加入并启用 GitHub 插件后，成员可使用 `wb-github` 和配套的 [Git 与 GitHub 工作流](skills/github-workflow/SKILL.md)。安装时从 [GitHub 官方发布页](https://github.com/cli/cli/releases/tag/v2.105.0) 下载并核验固定版本的 GitHub CLI。分支、提交与推送需要当前环境可执行 `git`。

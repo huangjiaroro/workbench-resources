@@ -1,0 +1,67 @@
+{
+  "formatVersion": 2,
+  "targets": {
+    "darwin-arm64": {
+      "platform": "darwin",
+      "arch": "arm64",
+      "checkedAt": "2026-12-06T15:07:02.023Z",
+      "clients": {
+        "codex": {
+          "version": "0.174.0",
+          "asset": "codex-package-aarch64-apple-darwin.tar.gz",
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-aarch64-apple-darwin.tar.gz",
+          "archiveSha256": "60613f4f92d319ffc3065b8c07bb1339069eaec7b8e29050c69aed1f59224ef5",
+          "releaseUrl": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+          "publishedAt": "2026-12-04T02:05:06Z"
+        },
+        "antigravity": {
+          "version": "1.5.25",
+          "asset": "agy_cli_mac_arm64.tar.gz",
+          "url": "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_mac_arm64.tar.gz",
+          "archiveSha256": "e9ed99d5c5fda4dd3e426382e1b4d89965f52bfedea5883f9539225cb3f408c7",
+          "releaseUrl": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.25",
+          "publishedAt": "2026-12-05T06:19:53Z"
+        },
+        "claude-code": {
+          "version": "2.1.337",
+          "asset": "claude-darwin-arm64.tar.gz",
+          "url": "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-darwin-arm64.tar.gz",
+          "archiveSha256": "707bc55bcef0f89d7d91e1c8c70184154f626d75b1a35927b434d2e551bc5af8",
+          "releaseUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.337",
+          "publishedAt": "2026-12-04T19:25:32Z"
+        }
+      }
+    },
+    "win32-x64": {
+      "platform": "win32",
+      "arch": "x64",
+      "checkedAt": "2026-12-06T15:56:10.611Z",
+      "clients": {
+        "codex": {
+          "version": "0.174.0",
+          "asset": "codex-package-x86_64-pc-windows-msvc.tar.gz",
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-x86_64-pc-windows-msvc.tar.gz",
+          "archiveSha256": "046e192bf216ee99937a2fbfec376446a1aa3fc4983099e5f7b2f037c76b7bee",
+          "releaseUrl": "https://github.com/openai/codex/releases/tag/rust-v0.174.0",
+          "publishedAt": "2026-12-04T02:05:06Z"
+        },
+        "antigravity": {
+          "version": "1.5.25",
+          "asset": "agy_cli_windows_x64.zip",
+          "url": "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_windows_x64.zip",
+          "archiveSha256": "de7196fff446bd7cc853f14b31f7cb6976fd67efec94a8fc9ee16d92f7581093",
+          "releaseUrl": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.5.25",
+          "publishedAt": "2026-12-05T06:19:53Z"
+        },
+        "claude-code": {
+          "version": "2.1.337",
+          "asset": "claude-win32-x64.zip",
+          "url": "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-win32-x64.zip",
+          "archiveSha256": "b153e5b55be19df57485f9a905975fbd62f2f4710b10d33d003e192389e7e692",
+          "releaseUrl": "https://github.com/anthropics/claude-code/releases/tag/v2.1.337",
+          "publishedAt": "2026-12-04T19:25:32Z"
+        }
+      }
+    }
+  }
+}

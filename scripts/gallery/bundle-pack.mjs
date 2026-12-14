@@ -18,7 +18,6 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const YAML = workbenchRequire('yaml');
-import {workbenchRoot} from '../lib/workbench.mjs';
 import {resourceSourceRoot} from '../lib/resource-sources.mjs';
 const { parsePackDefinitionFromSource } = await importWorkbenchModule('packages/resource-loader/src/pack.ts');
 const { loadEmployeeDefinition } = await importWorkbenchModule('packages/resource-loader/src/employee.ts');
@@ -31,7 +30,7 @@ const rootDir = path.resolve(__dirname, '../..');
 function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
-    pack: 'short-drama',
+    pack: 'drama-commercialization',
     desktop: false,
     sync: true,
     validate: true,
@@ -57,7 +56,7 @@ function parseArgs() {
 或通过 npm 命令: npm run bundle:pack -- [选项]
 
 选项:
-  --pack <name>       组织名称（默认: short-drama）
+  --pack <name>       组织名称（默认: drama-commercialization）
   --desktop           额外复制 zip 包到桌面（默认不复制）
   --no-desktop        不复制 zip 包到桌面
   --no-sync           跳过从 resources/ 自动同步到 dist/ 目录
@@ -193,11 +192,7 @@ export function syncBundle(packName, bundleDir, {sourceRoot = resourceSourceRoot
       for (const skill of employee.skills || []) skillIds.add(skill.id);
     }
     for (const id of skillIds) {
-      let source = path.join(sourceRoot, 'resources/extensions/skills', id);
-      if (!fs.existsSync(source)) {
-        const builtin = path.join(sourceRoot, 'resources/builtin/skills', id);
-        source = fs.existsSync(builtin) ? builtin : path.join(workbenchRoot, 'resources/builtin/skills', id);
-      }
+      const source = path.join(sourceRoot, 'resources/extensions/skills', id);
       const skill = loadSkillDefinition(path.join(source, 'SKILL.md'));
       if (skill.id !== id) throw new Error(`技能目录与标识不一致: ${id}`);
       copyDirRecursive(source, path.join(staging, 'skills', id));
@@ -206,11 +201,7 @@ export function syncBundle(packName, bundleDir, {sourceRoot = resourceSourceRoot
       fs.mkdirSync(path.join(staging, 'plugins'));
       for (const plugin of packConfig.plugins) {
         const id = plugin.id;
-        let source = path.join(sourceRoot, 'resources/extensions/plugins', id);
-        if (!fs.existsSync(source)) {
-          const builtin = path.join(sourceRoot, 'resources/builtin/plugins', id);
-          source = fs.existsSync(builtin) ? builtin : path.join(workbenchRoot, 'resources/builtin/plugins', id);
-        }
+        const source = path.join(sourceRoot, 'resources/extensions/plugins', id);
         if (!fs.existsSync(source)) throw new Error(`组织包缺少插件: ${id}`);
         const manifestPath = path.join(source, 'plugin.yaml');
         if (!fs.existsSync(manifestPath)) throw new Error(`插件缺少 plugin.yaml: ${id}`);

@@ -66,7 +66,7 @@ export async function runWorkflow(r){
   let p=r.payload??{};const id=p.workflow??'h3-flex',manifest=await workflowManifest(id);
   const graph=JSON.parse(await readFile(join(root,'workflows',id,'workflow.json'),'utf8'));
   const endpoint=new URL(r.config.endpoint),headers=r.config.apiKey?{Authorization:`Bearer ${r.config.apiKey}`}:{},b=manifest.input_bindings;
-  const request=(path,options={})=>fetch(new URL(path,endpoint.href.replace(/\/?$/,'/')),{...options,headers:{...headers,...options.headers},redirect:'error',signal:AbortSignal.timeout(120000)});
+  const request=(path,options={})=>fetch(new URL(path,endpoint.href.replace(/\/?$/,'/')),{...options,headers:{...headers,...options.headers},redirect:'error',signal:r.signal?AbortSignal.any([r.signal,AbortSignal.timeout(120000)]):AbortSignal.timeout(120000)});
   if(r.method==='probe'){
     const info=await json(await request('object_info')),missing=[...new Set(Object.values(graph).map(n=>n.class_type))].filter(type=>!Object.hasOwn(info,type));
     return {ready:!missing.length,missing};

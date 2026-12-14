@@ -1,0 +1,10 @@
+{
+  "name": "@workbench/workbench-conversation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "README.md",
+    "frontend"
+  ]
+}

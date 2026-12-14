@@ -1,0 +1,12 @@
+{
+  "name": "@workbench/engineering-team",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "README.md",
+    "frontend",
+    "skills",
+    "index.mjs"
+  ]
+}

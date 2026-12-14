@@ -1,0 +1,28 @@
+{
+  "format": 4,
+  "id": "workbench.conversation",
+  "version": "1.0.0",
+  "name": "对话",
+  "description": "个人员工和业务工作区共享的会话视图",
+  "docs": "README.md",
+  "ui": [
+    {
+      "id": "conversation",
+      "slot": "conversation.view",
+      "title": "对话",
+      "entry": "frontend/index.html",
+      "contexts": [
+        "conversation"
+      ],
+      "permissions": [],
+      "actions": [],
+      "styles": [
+        "frontend/view.css"
+      ],
+      "scripts": [
+        "frontend/view.js"
+      ],
+      "height": 640
+    }
+  ]
+}

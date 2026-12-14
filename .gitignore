@@ -4,3 +4,11 @@ node_modules/
 resources/extensions/plugins/*/dependencies/
 .cache/
 work/
+/resources/extensions/plugins/workbench.desktop-pet/frontend/
+/resources/extensions/plugins/workbench.desktop-pet/backend/index.mjs
+
+/resources/extensions/plugins/workbench.memory/frontend/assets/
+/resources/extensions/plugins/workbench.evolution/frontend/assets/
+
+/resources/extensions/plugins/workbench.memory/skills/
+/resources/extensions/plugins/workbench.evolution/skills/

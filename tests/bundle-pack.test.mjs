@@ -17,7 +17,6 @@ import {
 } from "../scripts/lib/resource-sources.mjs";
 import {
   importWorkbenchModule,
-  workbenchRoot,
 } from "../scripts/lib/workbench.mjs";
 
 const { loadSkillDefinition } = await importWorkbenchModule(
@@ -70,7 +69,7 @@ test("bundle rebuild uses current sources, removes retired files and preserves t
       skill("fixture-skill"),
     );
     write(
-      "resources/builtin/skills/default-skill/SKILL.md",
+      "resources/extensions/skills/default-skill/SKILL.md",
       skill("default-skill"),
     );
     write("bundle/skills/fixture-skill/SKILL.md", "OLD SKILL");
@@ -137,17 +136,14 @@ test("commercialization bundle rebuild includes complete current dependencies an
       "drama-marketing",
       "drama-release-compliance",
     ]) {
-      const sourceRoot =
-        id === "project-coordination"
-          ? join(workbenchRoot, "resources/builtin/skills")
-          : extensionSkillRoot;
+      const sourceRoot = extensionSkillRoot;
       const source = loadSkillDefinition(join(sourceRoot, id, "SKILL.md"));
       const bundled = loadSkillDefinition(
         join(directory, "bundle/skills", id, "SKILL.md"),
       );
       assert.equal(bundled.digest, source.digest, id);
     }
-    for (const id of ["media", "pixel-studio", "project-materials"]) {
+    for (const id of ["media", "pixel-studio"]) {
       assert.ok(
         existsSync(join(directory, "bundle/plugins", id, "plugin.yaml")),
         `plugin ${id} is bundled`,

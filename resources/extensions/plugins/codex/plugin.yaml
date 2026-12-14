@@ -1,0 +1,105 @@
+format: 4
+id: codex
+version: 1.1.2
+name: Codex
+description: Codex 引擎扩展
+docs: README.md
+main: backend/index.mjs
+engine: true
+prepare:
+  path: backend/prepare.mjs
+  interpreter: node
+  timeoutSeconds: 600
+dependencies:
+  packages: []
+  extensions: []
+  runtimes:
+    node: ">=25.0"
+provides:
+  - service: codex.settings
+    scope: owner
+    methods:
+      read:
+        access: read
+      probe:
+        access: read
+      prepare:
+        access: write
+      login:
+        access: write
+      command:
+        access: write
+      connection:
+        access: write
+      defaults:
+        access: write
+      access:
+        access: write
+      instructions:
+        access: read
+consumes:
+  - provider: host.engine
+    service: host.engine.settings
+    range: ^1.0.0
+    methods:
+      - read
+      - probe
+      - prepare
+      - login
+      - command
+      - connection
+      - defaults
+      - access
+      - instructions
+ui:
+  - id: settings
+    title: Codex
+    slot: navigation.engines
+    owner: true
+    initialAction: read
+    actions:
+      - id: read
+        label: read
+        service: codex.settings
+        method: read
+      - id: probe
+        label: probe
+        service: codex.settings
+        method: probe
+      - id: prepare
+        label: prepare
+        service: codex.settings
+        method: prepare
+      - id: login
+        label: login
+        service: codex.settings
+        method: login
+      - id: command
+        label: command
+        service: codex.settings
+        method: command
+      - id: connection
+        label: connection
+        service: codex.settings
+        method: connection
+      - id: defaults
+        label: defaults
+        service: codex.settings
+        method: defaults
+      - id: access
+        label: access
+        service: codex.settings
+        method: access
+      - id: instructions
+        label: instructions
+        service: codex.settings
+        method: instructions
+    entry: frontend/settings/index.html
+    height: 640
+    contexts:
+      - workbench
+    permissions: []
+    styles:
+      - frontend/settings/view.css
+    scripts:
+      - frontend/settings/view.js

@@ -1,0 +1,130 @@
+{
+  "format": 4,
+  "id": "workbench.voice",
+  "version": "1.0.2",
+  "name": "语音",
+  "description": "语音输入与员工通话；连接、状态和回执由本扩展维护",
+  "main": "backend/index.mjs",
+  "docs": "README.md",
+  "dependencies": {
+    "extensions": [
+      {
+        "id": "codex",
+        "range": "^1.1.0"
+      }
+    ],
+    "runtimes": {
+      "node": ">=25.0.0"
+    }
+  },
+  "consumes": [
+    {
+      "provider": "host.conversations",
+      "service": "host.conversations.core",
+      "range": "1.0.0",
+      "methods": [
+        "authorize",
+        "bindControl",
+        "members",
+        "send",
+        "completedReplies"
+      ]
+    },
+    {
+      "provider": "host.engines",
+      "service": "host.engines.core",
+      "range": "1.0.0",
+      "methods": [
+        "get",
+        "command",
+        "runtimeRoot"
+      ]
+    }
+  ],
+  "provides": [
+    {
+      "service": "workbench.voice.user",
+      "scope": "session",
+      "methods": {
+        "status": {
+          "access": "read"
+        },
+        "create": {
+          "access": "write"
+        },
+        "ready": {
+          "access": "write"
+        },
+        "read": {
+          "access": "read"
+        },
+        "utterance": {
+          "access": "write"
+        },
+        "stop": {
+          "access": "write"
+        }
+      }
+    }
+  ],
+  "ui": [
+    {
+      "id": "input",
+      "title": "语音",
+      "slot": "conversation.input",
+      "events": ["composer.shortcut.F5", "composer.shortcut.F6"],
+      "entry": "frontend/index.html",
+      "height": 48,
+      "contexts": [
+        "organization",
+        "project"
+      ],
+      "permissions": [
+        "device.microphone",
+        "device.speaker",
+        "conversation.draft.read",
+        "conversation.draft.write"
+      ],
+      "styles": [],
+      "scripts": [],
+      "actions": [
+        {
+          "id": "status",
+          "label": "status",
+          "service": "workbench.voice.user",
+          "method": "status"
+        },
+        {
+          "id": "create",
+          "label": "create",
+          "service": "workbench.voice.user",
+          "method": "create"
+        },
+        {
+          "id": "ready",
+          "label": "ready",
+          "service": "workbench.voice.user",
+          "method": "ready"
+        },
+        {
+          "id": "read",
+          "label": "read",
+          "service": "workbench.voice.user",
+          "method": "read"
+        },
+        {
+          "id": "utterance",
+          "label": "utterance",
+          "service": "workbench.voice.user",
+          "method": "utterance"
+        },
+        {
+          "id": "stop",
+          "label": "stop",
+          "service": "workbench.voice.user",
+          "method": "stop"
+        }
+      ]
+    }
+  ]
+}

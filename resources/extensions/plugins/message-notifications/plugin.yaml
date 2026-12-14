@@ -1,0 +1,20 @@
+format: 4
+id: message-notifications
+version: 1.0.0
+name: 消息通知
+description: 本轮工作结束或需要用户回复时，向获准读取对应工作空间的手机发送状态摘要。
+docs: WORKBENCH-TOOLS.md
+entrypoints: []
+dependencies:
+  packages: []
+  extensions: []
+  runtimes: {}
+ui: []
+recommendedSkills: []
+skills:
+  - skills/result-notification
+integrations:
+  notifications:
+    events:
+      - round.finished
+      - round.waiting

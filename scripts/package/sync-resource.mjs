@@ -1,3 +1,4 @@
+const {readPluginFiles}=await importWorkbenchModule('packages/resource-loader/src/plugin-files.ts');
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -91,6 +92,7 @@ async function main() {
     options: {
       kind: { type: 'string' },
       plugin: { type: 'string' },
+      extension: { type: 'string' },
       skill: { type: 'string' },
       'data-dir': {
         type: 'string',
@@ -115,16 +117,18 @@ async function main() {
     console.log(`用法:
   pnpm sync:skill --skill <id> [选项]
   pnpm sync:plugin --plugin <id> [选项]
+  pnpm sync:extension --extension <id> [选项]
 
 选项:
   --skill <id>         目标技能标识
+  --extension <id>     目标 Host 扩展标识
   --plugin <id>        目标插件标识 (默认: comfyui)
   --data-dir <path>    Workbench 数据目录
   --source-id <id>     Hub 来源 ID (默认自动读取已启用来源)
   --token-file <path>  发布令牌文件路径 (默认自动从本地 secrets 读取)
   --changelog <text>   版本更新说明
   --apply              实际执行发布及所选本机安装 (不加此参数时仅预览)
-  --publish-only       仅发布，保留本机当前版本
+  --publish-only       仅发布，保留本机当前版本；只读来源配置，无需启动应用
   --allow-http         允许向公网 HTTP 来源发送凭据
   --help               显示此帮助信息
 `);
@@ -137,18 +141,11 @@ async function main() {
   }
 
   const kind = args.kind ?? (args.skill !== undefined ? 'skill' : 'plugin');
-  if (kind !== 'plugin' && kind !== 'skill')
-    throw new Error('只支持技能和插件');
-  if (
-    kind === 'skill'
-      ? !args.skill || args.plugin !== undefined
-      : args.skill !== undefined
-  )
-    throw new Error('请用 --skill 或 --plugin 指定对应类型的一个资源');
-  const id = packageId(
-    kind === 'skill' ? args.skill : (args.plugin ?? 'comfyui'),
-  );
-  const label = kind === 'skill' ? '技能' : '插件';
+  if (!['plugin','skill'].includes(kind)) throw new Error('资源类型无效');
+  const selected = {plugin:args.plugin,skill:args.skill};
+  if (Object.entries(selected).some(([key,value]) => key !== kind && value !== undefined)) throw new Error('每次只同步一种资源');
+  const id = packageId(selected[kind] ?? (kind === 'plugin' ? 'comfyui' : undefined));
+  const label = kind === 'skill' ? '技能' : kind === 'extension' ? 'Host 扩展' : '插件';
   const changelog = args.changelog || `Update ${id}`;
   let bytes;
   if (kind === 'skill') {
@@ -158,7 +155,7 @@ async function main() {
     if (definition.id !== id) throw new Error('技能源码标识与目录不同');
     bytes = createSkillDistribution(definition, changelog);
   } else {
-    const files = readSkillFiles(join(extensionPluginRoot, id));
+    const files = readPluginFiles(join(extensionPluginRoot, id));
     const manifestFile = files.find((f) => f.path === 'plugin.yaml');
     if (!manifestFile) throw new Error(`找不到插件清单 ${id}/plugin.yaml`);
     const definition = parsePluginManifest(
@@ -181,8 +178,12 @@ async function main() {
   });
 
   // 2. 连接本地 Daemon 并读取源信息
-  const owner = ownerRequest(dataDir);
-  const { sources } = await owner('GET', '/v2/gallery/sources');
+  const owner = args['publish-only'] ? undefined : ownerRequest(dataDir);
+  let sources;
+  if(args['publish-only']){
+    const db=new DatabaseSync(join(dataDir,'workbench.sqlite'),{readOnly:true}),registry=new GalleryClient(db,dataDir);
+    try{sources=registry.sources();}finally{registry.close();db.close();}
+  }else ({sources}=await owner('GET','/v2/gallery/sources'));
   const enabledSources = sources.filter((s) => s.enabled);
   const source = args['source-id']
     ? enabledSources.find((s) => s.id === args['source-id'])
@@ -270,10 +271,8 @@ async function main() {
       throw new Error('正式资源属于其他发布者');
     const isMatch =
       currentPublished &&
-      (currentPublished.source?.payloadDigest === m.payloadDigest ||
-        parseDistribution(
-          reidentifyDistribution(bytes, id, currentPublished.version),
-        ).manifest.payloadDigest === currentPublished.payloadDigest);
+      (kind === 'extension' ? currentPublished.payloadDigest === m.payloadDigest :
+        currentPublished.source?.payloadDigest === m.payloadDigest || parseDistribution(reidentifyDistribution(bytes, id, currentPublished.version)).manifest.payloadDigest === currentPublished.payloadDigest);
 
     if (isMatch) {
       report('hub-already-latest', {
@@ -332,6 +331,7 @@ async function main() {
         baseVersion: head.version ?? null,
         basePayloadDigest: head.payloadDigest ?? null,
         versionPolicy: 'server-assigned',
+        ...(kind === 'extension' ? {targetVersion:m.version} : {}),
         operationKey,
       };
 
@@ -366,6 +366,12 @@ async function main() {
         operationKey,
       });
     }
+    const formalBytes=await client.fetch(info.url+`/api/gallery/v1/packages/${kind}/${id}/versions/${publishedDescriptor.version}/archive`,'GET',undefined,token,publishedDescriptor.archiveBytes);
+    const formal=parseDistribution(formalBytes);
+    client.validateManifest(publishedDescriptor,formal.manifest,formalBytes);
+    const expected=parseDistribution(reidentifyDistribution(bytes,id,publishedDescriptor.version));
+    if(formal.manifest.payloadDigest!==expected.manifest.payloadDigest)throw new Error('正式归档内容与当前资源源码不同');
+    report('verified',{kind,id,version:publishedDescriptor.version,payloadDigest:formal.manifest.payloadDigest,archiveSha256:publishedDescriptor.archiveSha256,...(kind==='extension'?{manifestSha256:sha256(JSON.stringify(formal.extension))}:{})});
   } finally {
     client.close();
   }
@@ -384,6 +390,12 @@ async function main() {
     version: publishedDescriptor.version,
     sourceId: source.id,
   };
+
+  if (kind === 'extension') {
+    await owner('POST', '/v2/platform/hub-install', {sourceId:source.id,id,version:publishedDescriptor.version,operationKey:'extension-install-'+publishedDescriptor.archiveSha256});
+    report('host-extension-installed',{id,version:publishedDescriptor.version});
+    return;
+  }
 
   // 4.1 下载并登记到本机资源库
   const acquired = await owner('POST', '/v2/gallery/acquisitions', {

@@ -1,8 +1,9 @@
+const {readPluginFiles}=await importWorkbenchModule('packages/resource-loader/src/plugin-files.ts');
 import {importWorkbenchModule} from './workbench.mjs';
 const {loadEmployeeDefinition} = await importWorkbenchModule('packages/resource-loader/src/employee.ts');
 const {parsePackDefinitionFromSource} = await importWorkbenchModule('packages/resource-loader/src/pack.ts');
 /** Repository tooling only. Extension sources are never a runtime installation fallback. */
-import {readdirSync,readFileSync} from 'node:fs';
+import {readdirSync,readFileSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const {loadSkillDefinition,readSkillFiles,skillPackageDigest} = await importWorkbenchModule('packages/resource-loader/src/skill.ts');
@@ -26,7 +27,7 @@ export function loadExtensionPacks(){
 export function loadExtensionPlugins(){return readdirSync(extensionPluginRoot,{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>{
  const root=join(extensionPluginRoot,e.name),p=parsePluginManifest(readFileSync(join(root,'plugin.yaml'),'utf8'));
  if(p.id!==e.name)throw new Error('Extension plugin directory identity mismatch');
- const files=readSkillFiles(root);
- return {...p,bundledSkills:pluginSkills(p,files).map(({path,definition:s})=>({id:s.id,name:s.name,description:s.description,path})),builtin:false,source:'imported',digest:skillPackageDigest(files),documentation:readFileSync(join(root,p.docs),'utf8'),installed:true,libraryRevision:1};
+ const files=readPluginFiles(root);
+ return {...p,bundledSkills:pluginSkills(p,files).map(({path,definition:s})=>({id:s.id,name:s.name,description:s.description,path})),source:'imported',digest:skillPackageDigest(files),documentation:p.docs?readFileSync(join(root,p.docs),'utf8'):p.description,installed:true,libraryRevision:1};
 });}
 export function loadExtensionSkills(){return readdirSync(extensionSkillRoot,{withFileTypes:true}).filter(e=>e.isDirectory()).map(e=>loadSkillDefinition(join(extensionSkillRoot,e.name,'SKILL.md')));}

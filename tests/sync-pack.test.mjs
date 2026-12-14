@@ -41,7 +41,7 @@ const toRef = (d) => ({
 });
 const archive = (d) => createTemplateDistribution(d.kind, templateFiles(d));
 
-async function withHub(run) {
+async function withHub(run,freshSourceContract) {
   const root = mkdtempSync(join(tmpdir(), 'workbench-sync-pack-'));
   let relay, daemon;
   const write = (path, value) => {
@@ -57,7 +57,7 @@ async function withHub(run) {
     const hubDir = join(root, 'hub'),
       dataDir = join(root, 'data');
     mkdirSync(dataDir);
-    const gallery = new GalleryRoutes(hubDir);
+    const gallery = new GalleryRoutes(hubDir,false,[],freshSourceContract);
     const server = createServer((req,res) => {void gallery.handle(req,res,new URL(req.url,'http://localhost'));});
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
     relay = {port: server.address().port, async close() {
@@ -92,209 +92,13 @@ async function withHub(run) {
       registryId: info.registryId,
       expectedKeyId: info.keyId,
     });
-    await run({ root, write, dataDir, tokenFile, owner, remote, source });
+    await run({ root, write, dataDir, tokenFile, owner, remote, source, gallery });
   } finally {
     await daemon?.close();
     await relay?.close();
     rmSync(root, { recursive: true, force: true });
   }
 }
-
-test('Git changes publish skill, employee and organization in order, then update the existing Workbench instance', () =>
-  withHub(async ({ root, write, dataDir, tokenFile, owner, remote, source }) => {
-    const skillPath = 'resources/extensions/skills/test-method/SKILL.md';
-    const methodText = (body) =>
-      `---\nname: test-method\ndescription: Test method\nmetadata:\n  version: 1.0.0\n---\n\n${body}\n`;
-    const skill = loadSkillDefinition(
-      write(skillPath, methodText('Original method')),
-    );
-    const one = (await publishArchive(remote, createSkillDistribution(skill)))
-      .descriptor;
-    const employee = {
-      kind: 'employee',
-      id: 'test-worker',
-      version: '1.0.0',
-      versionSemantics: templateSemantics,
-      name: 'Worker',
-      description: 'Test worker',
-      avatar: '',
-      instructions: 'Original identity',
-      playbook: '',
-      skills: [toRef(one)],
-    };
-    const two = (await publishArchive(remote, archive(employee))).descriptor;
-    const team = {
-      kind: 'organization',
-      id: 'test-team',
-      version: '1.0.0',
-      versionSemantics: templateSemantics,
-      name: 'Test team',
-      description: '',
-      workMode: 'both',
-      leaderRole: 'leader',
-      playbook: 'Original team method',
-      artifactContract: '',
-      roles: [
-        {
-          role: 'leader',
-          name: 'Worker',
-          description: '',
-          instructions: '',
-          canDelegate: false,
-          employee: toRef(two),
-        },
-      ],
-      plugins: [],
-    };
-    const three = (await publishArchive(remote, archive(team))).descriptor;
-    for (const d of [one, two, three]) {
-      const input = {
-        kind: d.kind,
-        id: d.id,
-        version: d.version,
-        sourceId: source.id,
-      };
-      await owner('POST', '/v2/gallery/acquisitions', {
-        ...input,
-        operationKey: randomUUID(),
-      });
-      const plan = await owner('POST', '/v2/resources/install-plans', input);
-      await owner('POST', `/v2/resources/install-plans/${plan.planId}/apply`, {
-        fingerprint: plan.fingerprint,
-      });
-    }
-    const plan = await owner('POST', '/v2/resources/templates/create-plans', {
-      kind: 'organization',
-      id: team.id,
-      version: '1.0.0',
-      sourceId: source.id,
-    });
-    const created = await owner(
-      'POST',
-      `/v2/resources/templates/create-plans/${plan.planId}/apply`,
-      { fingerprint: plan.fingerprint, operationKey: randomUUID() },
-    );
-    const orgId = created.organizationId,
-      workerId = created.composition[0].employeeId;
-    write('resources/employees/test-worker.yaml', {
-      id: employee.id,
-      version: '1.0.0',
-      name: 'Worker',
-      avatar: '',
-      description: 'Test worker',
-      instructions: 'worker.md',
-      skills: [{ id: 'test-method' }],
-    });
-    write('resources/employees/worker.md', 'New identity');
-    write('resources/packs/test-team/pack.yaml', {
-      id: team.id,
-      version: '1.0.0',
-      name: team.name,
-      description: 'Team for the current test workflow',
-      workMode: 'both',
-      playbook: 'playbook.md',
-      employees: [
-        {
-          role: 'leader',
-          name: 'Worker',
-          definition: { id: employee.id, version: '1.0.0' },
-        },
-      ],
-    });
-    write('resources/packs/test-team/playbook.md', 'New team method');
-    write(skillPath, methodText('New method'));
-    const script = new URL('../scripts/gallery/sync-pack.mjs', import.meta.url);
-    const run = async (...extra) => {
-      const { stdout } = await exec(
-        process.execPath,
-        [
-          script.pathname,
-          '--pack',
-          team.id,
-          '--data-dir',
-          dataDir,
-          '--source-id',
-          source.id,
-          '--token-file',
-          tokenFile,
-          ...(extra.includes('--publish-only') ? [] : ['--instance-id', orgId]),
-          ...extra,
-        ],
-        { env: { ...process.env, WORKBENCH_RESOURCE_SOURCE_ROOT: root } },
-      );
-      return stdout.trim().split('\n').map(JSON.parse);
-    };
-    mkdirSync(join(root, 'resources/extensions/plugins'), {recursive: true});
-    const check = () => exec(process.execPath, [new URL('../scripts/package/check-hub-sources.mjs', import.meta.url).pathname,
-      '--data-dir', dataDir, '--source-id', source.id, '--pack', team.id],
-      {env: {...process.env, WORKBENCH_RESOURCE_SOURCE_ROOT: root}});
-    const preview = await run();
-    assert.equal(
-      preview.filter((row) => row.event === 'would-publish').length,
-      3,
-    );
-    assert.equal(
-      (await owner('GET', `/v2/organizations/${orgId}/config`)).organization
-        .playbook,
-      'Original team method',
-    );
-    const published = await run('--apply', '--publish-only');
-    assert.deepEqual(
-      published
-        .filter((row) => row.event === 'published')
-        .map((row) => row.package),
-      ['skill/test-method', 'employee/test-worker', 'organization/test-team'],
-    );
-    assert.equal(
-      (await owner('GET', `/v2/organizations/${orgId}/config`)).organization.playbook,
-      'Original team method',
-    );
-    const verifiedReport = JSON.parse((await check()).stdout);
-    assert.equal(verifiedReport.total, 3);
-    assert.equal(verifiedReport.matching, 3, 'source checking covers skills, employees and organization templates');
-    assert.ok(published.some(row => row.event === 'verified'), 'publish-only downloads and verifies formal archives');
-    const packResponse = await fetch(
-      `${remote.url}/api/gallery/v1/packages/organization/${team.id}/versions/1.0.1/archive`,
-      { headers: { authorization: `Bearer ${remote.token}` } },
-    );
-    assert.ok(packResponse.ok);
-    const { template } = parseDistribution(Buffer.from(await packResponse.arrayBuffer()));
-    assert.equal(template.description, 'Team for the current test workflow');
-    assert.equal(template.roles[0].description, employee.description);
-    const applied = await run('--apply');
-    assert.equal(applied.filter((row) => row.event === 'published').length, 0);
-    assert.equal(applied.at(-1).event, 'adopted');
-    assert.equal(applied.at(-1).version, '1.0.1');
-    assert.equal(
-      (await owner('GET', `/v2/organizations/${orgId}/config`)).organization
-        .playbook,
-      'New team method',
-    );
-    assert.equal(
-      (await owner('GET', `/v2/employees/${workerId}`)).employee.instructions,
-      'New identity',
-    );
-    const unchanged = await run('--apply');
-    assert.equal(
-      unchanged.filter((row) => row.event === 'published').length,
-      0,
-    );
-    assert.equal(unchanged.at(-1).version, '1.0.1');
-    const withdrawn = await fetch(remote.url + '/api/gallery/v1/packages/skill/test-method/versions/1.0.1/yank', {
-      method: 'POST', headers: {authorization: `Bearer ${remote.token}`, 'content-type':'application/json'},
-      body: JSON.stringify({expectedStatusRevision: 1, reason: 'Dependency withdrawal test', operationKey: randomUUID()}),
-    });
-    assert.equal(withdrawn.ok, true);
-    await assert.rejects(check(), error => {
-      const report = JSON.parse(error.stdout);
-      assert.ok(report.results.some(row => row.kind === 'organization' && !row.match && row.error),
-        'a still-published parent fails when its pinned dependency is withdrawn');
-      return true;
-    });
-
-
-  })
-);
 
 test('a skill can publish and update the existing assignment without republishing the organization', () =>
   withHub(async ({ root, write, dataDir, tokenFile, owner, source, remote }) => {
@@ -331,7 +135,7 @@ test('a skill can publish and update the existing assignment without republishin
     assert.ok(skills.some((item) => item.id === 'test-method' && item.version === '1.0.1' && item.enabled));
 
     write('resources/extensions/plugins/test-plugin/plugin.yaml', {
-      format: 3, id: 'test-plugin', version: '1.0.0', name: 'Test plugin', description: 'Example plugin', docs: 'README.md',
+      format: 4, id: 'test-plugin', version: '1.0.0', name: 'Test plugin', description: 'Example plugin', docs: 'README.md',
     });
     write('resources/extensions/plugins/test-plugin/README.md', 'Example plugin');
     const plugin = await sync('plugin', 'test-plugin', '--apply', '--publish-only');
@@ -339,3 +143,11 @@ test('a skill can publish and update the existing assignment without republishin
     assert.doesNotMatch(plugin.stdout, /local-updating/);
   })
 );
+
+test('retired organization publishing and adoption stop before reading credentials or connecting', async () => {
+  const script = new URL('../scripts/gallery/sync-pack.mjs', import.meta.url).pathname;
+  for (const flags of [[], ['--publish-only', '--apply'], ['--instance-id', 'old', '--apply']]) {
+    await assert.rejects(exec(process.execPath, [script, '--pack', 'example', '--token-file', '/nonexistent', ...flags]),
+      error => error.code === 1 && error.stderr.includes('team-provider-v2') && !error.stderr.includes('ENOENT'));
+  }
+});

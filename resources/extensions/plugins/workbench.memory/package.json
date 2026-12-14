@@ -1,0 +1,21 @@
+{
+  "name": "@workbench/memory",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "plugin.yaml",
+    "package.json",
+    "README.md",
+    "backend",
+    "frontend/index.html",
+    "frontend/assets",
+    "skills",
+    "frontend/settings.html",
+    "frontend/room-methods.html",
+    "frontend/room-methods.js"
+  ],
+  "engines": {
+    "node": ">=25"
+  }
+}

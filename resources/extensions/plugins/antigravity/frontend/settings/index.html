@@ -1,0 +1,8 @@
+<main class="engine-sheet">
+<header class="identity"><span class="mark" aria-hidden="true">AG</span><div><div class="eyebrow">引擎设置</div><h2>Antigravity</h2></div><span id="status" class="version"></span></header>
+<p id="notice" role="status" aria-live="polite"></p><p id="fault-notice" role="alert"></p>
+<section><div class="section-head"><h3>账号与连接</h3><span id="auth-badge"></span></div><p id="auth"></p><div class="actions"><button id="login">登录 / 认证</button><button class="secondary" id="refresh">刷新认证与模型</button></div><div id="connection"></div></section>
+<section><h3>默认模型</h3><div class="fields"><label for="model">模型<select id="model"></select></label><label for="effort">思考强度<select id="effort"></select></label></div><p id="models-detail"></p><button class="primary" id="save-model">保存默认模型</button></section>
+<section><h3>执行权限</h3><div class="access-row"><label for="access">任务运行范围<select id="access"><option value="restricted">受限访问</option><option value="full-access">完全访问</option></select></label><button id="save-access">保存执行权限</button></div></section>
+<details><summary>客户端与运行环境</summary><div class="advanced"><p id="client"></p><button id="prepare">安装 / 重试默认客户端</button><label for="command">外置 CLI 路径<textarea id="command" rows="2" placeholder="留空使用插件默认客户端"></textarea></label><button id="save-command">保存客户端路径</button><p>新任务使用新配置，已接受的任务保留原有客户端与模型。</p></div></details>
+<details><summary>引擎执行指令</summary><div class="advanced"><button id="instructions">读取指令</button><pre id="harness"></pre></div></details></main>

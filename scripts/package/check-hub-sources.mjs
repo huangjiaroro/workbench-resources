@@ -1,3 +1,4 @@
+const {readPluginFiles}=await importWorkbenchModule('packages/resource-loader/src/plugin-files.ts');
 import { importWorkbenchModule } from "../lib/workbench.mjs";
 import {
   employeeTemplate,
@@ -25,8 +26,8 @@ const { readSkillFiles, skillPackageDigest } = await importWorkbenchModule(
 const { templateFiles } = await importWorkbenchModule(
   "packages/resource-loader/src/template-package.ts",
 );
-const { isBuiltinResource } = await importWorkbenchModule(
-  "packages/workbench-protocol/src/builtin-resources.ts",
+const { wasBundledResource } = await importWorkbenchModule(
+  "packages/workbench-protocol/src/historical-bundled-resources.ts",
 );
 const {
   parseDistribution,
@@ -145,10 +146,10 @@ try {
         kind: "plugin",
         id: p.id,
         version: p.version,
-        files: readSkillFiles(join(extensionPluginRoot, p.id)),
+        files: readPluginFiles(join(extensionPluginRoot, p.id)),
         bytes: createPluginDistribution(
           p,
-          readSkillFiles(join(extensionPluginRoot, p.id)),
+          readPluginFiles(join(extensionPluginRoot, p.id)),
         ),
       })),
   ];
@@ -240,9 +241,7 @@ try {
     for (const [kind, id] of requirements)
       refs.set(
         `${kind}/${id}`,
-        kind !== "employee" && isBuiltinResource(kind, id)
-          ? { kind, id, builtin: true, versionRequirement: "builtin" }
-          : reference((await latest(kind, id)).descriptor),
+        reference((await latest(kind, id)).descriptor),
       );
     return (kind, id) => refs.get(`${kind}/${id}`);
   }
@@ -263,7 +262,7 @@ try {
           : [];
     for (const ref of refs) {
       if (ref.builtin) {
-        if (!isBuiltinResource(ref.kind, ref.id))
+        if (!wasBundledResource(ref.kind, ref.id))
           throw new Error(`未知内置依赖：${ref.id}`);
         continue;
       }

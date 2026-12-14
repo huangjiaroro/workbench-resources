@@ -1,11 +1,14 @@
-format: 3
+format: 4
 id: pixel-studio
 version: 1.2.5
 name: 像素工作室
 description: 在暖光插画工作室中以透明 WebM 动画展示团队工位及任务协作状态。
 docs: WORKBENCH-TOOLS.md
 entrypoints: []
-dependencies: []
+dependencies:
+  packages: []
+  extensions: []
+  runtimes: {}
 configuration:
   schema:
     type: object
@@ -14,7 +17,6 @@ configuration:
     required: []
 ui:
   - id: pixel-studio
-    type: workspace.panel
     title: 像素工作室
     entry: ui/studio.html
     styles:
@@ -34,4 +36,5 @@ ui:
       - organization.members.read
       - employee.status.read
       - task.summary.read
+    slot: workspace.panel
 recommendedSkills: []

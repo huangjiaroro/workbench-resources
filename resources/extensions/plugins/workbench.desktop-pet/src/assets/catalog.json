@@ -1,0 +1,1316 @@
+{
+  "version": "0.13",
+  "sourceSha256": "d4021b4fa6e18379f3e7488328d8f2a8cbe3f0dd49bde9d732ae9ae5c12423cc",
+  "size": 192,
+  "fps": 25,
+  "clips": [
+    {
+      "id": "book_close_hug",
+      "frames": 42,
+      "columns": 7,
+      "loop": false,
+      "label": "开心合书抱在胸前"
+    },
+    {
+      "id": "book_drowse_full",
+      "frames": 117,
+      "columns": 11,
+      "loop": false,
+      "label": "阅读打盹、醒来、合书完整组合"
+    },
+    {
+      "id": "book_drowse_wake",
+      "frames": 48,
+      "columns": 7,
+      "loop": false,
+      "label": "读书打盹后醒来、开心"
+    },
+    {
+      "id": "book_read_drowse",
+      "frames": 65,
+      "columns": 9,
+      "loop": false,
+      "label": "读书、闭眼打盹"
+    },
+    {
+      "id": "click_hop_demo",
+      "frames": 40,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "idle_blink",
+      "frames": 75,
+      "columns": 9,
+      "loop": true
+    },
+    {
+      "id": "idle_drowsy",
+      "frames": 94,
+      "columns": 10,
+      "loop": false
+    },
+    {
+      "id": "idle_fix_hair",
+      "frames": 40,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "idle_head_tilt_loop",
+      "frames": 40,
+      "columns": 7,
+      "loop": true
+    },
+    {
+      "id": "idle_seated_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "idle_seated_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "idle_stretch",
+      "frames": 60,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "idle_swing_feet_loop",
+      "frames": 40,
+      "columns": 7,
+      "loop": true
+    },
+    {
+      "id": "interact_drag_land_settle",
+      "frames": 37,
+      "columns": 7,
+      "loop": false,
+      "label": "悬空下降、缓冲、恢复坐姿（合成过渡）"
+    },
+    {
+      "id": "interact_drag_suspended_loop",
+      "frames": 50,
+      "columns": 8,
+      "loop": true,
+      "label": "屈膝悬空轻晃（现有屈膝姿态加程序化位移）"
+    },
+    {
+      "id": "interact_hop",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "play_glass_fog_smile_composite",
+      "frames": 100,
+      "columns": 10,
+      "loop": false,
+      "label": "玻璃起雾与笑脸逐笔出现（程序化叠层特效；角色未逐笔手绘）"
+    },
+    {
+      "id": "play_headphones_nod_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "戴耳机左右点头听歌"
+    },
+    {
+      "id": "play_paper_plane_fold",
+      "frames": 42,
+      "columns": 7,
+      "loop": false,
+      "label": "纸张折成飞机并举起"
+    },
+    {
+      "id": "play_paper_plane_full",
+      "frames": 60,
+      "columns": 8,
+      "loop": false,
+      "label": "折纸飞机、放飞、追看组合"
+    },
+    {
+      "id": "play_paper_plane_release",
+      "frames": 32,
+      "columns": 6,
+      "loop": false,
+      "label": "放飞纸飞机并追看"
+    },
+    {
+      "id": "play_sip_tea_pose_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "play_tea_smile",
+      "frames": 48,
+      "columns": 7,
+      "loop": false,
+      "label": "搅茶后开心微笑"
+    },
+    {
+      "id": "play_water_plant",
+      "frames": 64,
+      "columns": 8,
+      "loop": false,
+      "label": "拿水壶、浇水、看到花开"
+    },
+    {
+      "id": "react_cheer_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "react_cheer_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "react_cheer_full",
+      "frames": 90,
+      "columns": 10,
+      "loop": false,
+      "label": "举手欢呼并恢复原姿态完整组合"
+    },
+    {
+      "id": "react_cheer_settle",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "欢呼后收手恢复待机"
+    },
+    {
+      "id": "react_curious_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "react_curious_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "react_happy",
+      "frames": 62,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "react_joy_jump_full_c",
+      "frames": 96,
+      "columns": 10,
+      "loop": false,
+      "label": "惊喜、举手跳起、落地平静，16姿态"
+    },
+    {
+      "id": "react_joy_jump_full_d",
+      "frames": 96,
+      "columns": 10,
+      "loop": false,
+      "label": "惊喜跳跃另一版本，16姿态"
+    },
+    {
+      "id": "react_jump_pose_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "react_pout_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "react_prone_peek_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "趴着抬头观察，单姿态微动"
+    },
+    {
+      "id": "react_raise_both_hands",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "从平静到举双手欢呼"
+    },
+    {
+      "id": "react_seated_a_cheer",
+      "frames": 30,
+      "columns": 6,
+      "loop": false
+    },
+    {
+      "id": "react_seated_b_curious",
+      "frames": 30,
+      "columns": 6,
+      "loop": false
+    },
+    {
+      "id": "react_seated_b_pout",
+      "frames": 36,
+      "columns": 6,
+      "loop": false
+    },
+    {
+      "id": "react_shy_blush",
+      "frames": 65,
+      "columns": 9,
+      "loop": false,
+      "label": "坐姿害羞脸红后偷瞄，恢复待机"
+    },
+    {
+      "id": "react_shy_peek_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "从侧边探头，单姿态微动"
+    },
+    {
+      "id": "react_shy_wink_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "脸红单眼偷瞄，单姿态微动"
+    },
+    {
+      "id": "react_surprise",
+      "frames": 44,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "react_turn_back_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "背对观众，单姿态微动"
+    },
+    {
+      "id": "react_wink_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "report_sign_arrive_bounce",
+      "frames": 35,
+      "columns": 6,
+      "loop": false,
+      "label": "持空白牌轻弹入场（整身微动，不是从空手拿牌）"
+    },
+    {
+      "id": "report_sign_front_pose_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "report_sign_high_pose_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "report_sign_standing_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "站立举空白牌，单姿态微动"
+    },
+    {
+      "id": "sleep_blanket_breathe_loop",
+      "frames": 40,
+      "columns": 7,
+      "loop": true
+    },
+    {
+      "id": "sleep_blanket_enter",
+      "frames": 48,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "sleep_blanket_roll",
+      "frames": 36,
+      "columns": 6,
+      "loop": false
+    },
+    {
+      "id": "sleep_blanket_wake",
+      "frames": 48,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "sleep_face_down_pose_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "sleep_hug_pillow_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "抱枕打盹，单姿态微动"
+    },
+    {
+      "id": "sleep_lie_down",
+      "frames": 48,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "sleep_nod_pose_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "sleep_roll_side",
+      "frames": 48,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "sleep_side_breathe_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "侧趴睡觉，单姿态微动"
+    },
+    {
+      "id": "sleep_wake_rub_eyes",
+      "frames": 48,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "sleep_yawn",
+      "frames": 48,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "violin_finish_bow",
+      "frames": 32,
+      "columns": 6,
+      "loop": false
+    },
+    {
+      "id": "violin_performance",
+      "frames": 117,
+      "columns": 11,
+      "loop": false
+    },
+    {
+      "id": "violin_play_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true
+    },
+    {
+      "id": "violin_pose_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "violin_pose_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "violin_prepare",
+      "frames": 30,
+      "columns": 6,
+      "loop": false
+    },
+    {
+      "id": "violin_stool_full_performance",
+      "frames": 117,
+      "columns": 11,
+      "loop": false,
+      "label": "坐凳演奏完整组合：抬琴、演奏、放低琴弓、致意"
+    },
+    {
+      "id": "violin_stool_lower_bow",
+      "frames": 42,
+      "columns": 7,
+      "loop": false,
+      "label": "放低琴弓、低头致意（琴未完全收走）"
+    },
+    {
+      "id": "violin_stool_play_loop",
+      "frames": 80,
+      "columns": 9,
+      "loop": true,
+      "label": "坐凳小提琴演奏循环"
+    },
+    {
+      "id": "violin_stool_raise",
+      "frames": 39,
+      "columns": 7,
+      "loop": false,
+      "label": "坐凳从腿上抬琴、举弓"
+    },
+    {
+      "id": "violin_wrong_note_retry",
+      "frames": 48,
+      "columns": 7,
+      "loop": false
+    },
+    {
+      "id": "work_book_pose_a",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "work_book_pose_b",
+      "frames": 50,
+      "columns": 8,
+      "loop": false
+    },
+    {
+      "id": "work_chin_wait_loop",
+      "frames": 97,
+      "columns": 10,
+      "loop": true
+    },
+    {
+      "id": "work_glasses_read_pose",
+      "frames": 65,
+      "columns": 9,
+      "loop": true,
+      "label": "戴圆眼镜拿笔记本，单姿态微动"
+    },
+    {
+      "id": "work_glasses_read_sway_loop",
+      "frames": 75,
+      "columns": 9,
+      "loop": true,
+      "label": "戴眼镜阅读时轻微摇动（程序化微动）"
+    },
+    {
+      "id": "work_pen_thinking_loop",
+      "frames": 78,
+      "columns": 9,
+      "loop": true
+    },
+    {
+      "id": "work_read_book_loop",
+      "frames": 71,
+      "columns": 9,
+      "loop": true
+    },
+    {
+      "id": "work_stir_tea_loop",
+      "frames": 56,
+      "columns": 8,
+      "loop": true,
+      "label": "拿茶杯用勺搅茶"
+    },
+    {
+      "id": "work_typing_a_loop",
+      "frames": 72,
+      "columns": 9,
+      "loop": true
+    },
+    {
+      "id": "work_typing_b_loop",
+      "frames": 72,
+      "columns": 9,
+      "loop": true
+    },
+    {
+      "id": "work_typing_loop",
+      "frames": 71,
+      "columns": 9,
+      "loop": true
+    },
+    {
+      "id": "report_white_raise",
+      "frames": 28,
+      "columns": 6,
+      "loop": false,
+      "label": "站姿白牌低举到高举"
+    },
+    {
+      "id": "report_white_peek_loop",
+      "frames": 42,
+      "columns": 7,
+      "loop": true,
+      "label": "站姿白牌侧身探头并回正"
+    },
+    {
+      "id": "report_white_wave_loop",
+      "frames": 36,
+      "columns": 6,
+      "loop": true,
+      "label": "站姿单手挥手持牌"
+    },
+    {
+      "id": "report_white_lower",
+      "frames": 34,
+      "columns": 6,
+      "loop": false,
+      "label": "放低白牌至腰前，未离手"
+    },
+    {
+      "id": "report_white_full",
+      "frames": 100,
+      "columns": 10,
+      "loop": false,
+      "label": "站姿举牌、侧身探头、挥手、放低"
+    },
+    {
+      "id": "report_wood_pickup",
+      "frames": 31,
+      "columns": 6,
+      "loop": false,
+      "label": "坐姿从地面拿起木框牌"
+    },
+    {
+      "id": "report_wood_show_wave",
+      "frames": 40,
+      "columns": 7,
+      "loop": true,
+      "label": "坐姿展示木框牌、侧头、挥手"
+    },
+    {
+      "id": "report_wood_putdown",
+      "frames": 30,
+      "columns": 6,
+      "loop": false,
+      "label": "木框牌放回地面，双手恢复空手"
+    },
+    {
+      "id": "report_wood_full",
+      "frames": 82,
+      "columns": 10,
+      "loop": false,
+      "label": "地面拿牌、展示、挥手、放回地面"
+    },
+    {
+      "id": "report_gold_show_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "金边蝴蝶结牌展示、笑与眨单眼"
+    },
+    {
+      "id": "report_gold_full",
+      "frames": 74,
+      "columns": 9,
+      "loop": false,
+      "label": "金边牌抬起、展示、低头、放回腿上"
+    },
+    {
+      "id": "report_blue_wave_loop",
+      "frames": 36,
+      "columns": 6,
+      "loop": true,
+      "label": "蓝边牌单手挥手、眨单眼"
+    },
+    {
+      "id": "report_blue_full",
+      "frames": 74,
+      "columns": 9,
+      "loop": false,
+      "label": "蓝边牌抬起、挥手、展示、放低"
+    },
+    {
+      "id": "violin_stool_mistake_retry_b",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "坐凳演奏、拉错音、皱眉、重新演奏"
+    },
+    {
+      "id": "violin_stool_finish_hold_b",
+      "frames": 30,
+      "columns": 6,
+      "loop": false,
+      "label": "停弓、竖持小提琴并低头，未收起琴"
+    },
+    {
+      "id": "violin_stool_story_b",
+      "frames": 82,
+      "columns": 10,
+      "loop": false,
+      "label": "坐凳持琴、演奏、失误、重试、持琴鞠躬"
+    },
+    {
+      "id": "play_cookie_story",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "拿饼干、偷瞄、咬一口、鼓腮"
+    },
+    {
+      "id": "play_cookie_look_loop",
+      "frames": 32,
+      "columns": 6,
+      "loop": true,
+      "label": "拿着饼干偷瞄"
+    },
+    {
+      "id": "play_game_story",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "掌机游戏、认真操作、胜利举拳、害羞挡脸"
+    },
+    {
+      "id": "play_game_focus_loop",
+      "frames": 24,
+      "columns": 5,
+      "loop": true,
+      "label": "手持游戏机，放松与认真表情交替"
+    },
+    {
+      "id": "play_bubblegum_story",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "吹泡泡糖、泡泡变大、破裂、捂嘴笑"
+    },
+    {
+      "id": "play_star_toss_story",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "抱星星、抛接、开心抱住星星"
+    },
+    {
+      "id": "play_star_catch_loop",
+      "frames": 40,
+      "columns": 7,
+      "loop": true,
+      "label": "抛接小星星并抱紧（循环）"
+    },
+    {
+      "id": "report_blue_wave_extended",
+      "frames": 70,
+      "columns": 9,
+      "loop": false,
+      "label": "持蓝边牌，微笑、抬手挥动、收手回正（高关键帧变体）"
+    },
+    {
+      "id": "work_paper_stack_story",
+      "frames": 58,
+      "columns": 8,
+      "loop": false,
+      "label": "抱文件、左右摇晃、差点掉落、稳住文件开心笑"
+    },
+    {
+      "id": "work_paper_stack_wobble_loop",
+      "frames": 33,
+      "columns": 6,
+      "loop": true,
+      "label": "抱住厚文件，左右摇晃循环"
+    },
+    {
+      "id": "work_clapperboard_story",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "拿场记板、抬起板条、合板、开心展示"
+    },
+    {
+      "id": "work_clapperboard_snap_loop",
+      "frames": 24,
+      "columns": 5,
+      "loop": true,
+      "label": "场记板抬起合上并回到初始姿势"
+    },
+    {
+      "id": "work_repair_robot_story",
+      "frames": 58,
+      "columns": 8,
+      "loop": false,
+      "label": "戴安全帽、举锤、轻敲维修、机器人恢复并欢呼"
+    },
+    {
+      "id": "work_repair_robot_hammer_loop",
+      "frames": 30,
+      "columns": 6,
+      "loop": true,
+      "label": "检查故障小机器人、举锤敲击循环"
+    },
+    {
+      "id": "sleep_fake_peek_story",
+      "frames": 74,
+      "columns": 9,
+      "loop": false,
+      "label": "装睡、睁一只眼偷瞄、抬头偷看、重新装睡"
+    },
+    {
+      "id": "sleep_fake_peek_loop",
+      "frames": 38,
+      "columns": 7,
+      "loop": true,
+      "label": "趴睡、睁一只眼、重新闭眼循环"
+    },
+    {
+      "id": "interact_glass_press_story",
+      "frames": 55,
+      "columns": 8,
+      "loop": false,
+      "label": "双手贴屏幕、挤脸、害羞退回"
+    },
+    {
+      "id": "interact_glass_press_loop",
+      "frames": 28,
+      "columns": 6,
+      "loop": true,
+      "label": "双手贴屏幕、挤脸循环"
+    },
+    {
+      "id": "interact_hide_seek_story",
+      "frames": 60,
+      "columns": 8,
+      "loop": false,
+      "label": "从边缘探头、笑、害羞缩回（仍露出部分脸）"
+    },
+    {
+      "id": "interact_hide_seek_loop",
+      "frames": 44,
+      "columns": 7,
+      "loop": true,
+      "label": "边缘探头与回缩循环"
+    },
+    {
+      "id": "interact_cursor_catch_story",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "盯住画面内指针、伸手去抓、抓空后鼓脸"
+    },
+    {
+      "id": "interact_cursor_catch_loop",
+      "frames": 30,
+      "columns": 6,
+      "loop": true,
+      "label": "尝试抓取画面内示意鼠标指针"
+    },
+    {
+      "id": "interact_headpat_story",
+      "frames": 58,
+      "columns": 8,
+      "loop": false,
+      "label": "手靠近头顶、摸头、闭眼享受、脸红笑"
+    },
+    {
+      "id": "interact_headpat_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "摸头闭眼微笑循环（手保持入画）"
+    },
+    {
+      "id": "talent_violin_flourish_story",
+      "frames": 65,
+      "columns": 9,
+      "loop": false,
+      "label": "小提琴新变体：闭眼演奏、举弓谢幕、恢复持琴姿态"
+    },
+    {
+      "id": "talent_violin_flourish_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "小提琴新变体：专注演奏、闭眼微笑、音符效果循环"
+    },
+    {
+      "id": "talent_piano_3d_story",
+      "frames": 70,
+      "columns": 9,
+      "loop": false,
+      "label": "弹钢琴完整表演（3D风格）"
+    },
+    {
+      "id": "talent_piano_3d_loop",
+      "frames": 64,
+      "columns": 8,
+      "loop": true,
+      "label": "弹钢琴循环变体（3D风格）"
+    },
+    {
+      "id": "talent_sing_3d_story",
+      "frames": 70,
+      "columns": 9,
+      "loop": false,
+      "label": "麦克风唱歌完整表演（3D风格）"
+    },
+    {
+      "id": "talent_sing_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "麦克风唱歌循环变体（3D风格）"
+    },
+    {
+      "id": "talent_dance_3d_story",
+      "frames": 70,
+      "columns": 9,
+      "loop": false,
+      "label": "转圈跳舞完整表演（3D风格）"
+    },
+    {
+      "id": "talent_dance_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "转圈跳舞循环变体（3D风格）"
+    },
+    {
+      "id": "talent_paint_3d_story",
+      "frames": 70,
+      "columns": 9,
+      "loop": false,
+      "label": "画画完整表演（3D风格）"
+    },
+    {
+      "id": "talent_paint_3d_loop",
+      "frames": 32,
+      "columns": 6,
+      "loop": true,
+      "label": "画画循环变体（3D风格）"
+    },
+    {
+      "id": "talent_soap_bubbles_3d_story",
+      "frames": 70,
+      "columns": 9,
+      "loop": false,
+      "label": "吹肥皂泡完整表演（3D风格）"
+    },
+    {
+      "id": "talent_soap_bubbles_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "吹肥皂泡循环变体（3D风格）"
+    },
+    {
+      "id": "talent_star_magic_3d_story",
+      "frames": 70,
+      "columns": 9,
+      "loop": false,
+      "label": "星星魔术完整表演（3D风格）"
+    },
+    {
+      "id": "talent_star_magic_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "星星魔术循环变体（3D风格）"
+    },
+    {
+      "id": "talent_piano_2d_story",
+      "frames": 58,
+      "columns": 8,
+      "loop": false,
+      "label": "弹钢琴2D表演"
+    },
+    {
+      "id": "talent_piano_2d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "弹钢琴2D循环"
+    },
+    {
+      "id": "work_signal_search_3d_story",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "拿天线寻找网络信号（表演）"
+    },
+    {
+      "id": "work_signal_search_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "拿天线寻找网络信号（局部往返循环）"
+    },
+    {
+      "id": "work_art_reveal_3d_story",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "展示猫咪画稿（表演）"
+    },
+    {
+      "id": "work_art_reveal_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "展示猫咪画稿（局部往返循环）"
+    },
+    {
+      "id": "work_exhausted_3d_story",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "累到趴下休息（表演）"
+    },
+    {
+      "id": "work_exhausted_3d_loop",
+      "frames": 24,
+      "columns": 5,
+      "loop": true,
+      "label": "累到趴下休息（局部往返循环）"
+    },
+    {
+      "id": "work_confetti_3d_story",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "撒彩带庆祝（表演）"
+    },
+    {
+      "id": "work_confetti_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "撒彩带庆祝（局部往返循环）"
+    },
+    {
+      "id": "sleep_yawn_stretch_3d",
+      "frames": 55,
+      "columns": 8,
+      "loop": false,
+      "label": "坐姿打哈欠、伸懒腰"
+    },
+    {
+      "id": "sleep_star_pillow_3d",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "抱星星枕头趴下"
+    },
+    {
+      "id": "sleep_tuck_blanket_3d",
+      "frames": 73,
+      "columns": 9,
+      "loop": false,
+      "label": "盖被子蜷缩睡觉"
+    },
+    {
+      "id": "sleep_blanket_3d_loop",
+      "frames": 78,
+      "columns": 9,
+      "loop": true,
+      "label": "被窝睡眠循环"
+    },
+    {
+      "id": "sleep_full_bedtime_3d_story",
+      "frames": 145,
+      "columns": 13,
+      "loop": false,
+      "label": "打哈欠到盖被睡着完整表演"
+    },
+    {
+      "id": "interact_shy_wave_3d_story",
+      "frames": 58,
+      "columns": 8,
+      "loop": false,
+      "label": "站姿招手、开心、害羞"
+    },
+    {
+      "id": "interact_wink_3d_loop",
+      "frames": 36,
+      "columns": 6,
+      "loop": true,
+      "label": "俏皮眨眼微笑"
+    },
+    {
+      "id": "talent_side_step_3d_story",
+      "frames": 74,
+      "columns": 9,
+      "loop": false,
+      "label": "站姿侧身小舞步、害羞结束"
+    },
+    {
+      "id": "interact_standing_greeting_3d_story",
+      "frames": 50,
+      "columns": 8,
+      "loop": false,
+      "label": "站姿招手欢呼"
+    },
+    {
+      "id": "talent_violin_standing_3d_loop",
+      "frames": 48,
+      "columns": 7,
+      "loop": true,
+      "label": "站姿拉小提琴"
+    },
+    {
+      "id": "report_standing_board_3d_story",
+      "frames": 43,
+      "columns": 7,
+      "loop": false,
+      "label": "木框牌展示及举牌"
+    },
+    {
+      "id": "report_board_dozing_3d_story",
+      "frames": 52,
+      "columns": 8,
+      "loop": false,
+      "label": "举牌累了、坐下并抱牌睡着"
+    },
+    {
+      "id": "react_sneeze_3d_story",
+      "frames": 85,
+      "columns": 10,
+      "loop": false,
+      "label": "吸气、捂嘴打喷嚏、恢复笑容"
+    },
+    {
+      "id": "react_sneeze_short_3d",
+      "frames": 43,
+      "columns": 7,
+      "loop": false,
+      "label": "快速打喷嚏反应"
+    },
+    {
+      "id": "report_large_board_3d_story",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "大木框牌、举过头、最后坐下抱牌"
+    },
+    {
+      "id": "report_large_board_3d_loop",
+      "frames": 28,
+      "columns": 6,
+      "loop": true,
+      "label": "抱木框牌表情循环"
+    },
+    {
+      "id": "report_star_board_3d_story",
+      "frames": 46,
+      "columns": 7,
+      "loop": false,
+      "label": "站姿小木牌、挥手、探头和星光庆祝"
+    },
+    {
+      "id": "report_star_board_3d_loop",
+      "frames": 24,
+      "columns": 5,
+      "loop": true,
+      "label": "站姿持牌挥手循环"
+    },
+    {
+      "id": "work_multibook_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "多本子阅读、查看与合书"
+    },
+    {
+      "id": "work_multibook_loop",
+      "frames": 32,
+      "columns": 6,
+      "loop": true,
+      "label": "多本子阅读、查看与合书（局部往返循环）"
+    },
+    {
+      "id": "work_success_flag_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "举绿色成功小旗欢呼"
+    },
+    {
+      "id": "work_success_flag_loop",
+      "frames": 32,
+      "columns": 6,
+      "loop": true,
+      "label": "举绿色成功小旗欢呼（局部往返循环）"
+    },
+    {
+      "id": "work_error_steam_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "电脑报错、冒气、抱头苦恼"
+    },
+    {
+      "id": "work_error_steam_loop",
+      "frames": 32,
+      "columns": 6,
+      "loop": true,
+      "label": "电脑报错、冒气、抱头苦恼（局部往返循环）"
+    },
+    {
+      "id": "react_angry_stomp_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "生气抬脚跺地、抱臂"
+    },
+    {
+      "id": "react_angry_stomp_loop",
+      "frames": 32,
+      "columns": 6,
+      "loop": true,
+      "label": "生气抬脚跺地、抱臂（局部往返循环）"
+    },
+    {
+      "id": "work_multibook_overload_long_story",
+      "frames": 100,
+      "columns": 10,
+      "loop": false,
+      "label": "多本子忙碌、慌乱、恢复工作的完整表演"
+    },
+    {
+      "id": "work_multibook_writing_loop",
+      "frames": 40,
+      "columns": 7,
+      "loop": true,
+      "label": "阅读与写字循环"
+    },
+    {
+      "id": "work_multibook_variant2_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "同时拿书和纸、忙乱后放松"
+    },
+    {
+      "id": "work_multibook_variant3_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "粉色与黄色本子、慌乱后欢呼"
+    },
+    {
+      "id": "work_multibook_variant4_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "记笔记、手忙脚乱、展示完成清单"
+    },
+    {
+      "id": "react_trip_fall_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "踉跄后趴倒；低分辨率原画提取"
+    },
+    {
+      "id": "react_heart_hug_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "抱爱心、害羞微笑；低分辨率原画提取"
+    },
+    {
+      "id": "life_morning_coffee_mini_story",
+      "frames": 30,
+      "columns": 6,
+      "loop": false,
+      "label": "早安、捧杯喝咖啡；低分辨率原画提取"
+    },
+    {
+      "id": "life_bento_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "捧便当、吃饭微笑；低分辨率原画提取"
+    },
+    {
+      "id": "life_sleepcap_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "抱枕、戴睡帽、趴睡；低分辨率原画提取"
+    },
+    {
+      "id": "life_birthday_cake_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "展示生日蛋糕、庆祝；低分辨率原画提取"
+    },
+    {
+      "id": "life_christmas_gift_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "圣诞帽与礼物；低分辨率原画提取"
+    },
+    {
+      "id": "life_rain_umbrella_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "撑伞、站姿微笑；低分辨率原画提取"
+    },
+    {
+      "id": "life_icecream_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "墨镜、吃冰淇淋；低分辨率原画提取"
+    },
+    {
+      "id": "life_winter_scarf_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "围围巾、抱紧围巾；低分辨率原画提取"
+    },
+    {
+      "id": "interact_skirt_adjust_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "站立低头、手扶裙摆附近（简化）；低分辨率原画提取"
+    },
+    {
+      "id": "talent_violin_lower_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "演奏、停弓、琴垂下（未装琴盒）；低分辨率原画提取"
+    },
+    {
+      "id": "interact_tuck_legs_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "坐姿收腿、缩脚（不含真实拖动）；低分辨率原画提取"
+    },
+    {
+      "id": "play_headphones_transition_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "从无耳机到戴耳机，再回无耳机；低分辨率原画提取"
+    },
+    {
+      "id": "report_board_putaway_mini_story",
+      "frames": 40,
+      "columns": 7,
+      "loop": false,
+      "label": "放低牌子、牌子落地、空手站立；低分辨率原画提取"
+    }
+  ]
+}

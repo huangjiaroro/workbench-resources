@@ -1,3 +1,5 @@
+import {importWorkbenchModule} from '../lib/workbench.mjs';
+const {outsideCodeExamples}=await importWorkbenchModule('packages/resource-loader/src/plugin-skills.ts');
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,10 +40,11 @@ function documentAnchors(path) {
 const issues = [];
 for (const document of documents) {
   const path = resolve(root, document),
-    source = unfenced(readFileSync(path, 'utf8'));
+    source = outsideCodeExamples(readFileSync(path, 'utf8'));
   for (const match of source.matchAll(/!?\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+["'][^\n]*?["'])?\)/g)) {
     const link = match[1] ?? match[2];
-    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(link)) continue;
+    // Absolute file links in runtime instructions belong to the user's execution environment.
+    if (link.startsWith('/') || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(link)) continue;
     let target, anchor;
     try {
       const [relative, fragment] = link.split('#');

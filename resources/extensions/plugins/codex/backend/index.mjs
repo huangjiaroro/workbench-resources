@@ -1,0 +1,3 @@
+import provider from './provider.mjs';
+export function createEngineProvider(toolsRoot){return {...provider,control:{...provider.control,command:()=>{if(provider.control.prepare&&!toolsRoot)throw Error('Engine environment is not prepared');return provider.control.command({runtimeRoot:toolsRoot});}}};}
+export async function activate(ctx){await ctx.engine.register(createEngineProvider(ctx.toolsRoot));ctx.provide("codex.settings",Object.fromEntries(["read","probe","prepare","login","command","connection","defaults","access","instructions"].map(name=>[name,(input,call)=>call.call('host.engine.settings',name,input)])));}

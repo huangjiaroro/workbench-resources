@@ -1,6 +1,6 @@
-format: 3
+format: 4
 id: local-document-inspector
-version: 1.0.5
+version: 1.1.0
 name: 文档检查
 description: 检查获准 UTF-8 文档的版本与结构，渲染 Markdown 和 Mermaid 并保存准确检查结果。
 docs: WORKBENCH-TOOLS.md
@@ -18,7 +18,10 @@ commands:
   - name: wb-document
     path: workbench-cli.mjs
     interpreter: node
-dependencies: []
+dependencies:
+  packages: []
+  extensions: []
+  runtimes: {}
 configuration:
   schema:
     type: object
@@ -28,4 +31,9 @@ configuration:
 ui: []
 recommendedSkills: []
 skills:
+  - skills/document-inspect-method
   - skills/document-review
+
+main: managed.mjs
+provides: [{"service": "local-document-inspector.managed", "scope": "session", "methods": {"document_inspect": {"access": "read"}}}]
+tools: [{"id": "document_inspect", "label": "检查本任务 UTF-8 文档附件", "service": "local-document-inspector.managed", "method": "document_inspect", "inputSchema": {"type": "object", "properties": {"attachmentId": {"type": "string", "minLength": 1, "maxLength": 128}, "artifactPath": {"type": "string", "minLength": 11, "maxLength": 512, "description": "当前真实团队工作区 artifacts/ 开头相对路径；与 attachmentId 二选一"}}, "required": [], "additionalProperties": false}}]

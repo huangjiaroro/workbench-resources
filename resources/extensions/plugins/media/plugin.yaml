@@ -1,6 +1,6 @@
-format: 3
+format: 4
 id: media
-version: 1.1.2
+version: 1.2.0
 name: 媒体插件
 description: 读取媒体信息、按指定时间或自动抽帧、提取音频、图片缩略缓存与分页聚合、按区间拼接视频及音轨编辑和背景音乐混音，包含跨平台工具与配套技能。
 docs: WORKBENCH-TOOLS.md
@@ -18,7 +18,10 @@ commands:
   - name: wb-media
     path: scripts/cli.mjs
     interpreter: node
-dependencies: []
+dependencies:
+  packages: []
+  extensions: []
+  runtimes: {}
 configuration:
   schema:
     type: object
@@ -28,5 +31,10 @@ configuration:
 ui: []
 recommendedSkills: []
 skills:
+  - skills/media-header-method
   - skills/media-inspection
   - skills/media-assembly
+
+main: managed.mjs
+provides: [{"service": "media.managed", "scope": "session", "methods": {"media_header": {"access": "read"}}}]
+tools: [{"id": "media_header", "label": "读取本任务 PNG/JPEG/WAV 附件的基础信息", "service": "media.managed", "method": "media_header", "inputSchema": {"type": "object", "properties": {"attachmentId": {"type": "string", "minLength": 1, "maxLength": 128}, "artifactPath": {"type": "string", "minLength": 11, "maxLength": 512, "description": "当前真实团队工作区 artifacts/ 开头相对路径；与 attachmentId 二选一"}}, "required": [], "additionalProperties": false}}]

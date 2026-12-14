@@ -1,0 +1,45 @@
+format: 4
+id: ollama-embeddings
+version: 3.0.3
+name: Ollama 向量化
+description: 通过明确连接的 OpenAI 兼容 embeddings 接口为明确获准的文本与查询生成向量。
+docs: WORKBENCH-TOOLS.md
+entrypoints:
+  - id: cli
+    path: workbench-cli.mjs
+    interpreter: node
+    description: 读取本包说明后调用 CLI；命令和输出由本插件定义。
+    args: []
+dependencies:
+  packages: []
+  extensions: []
+  runtimes: {}
+configuration:
+  schema:
+    type: object
+    additionalProperties: false
+    properties:
+      baseUrl:
+        type: string
+        title: Embeddings 地址
+        minLength: 1
+        default: http://dstech.net.cn:11434/v1
+      model:
+        type: string
+        title: 模型
+        minLength: 1
+        default: qwen3-embedding:8b
+      apiKey:
+        type: string
+        title: API Key（可选）
+        writeOnly: true
+    required:
+      - baseUrl
+      - model
+ui: []
+recommendedSkills: []
+integrations:
+  embeddings:
+    entrypoint: cli
+    args:
+      - embed

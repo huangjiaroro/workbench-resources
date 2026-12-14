@@ -15,6 +15,17 @@
     "export:plugins": "node scripts/package/export-plugins.mjs",
     "export:skills": "node scripts/package/export-skills.mjs",
     "check:hub-sources": "node scripts/package/check-hub-sources.mjs",
-    "check:docs": "node scripts/maintenance/check-documentation.mjs"
+    "check:docs": "node scripts/maintenance/check-documentation.mjs",
+    "build:okf": "node scripts/package/check-plugin.mjs okf",
+    "build:schedules": "node scripts/package/check-plugin.mjs workbench.schedules",
+    "build:engines": "node scripts/package/build-engines.mjs",
+    "prepare:engines": "node scripts/package/prepare-engine-clients.mjs",
+    "update:engines": "node scripts/package/prepare-engine-clients.mjs --refresh",
+    "check:engines": "node scripts/maintenance/check-engines.mjs",
+    "build:desktop-pet": "node scripts/package/build-desktop-pet.mjs",
+    "test:desktop-pet": "node --test tests/desktop-pet/*.test.mjs",
+    "check:desktop-pet": "node scripts/maintenance/check-desktop-pet.mjs",
+    "build:voice": "node scripts/package/build-business.mjs workbench.voice",
+    "build:business": "node scripts/package/build-business.mjs"
   }
 }

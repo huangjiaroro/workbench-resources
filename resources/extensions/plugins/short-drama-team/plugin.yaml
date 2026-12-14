@@ -1,0 +1,273 @@
+{
+  "format": 4,
+  "id": "short-drama-team",
+  "version": "1.2.0",
+  "name": "短剧创作团队",
+  "description": "为当前作品维护制作简报和员工岗位，在当前任务内查阅专业技能。",
+  "docs": "README.md",
+  "main": "backend/index.mjs",
+  "provides": [
+    {
+      "service": "short-drama-team.production",
+      "scope": "workspace",
+      "methods": {
+        "board": {
+          "access": "read"
+        },
+        "brief": {
+          "access": "write"
+        },
+        "assign": {
+          "access": "write"
+        },
+        "context": {
+          "access": "read"
+        },
+        "recommend": {
+          "access": "read"
+        },
+        "initialize": {
+          "access": "write"
+        },
+        "handbook": {
+          "access": "read"
+        },
+        "progress": {
+          "access": "write"
+        }
+      }
+    },
+    {
+      "service": "short-drama-team.task-context.v1",
+      "scope": "workspace",
+      "methods": {
+        "resolve": {
+          "access": "read"
+        },
+        "recommend": {
+          "access": "read"
+        }
+      }
+    },
+    {
+      "service": "short-drama-team.studio",
+      "scope": "owner",
+      "methods": {
+        "list": {
+          "access": "read"
+        },
+        "team": {
+          "access": "write"
+        },
+        "work": {
+          "access": "write"
+        },
+        "settings": {
+          "access": "write"
+        },
+        "guide": {
+          "access": "read"
+        }
+      }
+    }
+  ],
+  "ui": [
+    {
+      "id": "production",
+      "slot": "workspace.panel",
+      "title": "短剧制作",
+      "entry": "frontend/panel.html",
+      "height": 540,
+      "contexts": [
+        "project"
+      ],
+      "permissions": [
+        "organization.members.read"
+      ],
+      "styles": [],
+      "scripts": [
+        "frontend/panel.js"
+      ],
+      "actions": [
+        {
+          "id": "board",
+          "service": "short-drama-team.production",
+          "method": "board",
+          "label": "当前作品"
+        },
+        {
+          "id": "brief",
+          "service": "short-drama-team.production",
+          "method": "brief",
+          "label": "保存作品简报"
+        },
+        {
+          "id": "assign",
+          "service": "short-drama-team.production",
+          "method": "assign",
+          "label": "保存员工岗位"
+        },
+        {
+          "id": "handbook",
+          "label": "工作方法与产物约定",
+          "service": "short-drama-team.production",
+          "method": "handbook"
+        },
+        {
+          "id": "progress",
+          "label": "记录制作进度",
+          "service": "short-drama-team.production",
+          "method": "progress"
+        }
+      ]
+    },
+    {
+      "id": "studio",
+      "title": "短剧团队",
+      "slot": "navigation.teams",
+      "entry": "frontend/studio.html",
+      "scripts": [
+        "frontend/studio.js"
+      ],
+      "styles": [],
+      "contexts": [
+        "organization",
+        "project"
+      ],
+      "permissions": [],
+      "owner": true,
+      "height": 600,
+      "actions": [
+        {
+          "id": "list",
+          "label": "团队目录",
+          "service": "short-drama-team.studio",
+          "method": "list"
+        },
+        {
+          "id": "team",
+          "label": "组建团队",
+          "service": "short-drama-team.studio",
+          "method": "team"
+        },
+        {
+          "id": "work",
+          "label": "创建作品",
+          "service": "short-drama-team.studio",
+          "method": "work"
+        },
+        {
+          "id": "settings",
+          "label": "保存团队设置",
+          "service": "short-drama-team.studio",
+          "method": "settings"
+        },
+        {
+          "id": "guide",
+          "label": "团队岗位与产物",
+          "service": "short-drama-team.studio",
+          "method": "guide"
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "slot": "workspace.panel",
+      "title": "短剧作品资料",
+      "entry": "frontend/materials/library.html",
+      "styles": [
+        "frontend/materials/library.css"
+      ],
+      "scripts": [
+        "frontend/materials/library.js"
+      ],
+      "height": 720,
+      "contexts": [
+        "project"
+      ],
+      "permissions": [
+        "artifact.summary.read",
+        "artifact.content.read",
+        "media.summary.read",
+        "media.content.read"
+      ],
+      "actions": []
+    }
+  ],
+  "tools": [
+    {
+      "id": "drama_professional_skills",
+      "label": "推荐当前岗位技能",
+      "description": "只列出当前员工在当前作品的推荐技能，不读取制作简报正文，不授予工具权限。",
+      "service": "short-drama-team.task-context.v1",
+      "method": "recommend",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "drama_production_context",
+      "label": "读取当前短剧制作上下文",
+      "description": "读取本任务绑定作品的简报，以及当前员工的岗位与推荐技能。无需提供作品、员工或组织编号。",
+      "service": "short-drama-team.task-context.v1",
+      "method": "resolve",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "skills": [
+    "skills/director-planning",
+    "skills/drama-project",
+    "skills/drama-research",
+    "skills/drama-review",
+    "skills/drama-team-handbook",
+    "skills/drama-writing",
+    "skills/memory-management",
+    "skills/music-production",
+    "skills/post-production",
+    "skills/project-coordination",
+    "skills/script-writing",
+    "skills/story-ideation",
+    "skills/video-shot-generation",
+    "skills/visual-production"
+  ],
+  "consumes": [
+    {
+      "provider": "host.collaboration",
+      "service": "host.collaboration.owner",
+      "range": "^1.0.0",
+      "methods": [
+        "employee",
+        "workspace"
+      ]
+    }
+  ],
+  "events": {
+    "subscribes": [
+      {
+        "topic": "workbench.activity.changed",
+        "version": 1,
+        "scope": "conversation"
+      }
+    ]
+  },
+  "dependencies": {
+    "extensions": [
+      {
+        "id": "workbench.conversation",
+        "range": "^1.0.0",
+        "optional": true
+      },
+      {
+        "id": "pixel-studio",
+        "range": "^1.0.0",
+        "optional": true
+      }
+    ]
+  }
+}

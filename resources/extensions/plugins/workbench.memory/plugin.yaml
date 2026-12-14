@@ -1,0 +1,441 @@
+{
+  "format": 4,
+  "id": "workbench.memory",
+  "name": "长期记忆",
+  "description": "长期记忆独立业务扩展",
+  "version": "1.1.0",
+  "main": "backend/index.mjs",
+  "dependencies": {
+    "extensions": [],
+    "runtimes": {
+      "node": ">=25.0.0"
+    }
+  },
+  "consumes": [
+    {
+      "provider": "host.core",
+      "service": "host.core.runtime",
+      "range": "1.0.0",
+      "methods": [
+        "memory",
+        "work",
+        "authorization",
+        "readFileSource",
+        "embeddings",
+        "runner",
+        "catalog",
+        "engines",
+        "registerContext",
+        "maintenance",
+        "runtimeRoot",
+        "evidence"
+      ]
+    },
+    {
+      "provider": "host.evidence",
+      "service": "host.evidence.room",
+      "range": "1.0.0",
+      "methods": [
+        "scope"
+      ]
+    }
+  ],
+  "provides": [
+    {
+      "service": "workbench.memory.runtime",
+      "native": true,
+      "methods": {
+        "helpers": {
+          "access": "read"
+        },
+        "retrieval": {
+          "access": "read"
+        },
+        "settings": {
+          "access": "read"
+        },
+        "contracts": {
+          "access": "read"
+        }
+      }
+    },
+    {
+      "service": "workbench.memory.owner",
+      "scope": "owner",
+      "methods": {
+        "bootstrap": {
+          "access": "read"
+        },
+        "request": {
+          "access": "write"
+        },
+        "roomList": {
+          "access": "read"
+        },
+        "roomReview": {
+          "access": "write"
+        },
+        "roomShare": {
+          "access": "write"
+        }
+      }
+    },
+    {
+      "service": "workbench.memory.tools",
+      "scope": "organization",
+      "methods": {
+        "search": {
+          "access": "read"
+        },
+        "read": {
+          "access": "read"
+        },
+        "source": {
+          "access": "read"
+        },
+        "maintain": {
+          "access": "write"
+        },
+        "history": {
+          "access": "read"
+        }
+      }
+    },
+    {
+      "service": "workbench.memory.confirmed",
+      "scope": "session",
+      "methods": {
+        "search": {
+          "access": "read"
+        }
+      }
+    }
+  ],
+  "ui": [
+    {
+      "id": "library",
+      "title": "长期记忆",
+      "slot": "navigation.apps",
+      "entry": "frontend/index.html",
+      "height": 720,
+      "contexts": [
+        "workbench"
+      ],
+      "permissions": [],
+      "owner": true,
+      "initialAction": "bootstrap",
+      "styles": [],
+      "scripts": [],
+      "actions": [
+        {
+          "id": "bootstrap",
+          "label": "读取页面数据",
+          "service": "workbench.memory.owner",
+          "method": "bootstrap"
+        },
+        {
+          "id": "request",
+          "label": "管理长期记忆",
+          "service": "workbench.memory.owner",
+          "method": "request"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "长期记忆设置",
+      "slot": "settings.panel",
+      "entry": "frontend/settings.html",
+      "height": 720,
+      "contexts": [
+        "workbench"
+      ],
+      "permissions": [],
+      "owner": true,
+      "initialAction": "bootstrap",
+      "styles": [],
+      "scripts": [],
+      "actions": [
+        {
+          "id": "bootstrap",
+          "label": "读取页面数据",
+          "service": "workbench.memory.owner",
+          "method": "bootstrap"
+        },
+        {
+          "id": "request",
+          "label": "管理长期记忆",
+          "service": "workbench.memory.owner",
+          "method": "request"
+        }
+      ]
+    },
+    {
+      "id": "room-methods",
+      "slot": "navigation.apps",
+      "title": "会话经验",
+      "entry": "frontend/room-methods.html",
+      "height": 720,
+      "contexts": [
+        "workbench"
+      ],
+      "permissions": [],
+      "owner": true,
+      "styles": [],
+      "scripts": [
+        "frontend/room-methods.js"
+      ],
+      "actions": [
+        {
+          "id": "list",
+          "label": "查看证据",
+          "service": "workbench.memory.owner",
+          "method": "roomList"
+        },
+        {
+          "id": "review",
+          "label": "确认或撤回",
+          "service": "workbench.memory.owner",
+          "method": "roomReview"
+        },
+        {
+          "id": "share",
+          "label": "向另一会话采用公开方法",
+          "service": "workbench.memory.owner",
+          "method": "roomShare"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "search_memory",
+      "label": "检索长期记忆",
+      "description": "List authorized memory summaries, paginated. Scope is user, organization or your employee memory in the current organization. Read the exact memory and verify its conditions before applying it. Current requirements and organization rules take priority. Default auto returns vector results when the selected index is ready; missing/incomplete indexes or provider failures return keyword results with a fallback status. Successful vector searches may return no matches. Keyword search splits query on whitespace, matches any term in content, conditions or tags, and ranks by distinct matched terms then recency. Explicit vector mode never falls back.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "user",
+              "organization",
+              "employee"
+            ]
+          },
+          "scopeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "organizationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "keyword",
+              "vector"
+            ]
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "service": "workbench.memory.tools",
+      "method": "search"
+    },
+    {
+      "id": "read_memory",
+      "label": "读取长期记忆",
+      "description": "Read a confirmed memory, its revision, applicable conditions and source references within the current authorized scope.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "memoryId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "memoryId"
+        ],
+        "additionalProperties": false
+      },
+      "service": "workbench.memory.tools",
+      "method": "read"
+    },
+    {
+      "id": "read_memory_source",
+      "label": "核对记忆来源",
+      "description": "Read exact authorized evidence. Omit source to read the user message bound to this input; historical messages require a real message ID. quote must match original user text. file sources require projectId and a work-relative path as id; memory requires current revision. Tool success or metadata is not a quality review.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message",
+                  "task",
+                  "file",
+                  "invocation",
+                  "memory",
+                  "event"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "projectId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "quote": {
+                "type": "string",
+                "maxLength": 1200
+              },
+              "hash": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "service": "workbench.memory.tools",
+      "method": "source"
+    },
+    {
+      "id": "maintain_memory",
+      "label": "维护长期记忆",
+      "description": "Correct one memory as a maintenance task: revise its content or applicable conditions, disable it reversibly, or permanently delete an entry that is already disabled. Requires the memory.write maintenance permission and the exact revision read with read_memory; the reason is recorded with this call. User long-term preferences are included.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "memoryId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "revise",
+              "disable",
+              "delete"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12000
+          },
+          "conditions": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "memoryId",
+          "expectedRevision",
+          "action",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "service": "workbench.memory.tools",
+      "method": "maintain"
+    },
+    {
+      "id": "read_memory_history",
+      "label": "读取记忆修订历史",
+      "description": "Read memory revision history within the active task memory scope. Requires diagnosis.read maintenance permission. Includes disabled entries. Continue with nextCursor.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "memoryId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "memoryId"
+        ],
+        "additionalProperties": false
+      },
+      "service": "workbench.memory.tools",
+      "method": "history"
+    },
+    {
+      "id": "find_confirmed_room_memory",
+      "label": "检索当前会话已确认记忆",
+      "description": "仅检索本会话主人确认的偏好与经验，不跨会话，不触发模型。",
+      "service": "workbench.memory.confirmed",
+      "method": "search",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "docs": "README.md",
+  "skills": [
+    "skills/memory-management",
+    "skills/memory-maintenance"
+  ],
+  "events": {
+    "subscribes": [
+      {
+        "topic": "workbench.activity.changed",
+        "version": 1,
+        "scope": "conversation"
+      }
+    ]
+  }
+}

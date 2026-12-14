@@ -1,0 +1,13 @@
+{
+  "name": "@workbench/okf",
+  "version": "2.2.1",
+  "type": "module",
+  "private": true,
+  "files": [
+    "README.md",
+    "backend",
+    "frontend",
+    "vendor",
+    "skills"
+  ]
+}

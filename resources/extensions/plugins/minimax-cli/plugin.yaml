@@ -1,6 +1,6 @@
-format: 3
+format: 4
 id: minimax-cli
-version: 1.0.8
+version: 1.1.0
 name: MiniMax CLI
 description: 使用官方 mmx 提供视频、图片、语音、识图、搜索及文本能力。账号按连接隔离，结果统一归档。
 docs: WORKBENCH-TOOLS.md
@@ -19,9 +19,12 @@ commands:
     path: mmx.mjs
     interpreter: node
 dependencies:
-  - id: mmx-cli
-    version: 1.0.28
-    entry: node_modules/mmx-cli/dist/mmx.mjs
+  packages:
+    - id: mmx-cli
+      version: 1.0.28
+      entry: node_modules/mmx-cli/dist/mmx.mjs
+  extensions: []
+  runtimes: {}
 configuration:
   schema:
     type: object
@@ -34,6 +37,10 @@ configuration:
           - cn
           - global
         default: cn
+      allowedVideoTaskId:
+        type: string
+        title: 允许员工查询的视频任务 ID（可选）
+        maxLength: 96
       apiKey:
         type: string
         title: MiniMax API Key
@@ -46,4 +53,9 @@ configuration:
 ui: []
 recommendedSkills: []
 skills:
+  - skills/minimax-video-status-method
   - skills/minimax-operations
+
+main: managed.mjs
+provides: [{"service": "minimax-cli.managed", "scope": "session", "methods": {"minimax_video_status": {"access": "read"}}}]
+tools: [{"id": "minimax_video_status", "label": "查询所有者指定的 MiniMax 视频任务状态", "service": "minimax-cli.managed", "method": "minimax_video_status", "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}}]

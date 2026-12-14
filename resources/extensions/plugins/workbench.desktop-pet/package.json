@@ -1,0 +1,11 @@
+{
+  "name": "@workbench/workbench-desktop-pet",
+  "version": "1.2.1",
+  "type": "module",
+  "private": true,
+  "files": [
+    "README.md",
+    "backend",
+    "frontend"
+  ]
+}

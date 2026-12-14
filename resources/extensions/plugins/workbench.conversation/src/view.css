@@ -1,0 +1,1 @@
+:root{color-scheme:dark;--border:#29343e;--text:#e2e8f0;--muted:#92a0af;--mint:#34d399;--panel:#14191e}html,body,#conversation,.conversation-panel{height:100%;min-height:0}#conversation{display:flex;flex-direction:column}.conversation-panel{flex:1}button,input,select{font:inherit;color:inherit}button{cursor:pointer}

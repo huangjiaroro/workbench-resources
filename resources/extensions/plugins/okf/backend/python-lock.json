@@ -1,0 +1,37 @@
+{
+  "version": "3.12.16",
+  "release": "20261208",
+  "source": "https://github.com/astral-sh/python-build-standalone/releases/tag/20261208",
+  "targets": {
+    "darwin-arm64": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-aarch64-apple-darwin-install_only_stripped.tar.gz",
+      "sha256": "141b69743c3d14686cce46e5264152f8f906ae31d41b2d8e2987542606ce24c9",
+      "bytes": 22304131
+    },
+    "darwin-x64": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64-apple-darwin-install_only_stripped.tar.gz",
+      "sha256": "238b575ca849fbe0e74be01a52a52ea3585b807712063bea10a3190b77d90bc2",
+      "bytes": 21810822
+    },
+    "win32-x64": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+      "sha256": "82436afd216d3c0b6475bca0a89303805e1f06078403daee00704f702759c7d8",
+      "bytes": 22404689
+    },
+    "win32-arm64": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+      "sha256": "690c48bf5bfc615b209c717661190e7d0500b401bece5e79b640e76e0b7e542e",
+      "bytes": 21430785
+    },
+    "linux-x64": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "540c6895268822c90e4e285ce22badfce6846c3b36cf8aef62be97cd081a6b0b",
+      "bytes": 30506565
+    },
+    "linux-arm64": {
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261208/cpython-3.12.16%2B20261208-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+      "sha256": "ea457787dd6b1e2eb9eb942b7a81a61a2e55c69b61cc0e7f66a36402235ba720",
+      "bytes": 26632726
+    }
+  }
+}

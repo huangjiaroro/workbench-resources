@@ -1,0 +1,151 @@
+{
+  "format": 4,
+  "id": "engineering-team",
+  "version": "1.0.0",
+  "name": "研发工程团队",
+  "description": "独立管理工程入口及岗位，复用宿主工作区与对话。",
+  "docs": "README.md",
+  "main": "index.mjs",
+  "skills": [
+    "skills/engineering-handbook",
+    "skills/project-coordination",
+    "skills/memory-management",
+    "skills/architecture-planning",
+    "skills/verification-evidence",
+    "skills/independent-code-review",
+    "skills/engineering-research",
+    "skills/implementation-delivery",
+    "skills/systematic-debugging",
+    "skills/frontend-development",
+    "skills/test-engineering",
+    "skills/browser-e2e",
+    "skills/release-validation"
+  ],
+  "consumes": [
+    {
+      "provider": "host.collaboration",
+      "service": "host.collaboration.owner",
+      "range": "^1.0.0",
+      "methods": [
+        "employee",
+        "workspace"
+      ]
+    }
+  ],
+  "provides": [
+    {
+      "service": "engineering-team.projects",
+      "scope": "owner",
+      "methods": {
+        "list": {
+          "access": "read"
+        },
+        "create": {
+          "access": "write"
+        }
+      }
+    },
+    {
+      "service": "engineering-team.methods",
+      "scope": "workspace",
+      "methods": {
+        "initialize": {
+          "access": "write"
+        },
+        "role": {
+          "access": "read"
+        },
+        "roster": {
+          "access": "read"
+        }
+      }
+    }
+  ],
+  "ui": [
+    {
+      "id": "projects",
+      "title": "工程团队",
+      "slot": "navigation.teams",
+      "entry": "frontend/projects.html",
+      "scripts": [
+        "frontend/projects.js"
+      ],
+      "styles": [],
+      "contexts": [
+        "organization",
+        "project"
+      ],
+      "permissions": [],
+      "owner": true,
+      "height": 600,
+      "actions": [
+        {
+          "id": "list",
+          "label": "工程目录",
+          "service": "engineering-team.projects",
+          "method": "list"
+        },
+        {
+          "id": "create",
+          "label": "创建工程",
+          "service": "engineering-team.projects",
+          "method": "create"
+        }
+      ]
+    },
+    {
+      "id": "project-board",
+      "title": "工程交付",
+      "slot": "workspace.panel",
+      "entry": "frontend/board.html",
+      "styles": [],
+      "scripts": [
+        "frontend/board.js"
+      ],
+      "height": 480,
+      "contexts": [
+        "project"
+      ],
+      "permissions": [
+        "artifact.summary.read"
+      ],
+      "actions": [
+        {
+          "id": "roster",
+          "label": "查看当前工程分工",
+          "service": "engineering-team.methods",
+          "method": "roster"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "engineering_role_method",
+      "label": "读取当前工程岗位的方法与产物指南",
+      "service": "engineering-team.methods",
+      "method": "role",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "dependencies": {
+    "packages": [],
+    "runtimes": {},
+    "extensions": [
+      {
+        "id": "github",
+        "range": "^1.0.0",
+        "optional": true
+      },
+      {
+        "id": "workbench.conversation",
+        "range": "^1.0.0",
+        "optional": true
+      }
+    ]
+  }
+}

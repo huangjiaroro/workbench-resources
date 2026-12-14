@@ -3,6 +3,9 @@ name: github-workflow
 description: 在获准的 Git 仓库准备提交和 PR，组织并行工作区，处理 GitHub 审查意见及 CI 结果时使用。
 ---
 
+**员工托管工具**：使用 github_repository 或 github_pull_request；必须由本机所有者在当前工作区绑定具备该仓库只读权限的连接。没有可用连接时请停止并请所有者配置。以下原生 CLI 是本机人工使用说明，员工不可查找令牌、登录目录或连接文件。
+
+
 # Git 与 GitHub 工作流
 
 先确认仓库、目标分支和本次授权，再用 `git status` 与 diff 查清原有改动。按指定文件暂存和提交，核对提交内容及 SHA。克隆、获取分支、推送和创建 PR 时使用 [GitHub 插件入口](../../WORKBENCH-TOOLS.md)，使用当前登录身份，明确目标仓库及源分支，按授权执行。从远端获取分支后，先比较当前 HEAD 和 FETCH_HEAD，再按本次目标整合。

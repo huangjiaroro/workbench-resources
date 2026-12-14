@@ -1,18 +1,15 @@
 id: knowledge-production
-version: 1.1.0
+version: 2.0.0
 name: 知识库制作
-description: 从获准资料制作可追溯的知识库，安排编辑、负责人审查、发布和按需检索。
+description: 从获准资料制作可追溯的知识库，安排编辑、负责人审查、共享维护和按需检索。
 workMode: projects
 playbook: playbook.md
 artifactContract: artifacts.yaml
-plugins:
-  - id: ollama-embeddings
+plugins: []
 employees:
   - role: leader
     name: 知识库负责人
-    definition: { id: knowledge-lead, version: 1.0.3 }
-    canDelegate: true
+    definition: { id: knowledge-lead, version: 1.1.0 }
   - role: editor
     name: 知识编辑
-    definition: { id: knowledge-editor, version: 1.0.3 }
-    canDelegate: false
+    definition: { id: knowledge-editor, version: 1.1.0 }

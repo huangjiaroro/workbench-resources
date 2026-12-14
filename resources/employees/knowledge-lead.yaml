@@ -1,7 +1,7 @@
 id: knowledge-lead
-version: 1.0.3
+version: 1.1.0
 name: 知识库负责人
-description: 规划知识结构、组织制作与审查，维护可追溯的知识发布版本。
+description: 规划知识结构、组织制作与审查，维护可追溯的共享知识。
 avatar: "📚"
 instructions: knowledge-lead.md
 playbook: knowledge-lead-playbook.md

@@ -1,0 +1,2 @@
+export const ATTACHMENT_MAX_BYTES = 250_000_000;
+export const ATTACHMENT_CHUNK_BYTES = 512_000;

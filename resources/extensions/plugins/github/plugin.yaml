@@ -1,6 +1,6 @@
-format: 3
+format: 4
 id: github
-version: 1.0.2
+version: 1.1.0
 name: GitHub
 description: 使用 Git 和 GitHub CLI 克隆仓库、获取更新、推送分支、创建和检查 PR、查看审查意见及 CI 结果。
 docs: WORKBENCH-TOOLS.md
@@ -15,4 +15,14 @@ commands:
 authentication:
   command: wb-github
 skills:
+  - skills/github-managed
   - skills/github-workflow
+dependencies:
+  packages: []
+  extensions: []
+  runtimes: {}
+
+main: managed.mjs
+provides: [{"service": "github.managed", "scope": "session", "methods": {"github_repository": {"access": "read"}, "github_pull_request": {"access": "read"}, "github_pr_checks": {"access": "read"}}}]
+tools: [{"id": "github_repository", "label": "仓库概要", "service": "github.managed", "method": "github_repository", "inputSchema": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}}, {"id": "github_pull_request", "label": "查看 PR", "service": "github.managed", "method": "github_pull_request", "inputSchema": {"type": "object", "properties": {"number": {"type": "integer", "minimum": 1}}, "required": ["number"], "additionalProperties": false}}, {"id": "github_pr_checks", "label": "查看指定 PR 的检查结果", "service": "github.managed", "method": "github_pr_checks", "inputSchema": {"type": "object", "properties": {"number": {"type": "integer", "minimum": 1}}, "required": ["number"], "additionalProperties": false}}]
+configuration: {"schema": {"type": "object", "properties": {"repository": {"type": "string", "title": "目标仓库 (owner/repository)"}, "token": {"type": "string", "title": "细粒度只读访问令牌", "writeOnly": true, "minLength": 1}}, "required": ["repository", "token"], "additionalProperties": false}}

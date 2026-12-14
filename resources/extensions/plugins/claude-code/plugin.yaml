@@ -1,0 +1,108 @@
+format: 4
+id: claude-code
+version: 1.1.2
+name: Claude Code
+description: Claude Code 引擎扩展
+docs: README.md
+main: backend/index.mjs
+engine: true
+prepare:
+  path: backend/prepare.mjs
+  interpreter: node
+  timeoutSeconds: 600
+dependencies:
+  packages:
+    - id: yaml
+      version: 2.9.1
+      entry: node_modules/yaml/dist/index.js
+  extensions: []
+  runtimes:
+    node: ">=25.0"
+provides:
+  - service: claude-code.settings
+    scope: owner
+    methods:
+      read:
+        access: read
+      probe:
+        access: read
+      prepare:
+        access: write
+      login:
+        access: write
+      command:
+        access: write
+      connection:
+        access: write
+      defaults:
+        access: write
+      access:
+        access: write
+      instructions:
+        access: read
+consumes:
+  - provider: host.engine
+    service: host.engine.settings
+    range: ^1.0.0
+    methods:
+      - read
+      - probe
+      - prepare
+      - login
+      - command
+      - connection
+      - defaults
+      - access
+      - instructions
+ui:
+  - id: settings
+    title: Claude Code
+    slot: navigation.engines
+    owner: true
+    initialAction: read
+    actions:
+      - id: read
+        label: read
+        service: claude-code.settings
+        method: read
+      - id: probe
+        label: probe
+        service: claude-code.settings
+        method: probe
+      - id: prepare
+        label: prepare
+        service: claude-code.settings
+        method: prepare
+      - id: login
+        label: login
+        service: claude-code.settings
+        method: login
+      - id: command
+        label: command
+        service: claude-code.settings
+        method: command
+      - id: connection
+        label: connection
+        service: claude-code.settings
+        method: connection
+      - id: defaults
+        label: defaults
+        service: claude-code.settings
+        method: defaults
+      - id: access
+        label: access
+        service: claude-code.settings
+        method: access
+      - id: instructions
+        label: instructions
+        service: claude-code.settings
+        method: instructions
+    entry: frontend/settings/index.html
+    height: 640
+    contexts:
+      - workbench
+    permissions: []
+    styles:
+      - frontend/settings/view.css
+    scripts:
+      - frontend/settings/view.js

@@ -1,0 +1,6 @@
+{
+  "id": "codex",
+  "name": "Codex",
+  "version": "1.0.0",
+  "provider": "codexProvider"
+}

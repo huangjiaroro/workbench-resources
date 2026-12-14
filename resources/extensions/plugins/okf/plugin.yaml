@@ -1,0 +1,146 @@
+format: 4
+id: okf
+version: 2.2.1
+name: OKF 知识库
+description: OKF 知识库扩展
+docs: README.md
+dependencies:
+  packages: []
+  extensions: []
+  runtimes:
+    node: ">=25.0"
+    python: ">=3.10"
+provides:
+  - service: okf.library
+    scope: workbench
+    collection:
+      ownerView: library
+      directory: libraries
+      parameter: library
+      marker: index.md
+      methods: [list, search, read, validate, graph, log, put, index]
+    methods:
+      libraries:
+        access: read
+      list:
+        access: read
+      search:
+        access: read
+      read:
+        access: read
+      validate:
+        access: read
+      graph:
+        access: read
+      log:
+        access: read
+      create:
+        access: write
+      put:
+        access: write
+      index:
+        access: write
+tools:
+  - id: libraries
+    label: 列出知识库
+    service: okf.library
+    method: libraries
+  - id: list
+    label: 列出知识
+    service: okf.library
+    method: list
+  - id: search
+    label: 搜索正文
+    service: okf.library
+    method: search
+  - id: read
+    label: 读取原文
+    service: okf.library
+    method: read
+  - id: validate
+    label: 健康检查
+    service: okf.library
+    method: validate
+  - id: graph
+    label: 关系查询
+    service: okf.library
+    method: graph
+  - id: log
+    label: 变更记录
+    service: okf.library
+    method: log
+  - id: create
+    label: 新建知识库
+    service: okf.library
+    method: create
+  - id: put
+    label: 保存知识
+    service: okf.library
+    method: put
+  - id: index
+    label: 重建索引
+    service: okf.library
+    method: index
+ui:
+  - id: library
+    title: 知识库
+    slot: navigation.apps
+    actions:
+      - id: libraries
+        label: 列出知识库
+        service: okf.library
+        method: libraries
+      - id: list
+        label: 列出知识
+        service: okf.library
+        method: list
+      - id: search
+        label: 搜索正文
+        service: okf.library
+        method: search
+      - id: read
+        label: 读取原文
+        service: okf.library
+        method: read
+      - id: validate
+        label: 健康检查
+        service: okf.library
+        method: validate
+      - id: graph
+        label: 关系查询
+        service: okf.library
+        method: graph
+      - id: log
+        label: 变更记录
+        service: okf.library
+        method: log
+      - id: create
+        label: 新建知识库
+        service: okf.library
+        method: create
+      - id: put
+        label: 保存知识
+        service: okf.library
+        method: put
+      - id: index
+        label: 重建索引
+        service: okf.library
+        method: index
+    height: 640
+    contexts:
+      - workbench
+    permissions: []
+    entry: frontend/library/index.html
+    styles:
+      - frontend/library/view.css
+    scripts:
+      - frontend/library/view.js
+main: backend/index.mjs
+prepare:
+  path: backend/prepare.mjs
+  interpreter: node
+  timeoutSeconds: 600
+skills:
+  - skills/okf-generate
+  - skills/okf-consume
+  - skills/okf-workbench
