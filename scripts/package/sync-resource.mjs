@@ -10,8 +10,9 @@ import {
   extensionSkillRoot,
 } from '../lib/resource-sources.mjs';
 
-const { loadSkillDefinition, readSkillFiles } = await importWorkbenchModule(
-  'packages/resource-loader/src/skill.ts',
+const { loadSkillDefinition } = await importWorkbenchModule('packages/resource-loader/src/skill.ts');
+const { readSkillFiles } = await importWorkbenchModule(
+  'packages/resource-loader/src/skill-files.ts',
 );
 const { parsePluginManifest } = await importWorkbenchModule(
   'packages/resource-loader/src/plugin.ts',

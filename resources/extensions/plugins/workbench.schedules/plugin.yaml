@@ -1,6 +1,6 @@
 format: 4
 id: workbench.schedules
-version: 1.3.0
+version: 3.0.0
 name: 定时任务
 description: 定时任务扩展
 docs: README.md
@@ -13,8 +13,20 @@ consumes:
   - provider: host.plans
     service: host.plans.occurrences
     methods:
-      - wake
+      - due
+      - dispatch
+      - listApproved
+    range: ^3.0.0
+  - provider: host.jobs
+    service: host.jobs.queue
+    methods: [register, submit, get]
     range: ^1.0.0
+provides:
+  - service: workbench.schedules.owner
+    scope: owner
+    methods:
+      list:
+        access: read
 ui:
   - id: plans
     slot: navigation.apps
@@ -23,7 +35,13 @@ ui:
     contexts:
       - workbench
     permissions: []
+    owner: true
     entry: frontend/plans/index.html
     styles: []
-    scripts: []
+    scripts: [frontend/plans/index.js]
+    actions:
+      - id: list
+        label: 查看有效计划
+        service: workbench.schedules.owner
+        method: list
 main: backend/index.mjs

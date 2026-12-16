@@ -3,60 +3,62 @@
   "id": "workbench.evolution",
   "name": "自进化",
   "description": "自进化独立业务扩展",
-  "version": "1.2.0",
+  "version": "1.8.0",
   "main": "backend/index.mjs",
   "dependencies": {
-    "extensions": [
-      {
-        "id": "workbench.memory",
-        "range": "^1.0.0"
-      }
-    ],
+    "extensions": [],
     "runtimes": {
       "node": ">=25.0.0"
     }
   },
   "consumes": [
     {
-      "provider": "host.core",
-      "service": "host.core.runtime",
-      "range": "1.0.0",
-      "methods": [
-        "memory",
-        "work",
-        "catalog",
-        "authorization",
-        "embeddings",
-        "runner",
-        "maintenance",
-        "engines",
-        "resources",
-        "branches",
-        "runtimeRoot",
-        "transaction",
-        "publicToolDetail",
-        "toolDefinitions",
-        "registerContext",
-        "registerIssueEvidence"
-      ]
-    },
-    {
-      "provider": "workbench.memory",
-      "service": "workbench.memory.runtime",
-      "range": "^1.0.0",
-      "methods": [
-        "helpers",
-        "retrieval",
-        "settings",
-        "contracts"
-      ]
-    },
-    {
       "provider": "host.evidence",
       "service": "host.evidence.room",
       "range": "1.0.0",
       "methods": [
-        "scope"
+        "scope",
+        "registerIssues",
+        "trace",
+        "artifactFingerprint",
+        "resourceFingerprint"
+      ]
+    },
+    {
+      "provider": "host.context",
+      "service": "host.context.room",
+      "range": "1.0.0",
+      "methods": [
+        "register"
+      ]
+    },
+    {
+      "provider": "host.jobs",
+      "service": "host.jobs.queue",
+      "range": "1.0.0",
+      "methods": [
+        "register",
+        "submit",
+        "get",
+        "cancel"
+      ]
+    },
+    {
+      "provider": "host.plans",
+      "service": "host.plans.occurrences",
+      "range": "3.0.0",
+      "methods": [
+        "dueMatching",
+        "dispatch"
+      ]
+    },
+    {
+      "provider": "host.attention",
+      "service": "host.attention.owner",
+      "range": "1.0.0",
+      "methods": [
+        "register",
+        "changed"
       ]
     }
   ],
@@ -65,12 +67,6 @@
       "service": "workbench.evolution.owner",
       "scope": "owner",
       "methods": {
-        "bootstrap": {
-          "access": "read"
-        },
-        "request": {
-          "access": "write"
-        },
         "reviewList": {
           "access": "read"
         },
@@ -86,23 +82,26 @@
         "configureRoom": {
           "access": "write"
         },
-        "diagnose": {
-          "access": "write"
-        },
         "applyCheck": {
           "access": "write"
-        }
-      }
-    },
-    {
-      "service": "workbench.evolution.tools",
-      "scope": "organization",
-      "methods": {
-        "adopt": {
+        },
+        "investigate": {
           "access": "write"
         },
-        "update": {
+        "modelList": {
+          "access": "read"
+        },
+        "modelCancel": {
           "access": "write"
+        },
+        "prioritize": {
+          "access": "write"
+        },
+        "prepareCheck": {
+          "access": "write"
+        },
+        "maintenanceDraft": {
+          "access": "read"
         }
       }
     },
@@ -117,65 +116,6 @@
     }
   ],
   "ui": [
-    {
-      "id": "overview",
-      "title": "自进化",
-      "slot": "navigation.apps",
-      "iconPath": "M 20 11 C 20 6.6 16.4 3 12 3 C 7.6 3 4 6.6 4 11 M 4 7 L 4 11 L 8 11 M 4 14 C 5 18.2 8.2 21 12 21 C 15 21 17.5 19.5 19 17 M 12 7 L 13.1 10.1 L 16 11.2 L 13.1 12.4 L 12 15.5 L 10.9 12.4 L 8 11.2 L 10.9 10.1 Z",
-      "entry": "frontend/index.html",
-      "height": 720,
-      "contexts": [
-        "workbench"
-      ],
-      "permissions": [],
-      "owner": true,
-      "initialAction": "bootstrap",
-      "styles": [],
-      "scripts": [],
-      "actions": [
-        {
-          "id": "bootstrap",
-          "label": "读取页面数据",
-          "service": "workbench.evolution.owner",
-          "method": "bootstrap"
-        },
-        {
-          "id": "request",
-          "label": "管理自进化",
-          "service": "workbench.evolution.owner",
-          "method": "request"
-        }
-      ]
-    },
-    {
-      "id": "settings",
-      "title": "自进化设置",
-      "slot": "settings.panel",
-      "entry": "frontend/settings.html",
-      "height": 720,
-      "contexts": [
-        "workbench"
-      ],
-      "permissions": [],
-      "owner": true,
-      "initialAction": "bootstrap",
-      "styles": [],
-      "scripts": [],
-      "actions": [
-        {
-          "id": "bootstrap",
-          "label": "读取页面数据",
-          "service": "workbench.evolution.owner",
-          "method": "bootstrap"
-        },
-        {
-          "id": "request",
-          "label": "管理自进化",
-          "service": "workbench.evolution.owner",
-          "method": "request"
-        }
-      ]
-    },
     {
       "id": "investigations",
       "slot": "navigation.apps",
@@ -211,16 +151,40 @@
           "method": "triage"
         },
         {
-          "id": "diagnose",
-          "label": "运行一次本地证据核对",
-          "service": "workbench.evolution.owner",
-          "method": "diagnose"
-        },
-        {
           "id": "apply-check",
           "label": "仅对此调查采用双样本复核",
           "service": "workbench.evolution.owner",
           "method": "applyCheck"
+        },
+        {
+          "id": "prepare-check",
+          "label": "提交确切方法的独立复核",
+          "service": "workbench.evolution.owner",
+          "method": "prepareCheck"
+        },
+        {
+          "id": "investigate",
+          "label": "提交独立调查",
+          "service": "workbench.evolution.owner",
+          "method": "investigate"
+        },
+        {
+          "id": "model-list",
+          "label": "查看调查任务",
+          "service": "workbench.evolution.owner",
+          "method": "modelList"
+        },
+        {
+          "id": "model-cancel",
+          "label": "取消调查",
+          "service": "workbench.evolution.owner",
+          "method": "modelCancel"
+        },
+        {
+          "id": "maintenance-draft",
+          "label": "查看已复核维护工单",
+          "service": "workbench.evolution.owner",
+          "method": "maintenanceDraft"
         }
       ]
     },
@@ -251,100 +215,17 @@
           "label": "调整调查建议",
           "service": "workbench.evolution.owner",
           "method": "configureRoom"
+        },
+        {
+          "id": "prioritize",
+          "label": "标记重大失败信号",
+          "service": "workbench.evolution.owner",
+          "method": "prioritize"
         }
       ]
     }
   ],
   "tools": [
-    {
-      "id": "adopt_issue_skill",
-      "label": "登记技能改进",
-      "description": "Record that this maintenance task has updated an installed Skill on this machine for an assigned issue, so Workbench watches its effect. Apply the update first with hub_manage local-update; the Skill current local version must be the new one. No verification evidence is needed here; rollback restores the previous version.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "issueId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "skillId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "from": {
-            "type": "string",
-            "minLength": 1
-          },
-          "to": {
-            "type": "string",
-            "minLength": 1
-          },
-          "reason": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 1000
-          }
-        },
-        "required": [
-          "issueId",
-          "skillId",
-          "from",
-          "to",
-          "reason"
-        ],
-        "additionalProperties": false
-      },
-      "service": "workbench.evolution.tools",
-      "method": "adopt"
-    },
-    {
-      "id": "update_issue",
-      "label": "更新改进事项",
-      "description": "Record the result for an assigned issue. A resolved issue needs a completed verification task under the same maintenance task and the exact successful verification tool event whose result references the issue ID. Ongoing observation is evaluated against subsequent work.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "issueId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "expectedRevision": {
-            "type": "integer",
-            "minimum": 1
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "investigating",
-              "observing",
-              "resolved",
-              "dismissed"
-            ]
-          },
-          "conclusion": {
-            "type": "string",
-            "maxLength": 4000
-          },
-          "verificationTaskId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "verificationEventId": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "issueId",
-          "expectedRevision",
-          "status",
-          "conclusion"
-        ],
-        "additionalProperties": false
-      },
-      "service": "workbench.evolution.tools",
-      "method": "update"
-    },
     {
       "id": "list_improvement_issues",
       "label": "读取改进事项",
@@ -364,16 +245,8 @@
     }
   ],
   "docs": "README.md",
-  "skills": [
-    "skills/self-evolution-maintenance"
-  ],
   "events": {
     "subscribes": [
-      {
-        "topic": "workbench.activity.changed",
-        "version": 1,
-        "scope": "organization"
-      },
       {
         "topic": "workbench.activity.changed",
         "version": 1,

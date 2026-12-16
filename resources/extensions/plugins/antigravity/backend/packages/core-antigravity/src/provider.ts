@@ -8,6 +8,7 @@ export const antigravityProvider: EngineProvider = Object.freeze({
   id: 'antigravity',
   abi: ENGINE_PROVIDER_ABI,
   adapterVersion: '1.0.0',
+  supportsEvidenceOnly: true,
   control: antigravityControl,
   get generalInstructions() {
     return readFileSync(new URL('./general.md', import.meta.url), 'utf8');

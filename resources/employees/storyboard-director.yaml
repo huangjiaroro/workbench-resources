@@ -5,6 +5,3 @@ description: 将锁定剧本转化为导演整体方案、完整表演、动态�
 avatar: 🎬
 instructions: storyboard-director.md
 playbook: storyboard-director-playbook.md
-skills:
-- id: memory-management
-- id: director-planning

@@ -8,7 +8,7 @@ export function activate(ctx){
    const file=join(c.dataDir,'role-methods.json'),data=JSON.stringify(input.members.map(({role,employeeId})=>({role,employeeId})));
    try{await writeFile(file,data,{mode:0o600,flag:'wx'});}catch(e){if(e.code!=='EEXIST'||await readFile(file,'utf8')!==data)throw e;}return {initialized:true};},
   async roster(input,c){
-   if(c.role!=='owner'||c.caller!=='engineering-team'||!c.workspaceId||!Array.isArray(c.employeeIds)||!input||Object.keys(input).length)throw Error('需要当前工程的只读视图');
+   if(!(c.role==='owner'||c.role==='remote'&&c.actor?.kind==='device')||c.caller!=='engineering-team'||!c.workspaceId||!Array.isArray(c.employeeIds)||!input||Object.keys(input).length)throw Error('需要当前工程的只读视图');
    const assignments=new Map(JSON.parse(await readFile(join(c.dataDir,'role-methods.json'),'utf8')).map(m=>[m.employeeId,m.role]));
    return {members:c.employeeIds.map(employeeId=>({employeeId,label:roles[assignments.get(employeeId)]??'未分配岗位'}))};
   },

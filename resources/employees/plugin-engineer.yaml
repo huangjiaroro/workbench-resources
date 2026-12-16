@@ -6,6 +6,3 @@ avatar: '⌘'
 instructions: plugin-engineer.md
 playbook: plugin-engineer-playbook.md
 execution: { coreId: codex, model: gpt-6-sol, reasoningEffort: high }
-skills:
-  - id: workbench-plugin-creator
-  - id: workbench-hub

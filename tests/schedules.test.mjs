@@ -1,52 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextOccurrence } from '../resources/extensions/plugins/workbench.schedules/backend/time.mjs';
+import {activate} from '../resources/extensions/plugins/workbench.schedules/backend/index.mjs';
+test('schedule extension queues only due occurrences and stops on disposal',t=>{
+ let tick,dispatches=0,cleared=false,handler,submissions=0,state='queued',due=['a'.repeat(64)];const timer={unref(){}};
+ t.mock.method(globalThis,'setInterval',(fn,ms)=>{assert.equal(ms,15000);tick=fn;return timer;});
+ t.mock.method(globalThis,'clearInterval',value=>{assert.equal(value,timer);cleared=true;});
+ const ctl=new AbortController(),disposers=[];
+ activate({signal:ctl.signal,provide(){},use(service){if(service==='host.plans.occurrences')return {due:()=>due,dispatch(occurrence){assert.equal(occurrence,due[0]);dispatches++;due=[];return {accepted:true};}};assert.equal(service,'host.jobs.queue');return {register(kind,fn){assert.equal(kind,'dispatch-occurrence');handler=fn;},submit(request){assert.equal(request.payload.occurrence,due[0]);submissions++;return {id:'job'};},get:()=>({state})};},onDispose:fn=>disposers.push(fn)});
+ tick();tick();assert.equal(submissions,1);assert.equal(dispatches,0);handler({occurrence:due[0]},{signal:ctl.signal});state='completed';tick();assert.equal(dispatches,1);assert.equal(submissions,1);ctl.abort();for(const dispose of disposers)dispose();tick();assert.equal(submissions,1);assert.equal(cleared,true);
+});
 
-test('daily, weekly and hourly rules honor timezone and interval phase across missed occurrences', () => {
-  assert.equal(
-    nextOccurrence({ kind: 'daily', time: '01:00' }, 'Asia/Shanghai', new Date('2026-10-25T16:30:00Z')),
-    '2026-10-25T17:00:00.000Z'
-  );
-  assert.equal(
-    nextOccurrence(
-      { kind: 'weekly', time: '09:15', days: [1] },
-      'Asia/Shanghai',
-      new Date('2026-10-25T00:00:00Z')
-    ),
-    '2026-10-26T01:15:00.000Z'
-  );
-  assert.equal(
-    nextOccurrence(
-      { kind: 'interval', hours: 5, minute: 10 },
-      'Asia/Shanghai',
-      new Date('2026-10-25T00:35:00Z')
-    ),
-    '2026-10-25T01:10:00.000Z'
-  );
-  assert.equal(
-    nextOccurrence(
-      { kind: 'interval', hours: 5, minute: 10 },
-      'Asia/Shanghai',
-      new Date('2026-10-25T12:35:00Z'),
-      '2026-10-25T01:10:00Z'
-    ),
-    '2026-10-25T16:10:00.000Z'
-  );
-  assert.equal(
-    nextOccurrence({ kind: 'daily', time: '02:30' }, 'America/New_York', new Date('2026-03-08T06:00:00Z')),
-    '2026-03-09T06:30:00.000Z'
-  );
-  assert.equal(
-    nextOccurrence(
-      { kind: 'daily', time: '01:30' },
-      'America/New_York',
-      new Date('2026-11-01T05:30:00Z'),
-      '2026-11-01T05:30:00Z'
-    ),
-    '2026-11-02T06:30:00.000Z'
-  );
-  assert.throws(
-    () => nextOccurrence({ kind: 'interval', hours: 0, minute: 0 }, 'Asia/Shanghai', new Date()),
-    /频率/
-  );
+
+test('one unavailable receipt or failed submission cannot prevent other due occurrences',t=>{
+ const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64);let tick,attempts=[],second=false;const ctl=new AbortController(),disposers=[];
+ t.mock.method(globalThis,'setInterval',fn=>{tick=fn;return {unref(){}};});t.mock.method(globalThis,'clearInterval',()=>{});t.mock.method(console,'error',()=>{});
+ activate({signal:ctl.signal,provide(){},onDispose:fn=>disposers.push(fn),use(service){if(service==='host.plans.occurrences')return {due:()=>[a,b,c]};return {register(){},get(id){if(id===a)throw Error('stale');return {state:'queued'};},submit(r){const id=r.payload.occurrence;attempts.push(id);if(id===b&&!second)throw Error('temporary failure');return {id};}};}});
+ tick();assert.deepEqual(attempts,[a,b,c]);second=true;tick();assert.deepEqual(attempts,[a,b,c,a,b]);ctl.abort();for(const dispose of disposers)dispose();
 });

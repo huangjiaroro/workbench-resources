@@ -5,6 +5,3 @@ description: 对单集正文与续作状态、导演规划、承重机制、视�
 avatar: 🧭
 instructions: quality-reviewer.md
 playbook: quality-reviewer-playbook.md
-skills:
-  - id: memory-management
-  - id: drama-review

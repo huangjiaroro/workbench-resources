@@ -1,10 +1,9 @@
 import {VoiceInputService} from './service.ts';
 export function activate(ctx){
- const conversations=ctx.use('host.conversations.core'),engines=ctx.use('host.engines.core');
- const service=new VoiceInputService(conversations,ctx.dataRoot(),()=>engines.command('codex'),undefined,()=>engines.get('codex')?.voice,engines.runtimeRoot());
+ const conversations=ctx.use('host.conversations.core'),engines=ctx.use('host.engine.voice');
+ const service=new VoiceInputService(conversations,ctx.dataRoot(),()=>engines.command('codex'),undefined,()=>engines.provider('codex'),engines.runtimeRoot());
  ctx.onDispose(()=>service.close());service.recoverInterrupted();
  ctx.beforeDeactivate(()=>service.assertCanDeactivate());
- ctx.beforeConversationDelete(id=>service.forgetConversation(id));
  function caller(context){if(!context.actor||!context.conversationId)throw Error('需要已认证的对话上下文');return context.actor;}
  function scoped(input,context){const actor=caller(context);service.assertConversation(actor,input.id,context.conversationId);return actor;}
  ctx.provide('workbench.voice.user',{

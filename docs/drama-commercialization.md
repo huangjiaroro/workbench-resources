@@ -36,7 +36,7 @@
 | 商业变现经理   | `monetization` | `monetization-manager` | 无，使用个人 PLAYBOOK                |
 | 合规风控专员   | `compliance`   | `compliance-reviewer`  | `drama-release-compliance`           |
 
-员工显示名称使用中文职责名，定义 ID 使用小写英文职责名及连字符，不包含作者、账号或个人姓名前缀。YAML、身份 Markdown 和个人 PLAYBOOK 文件名与定义 ID 对齐；Hub 来源、发布者及正式资源身份单独核对，不从源码 ID 推断。员工定义维护技能清单，组织岗位不重复列技能；改员工定义版本后同步 `pack.yaml` 的准确引用。共享的 `post-production` 也供短剧创作组织使用，修改时同时检查正片制作与宣传切片两种输入。
+员工显示名称使用中文职责名，定义 ID 使用小写英文职责名及连字符，不包含作者、账号或个人姓名前缀。YAML、身份 Markdown 和个人 PLAYBOOK 文件名与定义 ID 对齐；Hub 来源、发布者及正式资源身份单独核对，不从源码 ID 推断。独立员工定义不维护技能依赖；通用技能由全局安装和启用状态决定，团队专业方法由团队扩展维护；改员工定义版本后同步 `pack.yaml` 的准确引用。共享的 `post-production` 也供短剧创作组织使用，修改时同时检查正片制作与宣传切片两种输入。
 
 ## 查看与重新打包
 

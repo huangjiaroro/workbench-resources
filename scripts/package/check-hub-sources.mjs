@@ -21,7 +21,7 @@ const { loadPackDefinition } = await importWorkbenchModule(
   "packages/resource-loader/src/pack.ts",
 );
 const { readSkillFiles, skillPackageDigest } = await importWorkbenchModule(
-  "packages/resource-loader/src/skill.ts",
+  "packages/resource-loader/src/skill-files.ts",
 );
 const { templateFiles } = await importWorkbenchModule(
   "packages/resource-loader/src/template-package.ts",
@@ -97,36 +97,13 @@ try {
     }
   }
   const employees = new Map();
-  for (const pack of packs)
-    for (const role of pack.employees) {
-      const employee = profiles.find(
-        (e) =>
-          e.id === role.definition.id && e.version === role.definition.version,
-      );
-      const skills = [
-        ...new Set(
-          [...employee.skills, ...(role.skills ?? [])].map((s) => s.id),
-        ),
-      ];
-      const prior = employees.get(employee.id);
-      if (
-        prior &&
-        JSON.stringify([...prior.skills].sort()) !==
-          JSON.stringify([...skills].sort())
-      )
-        throw new Error(`同一员工定义的技能配置不一致：${employee.id}`);
-      employees.set(employee.id, { employee, skills });
-    }
-  if (!selected)
-    for (const employee of profiles)
-      if (!employees.has(employee.id))
-        employees.set(employee.id, {
-          employee,
-          skills: employee.skills.map((s) => s.id),
-        });
-  const wantedSkills = new Set(
-    [...employees.values()].flatMap((e) => e.skills),
-  );
+  for (const pack of packs) for (const role of pack.employees) {
+    const employee=profiles.find(e=>e.id===role.definition.id&&e.version===role.definition.version);
+    if(!employee)throw new Error('缺少员工定义：'+role.definition.id);
+    employees.set(employee.id,employee);
+  }
+  if(!selected)for(const employee of profiles)employees.set(employee.id,employee);
+  const wantedSkills=new Set(packs.flatMap(p=>p.employees.flatMap(r=>(r.skills??[]).map(s=>s.id))));
   const wantedPlugins = new Set(
     packs.flatMap((p) => (p.plugins ?? []).map((p) => p.id)),
   );
@@ -252,9 +229,7 @@ try {
     const key = `${descriptor.kind}/${descriptor.id}/${descriptor.version}`;
     if (checked.has(key)) return;
     const refs =
-      pkg.template?.kind === "employee"
-        ? pkg.template.skills
-        : pkg.template?.kind === "organization"
+      pkg.template?.kind === "organization"
           ? [
               ...pkg.template.plugins,
               ...pkg.template.roles.map((r) => r.employee),
@@ -355,15 +330,11 @@ try {
     }
   }
   for (const entry of entries) await compare(entry);
-  for (const { employee, skills } of employees.values())
+  for (const employee of employees.values())
     await compare(
       { kind: "employee", id: employee.id, version: employee.version },
       async (version) => ({
-        ...employeeTemplate(
-          employee,
-          skills,
-          await resolver(skills.map((id) => ["skill", id])),
-        ),
+        ...employeeTemplate(employee),
         version,
       }),
     );

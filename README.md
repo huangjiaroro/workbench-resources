@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 团队工作区 provider | [短剧团队](resources/extensions/plugins/short-drama-team/plugin.yaml)、[研发团队](resources/extensions/plugins/engineering-team/plugin.yaml) | 以独立插件交付；安装后通过团队导航创建工作区 |
 | 旧组织模板（离线资料） | [`resources/packs/<id>/pack.yaml`](resources/packs/drama-commercialization/pack.yaml) | 组织简介、岗位、员工定义 ID 和版本、组织插件引用，以及同目录的岗位指引、组织工作手册和成果目录约定。岗位简介默认使用员工简介，有组织专属职责时可在岗位上填写 `description` |
-| 员工 | [`resources/employees/<id>.yaml`](resources/employees/screenwriter.yaml) | 员工身份、工作手册和技能引用，引用的 Markdown 一并维护 |
+| 员工 | [`resources/employees/<id>.yaml`](resources/employees/screenwriter.yaml) | 员工身份、工作手册和执行偏好，引用的 Markdown 一并维护；不声明技能绑定 |
 | 插件 | [`resources/extensions/plugins/<id>/plugin.yaml`](resources/extensions/plugins/github/plugin.yaml) | 连接字段、命令入口、使用指引和插件自带技能。连接值与密钥由 Workbench 管理 |
 | 业务扩展 | [OKF](resources/extensions/plugins/okf/README.md)、[定时任务](resources/extensions/plugins/workbench.schedules/README.md) | 同一插件规范下的真实后端、页面、技能和业务资源，由 Cordis 运行 |
 | 独立技能 | [`resources/extensions/skills/<id>/SKILL.md`](resources/extensions/skills/drama-writing/SKILL.md) | 技能标识、版本、方法和配套资料。需要声明能力时使用同目录的 `workbench.yaml` |
@@ -17,7 +17,7 @@
 
 Git 记录源码改动。资源通过独立发布流程进入 Workbench Hub，用户在 Workbench 内安装所需版本。开发测试可通过 Workbench 开发页或获准员工的本地更新入口直接替换当前资源并标记开发版，不维护开发副本；Git 管理源码历史。测试通过后从同一份源码通过本仓库的同步命令发布，Workbench 再更新本地为正式版本。已创建的组织、用户定制、成员授权、连接值和任务历史保存在 Workbench 内。
 
-旧组织包仍保留岗位职责、组织协作方法及员工技能引用，可通过 `bundle:pack` 离线归档。它们不是新团队的安装入口；归档成功不表示已发布或可创建工作区。
+旧组织包仅作为历史源码集合，仍保留岗位职责、组织协作方法及团队专业技能引用，可通过 `bundle:pack` 离线归档。它们不是新团队的安装入口；归档成功不表示已发布或可创建工作区。
 
 
 ## 引擎插件

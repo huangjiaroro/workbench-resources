@@ -23,22 +23,8 @@ const { startDaemon } = await importWorkbenchModule(
 const { publishArchive } = await importWorkbenchModule(
   'tests/helpers/signed-gallery.mjs',
 );
-const { createSkillDistribution, createTemplateDistribution, parseDistribution } =
-  await importWorkbenchModule('packages/resource-loader/src/distribution.ts');
-const { loadSkillDefinition } = await importWorkbenchModule(
-  'packages/resource-loader/src/skill.ts',
-);
-const { templateFiles, templateSemantics } = await importWorkbenchModule(
-  'packages/resource-loader/src/template-package.ts',
-);
-const toRef = (d) => ({
-  kind: d.kind,
-  id: d.id,
-  registryId: d.registryId,
-  publisherId: d.publisherId,
-  payloadDigest: d.payloadDigest,
-  versionRequirement: d.version,
-});
+const { createTemplateDistribution } = await importWorkbenchModule('packages/resource-loader/src/distribution.ts');
+const { templateFiles, templateSemantics } = await importWorkbenchModule('packages/resource-loader/src/template-package.ts');
 const archive = (d) => createTemplateDistribution(d.kind, templateFiles(d));
 
 async function withHub(run,freshSourceContract) {
@@ -100,7 +86,7 @@ async function withHub(run,freshSourceContract) {
   }
 }
 
-test('a skill can publish and update the existing assignment without republishing the organization', () =>
+test('a skill can publish and update the global library without republishing an independent employee', () =>
   withHub(async ({ root, write, dataDir, tokenFile, owner, source, remote }) => {
     const path = 'resources/extensions/skills/test-method/SKILL.md';
     const method = (body) => '---\nname: test-method\ndescription: Test method\n---\n\n' + body + '\n';
@@ -112,11 +98,9 @@ test('a skill can publish and update the existing assignment without republishin
 
     write(path, method('Initial skill'));
     assert.match((await sync('skill', 'test-method', '--apply')).stdout, /"event": "published"/);
-    const initialEnvelope = await (await fetch(remote.url + '/api/gallery/v1/packages/skill/test-method/versions/1.0.0', {headers: {authorization: `Bearer ${remote.token}`}})).json();
-    const initialSkill = JSON.parse(Buffer.from(initialEnvelope.descriptor, 'base64'));
     const d = (await publishArchive(remote, archive({
       kind: 'employee', id: 'test-worker', version: '1.0.0', versionSemantics: templateSemantics,
-      name: 'Worker', description: '', avatar: '', instructions: 'Worker', playbook: '', skills: [toRef(initialSkill)],
+      name: 'Worker', description: '', avatar: '', instructions: 'Worker', playbook: '',
     }))).descriptor;
     const input = {kind: 'employee', id: d.id, version: d.version, sourceId: source.id};
     await owner('POST', '/v2/gallery/acquisitions', {...input, operationKey: randomUUID()});
@@ -125,14 +109,13 @@ test('a skill can publish and update the existing assignment without republishin
     const creation = await owner('POST', '/v2/resources/templates/create-plans', input);
     const {employeeId} = await owner('POST', `/v2/resources/templates/create-plans/${creation.planId}/apply`,
       {fingerprint: creation.fingerprint, operationKey: randomUUID()});
-    const employee = {id: employeeId};
-    const assignments = `/v2/employees/${employee.id}/skills`;
+    assert.ok(employeeId);
 
     write(path, method('Independent skill update'));
     assert.match((await sync('skill', 'test-method', '--apply')).stdout, /"event": "published"/);
     assert.match((await sync('skill', 'test-method')).stdout, /"event": "hub-already-latest"/);
-    const { skills } = await owner('GET', assignments);
-    assert.ok(skills.some((item) => item.id === 'test-method' && item.version === '1.0.1' && item.enabled));
+    const { skills } = await owner('GET', '/v2/skills');
+    assert.ok(skills.some((item) => item.id === 'test-method' && item.version === '1.0.1'));
 
     write('resources/extensions/plugins/test-plugin/plugin.yaml', {
       format: 4, id: 'test-plugin', version: '1.0.0', name: 'Test plugin', description: 'Example plugin', docs: 'README.md',

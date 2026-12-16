@@ -57,7 +57,6 @@ test("bundle rebuild uses current sources, removes retired files and preserves t
         avatar: "",
         instructions: "worker.md",
         playbook: "worker-playbook.md",
-        skills: [{ id: "default-skill" }],
       }),
     );
     write("resources/employees/worker.md", "# Current identity");
@@ -94,10 +93,7 @@ test("bundle rebuild uses current sources, removes retired files and preserves t
     );
     assert.equal(existsSync(join(bundle, "skills/retired-skill")), false);
     assert.equal(existsSync(join(bundle, "qa")), false);
-    assert.ok(
-      existsSync(join(bundle, "skills/default-skill/SKILL.md")),
-      "employee default dependency is included",
-    );
+    assert.equal(existsSync(join(bundle, "skills/default-skill/SKILL.md")),false,"independent employee has no skill dependencies");
     assert.equal(
       runValidation(bundle),
       true,
@@ -114,7 +110,7 @@ test("bundle rebuild uses current sources, removes retired files and preserves t
       readFileSync(join(bundle, "skills/fixture-skill/SKILL.md"), "utf8"),
       skill("fixture-skill"),
     );
-    rmSync(join(bundle, "skills/default-skill"), { recursive: true });
+    rmSync(join(bundle, "skills/fixture-skill"), { recursive: true });
     assert.throws(() => runValidation(bundle), /缺少技能/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -130,19 +126,15 @@ test("commercialization bundle rebuild includes complete current dependencies an
     );
     assert.equal(definition.employees.length, 10);
     assert.equal(runValidation(join(directory, "bundle")), true);
-    for (const id of [
-      "project-coordination",
-      "post-production",
-      "drama-marketing",
-      "drama-release-compliance",
-    ]) {
-      const sourceRoot = extensionSkillRoot;
-      const source = loadSkillDefinition(join(sourceRoot, id, "SKILL.md"));
-      const bundled = loadSkillDefinition(
-        join(directory, "bundle/skills", id, "SKILL.md"),
-      );
+    // Only explicit team recommendations contribute to the pack. Independent
+    // employee definitions must never create implicit skill dependencies.
+    const skillIds = new Set(definition.employees.flatMap(employee => (employee.skills || []).map(skill => skill.id)));
+    for (const id of skillIds) {
+      const source = loadSkillDefinition(join(extensionSkillRoot, id, "SKILL.md"));
+      const bundled = loadSkillDefinition(join(directory, "bundle/skills", id, "SKILL.md"));
       assert.equal(bundled.digest, source.digest, id);
     }
+    assert.equal(existsSync(join(directory, "bundle/skills/project-coordination")), skillIds.has("project-coordination"));
     for (const id of ["media", "pixel-studio"]) {
       assert.ok(
         existsSync(join(directory, "bundle/plugins", id, "plugin.yaml")),

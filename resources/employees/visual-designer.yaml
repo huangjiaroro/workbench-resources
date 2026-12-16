@@ -5,6 +5,3 @@ description: 负责作品美术风格、人物、服装、场景、道具及角�
 avatar: "🎨"
 instructions: visual-designer.md
 playbook: visual-designer-playbook.md
-skills:
-  - id: memory-management
-  - id: visual-production

@@ -71,7 +71,7 @@ export function followPetActivity(options: Options) {
     switch (frame?.type) {
       case "changed": refresh(); break;
       case "unavailable":
-        forget("任务活动不可用，请检查授权或连接", frame.resume !== true);
+        forget("任务活动不可用，请检查扩展是否启用或连接", frame.resume !== true);
         break;
       case "snapshot":
       case "reset":
@@ -84,7 +84,7 @@ export function followPetActivity(options: Options) {
   void options.subscribe().then(() => {
     if (live && epoch === opening && !ready) start();
   }, () => {
-    if (live && epoch === opening) forget("任务活动不可用，请检查授权或连接");
+    if (live && epoch === opening) forget("任务活动不可用，请检查扩展是否启用或连接");
   });
   return { refresh, stop: () => { live = ready = false; epoch++; off(); } };
 }

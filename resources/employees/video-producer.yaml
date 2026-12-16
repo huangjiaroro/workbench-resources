@@ -5,6 +5,3 @@ description: 依据已采用的导演方案完成实际视频生成，维护素�
 avatar: 🎥
 instructions: video-producer.md
 playbook: video-producer-playbook.md
-skills:
-  - id: memory-management
-  - id: video-shot-generation

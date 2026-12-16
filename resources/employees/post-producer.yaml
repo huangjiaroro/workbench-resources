@@ -5,6 +5,3 @@ description: 按采用时间轴组合视频与已交付音频，按需观察相�
 avatar: 🎞️
 instructions: post-producer.md
 playbook: post-producer-playbook.md
-skills:
-  - id: memory-management
-  - id: post-production

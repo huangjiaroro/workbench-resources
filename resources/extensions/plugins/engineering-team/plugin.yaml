@@ -1,7 +1,7 @@
 {
   "format": 4,
   "id": "engineering-team",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "研发工程团队",
   "description": "独立管理工程入口及岗位，复用宿主工作区与对话。",
   "docs": "README.md",
@@ -56,7 +56,8 @@
           "access": "read"
         },
         "roster": {
-          "access": "read"
+          "access": "read",
+          "device": true
         }
       }
     }

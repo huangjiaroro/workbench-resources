@@ -5,7 +5,3 @@ description: 规划知识结构、组织制作与审查，维护可追溯的共�
 avatar: "📚"
 instructions: knowledge-lead.md
 playbook: knowledge-lead-playbook.md
-skills:
-  - id: project-coordination
-  - id: okf
-  - id: knowledge-search

@@ -5,5 +5,3 @@ description: 根据授权执行账号内容排期、标题标签适配、发布�
 avatar: 📣
 instructions: channel-operator.md
 playbook: channel-operator-playbook.md
-skills:
-  - id: drama-marketing

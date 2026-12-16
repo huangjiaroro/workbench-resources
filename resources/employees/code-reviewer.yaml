@@ -5,6 +5,3 @@ description: 以独立上下文审查 Git Diff 正确性、安全、可靠性与
 avatar: 🔍
 instructions: code-reviewer.md
 playbook: code-reviewer-playbook.md
-skills:
-  - id: independent-code-review
-  - id: verification-evidence

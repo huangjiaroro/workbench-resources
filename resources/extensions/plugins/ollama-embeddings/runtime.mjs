@@ -1,9 +1,9 @@
-function client(config){
+function client(config,signal){
   const base=new URL(config.baseUrl);
   if(!['http:','https:'].includes(base.protocol)||base.username||base.password||base.search||base.hash)throw new Error('invalid_embeddings_url');
   const headers={'Content-Type':'application/json',...(config.apiKey?{Authorization:`Bearer ${config.apiKey}`}:{})};
   return async(path,options={})=>{
-    const response=await fetch(new URL(path,base.href.replace(/\/?$/,'/')),{...options,headers,redirect:'error',signal:AbortSignal.timeout(150000)});
+    const response=await fetch(new URL(path,base.href.replace(/\/?$/,'/')),{...options,headers,redirect:'error',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(150000)]):AbortSignal.timeout(150000)});
     if(!response.ok)throw new Error(`embeddings_http_${response.status}`);
     // Bound response memory independently of untrusted Content-Length.
     let size=0;const parts=[];for await(const chunk of response.body){size+=chunk.length;if(size>4_000_000)throw new Error('embeddings_response_too_large');parts.push(chunk);}
@@ -17,10 +17,10 @@ export async function probe(config){
   return {ready:available,missing:available?[]:[config.model]};
 }
 
-export async function embed(config,payload){
+export async function embed(config,payload,signal){
   if(!payload||!['document','query'].includes(payload.inputType)||!Array.isArray(payload.texts)||!payload.texts.length||payload.texts.length>8||payload.texts.some(t=>typeof t!=='string'||!t.trim()||t.length>2000))throw new Error('invalid_embeddings_input');
   const input=payload.texts.map(text=>payload.inputType==='query'&&/^qwen3-embedding/i.test(config.model)?`Instruct: Given a query, retrieve relevant passages that answer the query\nQuery: ${text}`:text);
-  const result=await client(config)('embeddings',{method:'POST',body:JSON.stringify({model:config.model,input,encoding_format:'float'})});
+  const result=await client(config,signal)('embeddings',{method:'POST',body:JSON.stringify({model:config.model,input,encoding_format:'float'})});
   if(!Array.isArray(result.data)||result.data.length!==input.length)throw new Error('invalid_embeddings_count');
   const entries=result.data.slice().sort((a,b)=>a.index-b.index),vectors=entries.map((row,i)=>{
     if(row.index!==i||!Array.isArray(row.embedding)||!row.embedding.length||row.embedding.length>16384||row.embedding.some(n=>typeof n!=='number'||!Number.isFinite(n))||!row.embedding.some(n=>n!==0))throw new Error('invalid_embedding_vector');

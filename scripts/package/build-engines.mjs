@@ -9,7 +9,7 @@ const {stringify}=createRequire(join(workbenchRoot,'package.json'))('yaml');
 const {parsePluginManifest}=await importWorkbenchModule('packages/resource-loader/src/plugin.ts');
 const {readPluginFiles}=await importWorkbenchModule('packages/resource-loader/src/plugin-files.ts');
 const {pluginPackage}=await importWorkbenchModule('packages/resource-loader/src/plugin-package.ts');
-const {skillPackageDigest}=await importWorkbenchModule('packages/resource-loader/src/skill.ts');
+const {skillPackageDigest}=await importWorkbenchModule('packages/resource-loader/src/skill-files.ts');
 export function engineDefinitions(){return readdirSync(root).flatMap(id=>{try{return [JSON.parse(readFileSync(join(root,id,'engine.json'),'utf8'))];}catch(error){if(error.code==='ENOENT')return [];throw error;}});}
 export function readEnginePackage(id){const directory=join(root,id),files=readPluginFiles(directory),definition=parsePluginManifest(files.find(file=>file.path==='plugin.yaml').content.toString());pluginPackage(definition,files);return {directory,definition,files,digest:skillPackageDigest(files)};}
 export function buildEnginePackage(id,version){

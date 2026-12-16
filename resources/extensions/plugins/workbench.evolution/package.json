@@ -1,6 +1,6 @@
 {
   "name": "@workbench/evolution",
-  "version": "1.2.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "files": [
@@ -8,10 +8,6 @@
     "package.json",
     "README.md",
     "backend",
-    "frontend/index.html",
-    "frontend/assets",
-    "frontend/settings.html",
-    "skills",
     "frontend/investigations.html",
     "frontend/investigations.js",
     "frontend/room-settings.html",

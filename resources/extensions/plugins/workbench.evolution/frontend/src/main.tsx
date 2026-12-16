@@ -1,5 +1,0 @@
-import React from 'react';import './base.css';import '@workbench/ui/Select.css';import {createRoot} from 'react-dom/client';import {Page} from './Page';import {EvolutionSettingsPanel} from './Settings';
-declare const workbench:{data:{engines:unknown[];organizations:unknown[]};call(action:string,input:unknown):Promise<unknown>;navigate(input:unknown):Promise<unknown>};
-const request=<T,>(method:string,path:string,body?:unknown)=>workbench.call('request',{method,path,...(body===undefined?{}:{body})}) as Promise<T>;
-const Component=document.body.dataset.view==='settings'?EvolutionSettingsPanel:Page;
-createRoot(document.getElementById('root')!).render(<Component request={request} disabled={false} engines={workbench.data.engines as never[]} organizations={workbench.data.organizations as never[]} onPlugins={()=>{void workbench.navigate({kind:'extensions'});}} onOpen={(organizationId:string,conversationId:string,projectId?:string|null)=>{void workbench.navigate({kind:'conversation',organizationId,conversationId,...(projectId===undefined?{}:{projectId})});}}/>);

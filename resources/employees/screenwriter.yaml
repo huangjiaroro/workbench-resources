@@ -5,8 +5,3 @@ description: 按任务设计故事蓝图与锁定事实，创作单集正文及�
 avatar: ✍️
 instructions: screenwriter.md
 playbook: screenwriter-playbook.md
-skills:
-- id: memory-management
-- id: drama-project
-- id: drama-writing
-- id: story-ideation

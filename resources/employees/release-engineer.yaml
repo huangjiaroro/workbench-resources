@@ -5,6 +5,3 @@ description: 分支集成、构建、版本校验、发布候选和安全回滚�
 avatar: 🚀
 instructions: release-engineer.md
 playbook: release-engineer-playbook.md
-skills:
-  - id: release-validation
-  - id: verification-evidence

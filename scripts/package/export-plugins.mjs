@@ -4,7 +4,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {loadExtensionPlugins,extensionPluginRoot} from '../lib/resource-sources.mjs';
-const {readSkillFiles,skillPackageDigest} = await importWorkbenchModule('packages/resource-loader/src/skill.ts');
+const {readSkillFiles,skillPackageDigest} = await importWorkbenchModule('packages/resource-loader/src/skill-files.ts');
 const {parsePluginManifest} = await importWorkbenchModule('packages/resource-loader/src/plugin.ts');
 const {createPluginDistribution,parseDistribution,sha256} = await importWorkbenchModule('packages/resource-loader/src/distribution.ts');
 const destination=fileURLToPath(new URL('../../dist/plugins/',import.meta.url));mkdirSync(destination,{recursive:true});

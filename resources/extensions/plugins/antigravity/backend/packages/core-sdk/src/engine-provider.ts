@@ -16,6 +16,8 @@ export interface EngineProvider {
   readonly adapterVersion: string;
   /** A fork creates an independent native session from an exact recorded turn. */
   readonly supportsNativeFork?: boolean;
+  /** Explicit support for restricted fresh background evidence turns. */
+  readonly supportsEvidenceOnly?: boolean;
   readonly control: EngineControl;
   readonly generalInstructions?: string;
   readonly voice?:import('./voice-provider.ts').VoiceProvider;
@@ -30,9 +32,11 @@ export function engineProviderRegistry(providers: readonly EngineProvider[]) {
       !/^\d+\.\d+\.\d+$/.test(provider.adapterVersion) ||
       typeof provider.create !== 'function' ||
       (provider.supportsNativeFork !== undefined && typeof provider.supportsNativeFork !== 'boolean') ||
+      (provider.supportsEvidenceOnly !== undefined && typeof provider.supportsEvidenceOnly !== 'boolean') ||
       typeof provider.control?.command !== 'function' ||
       typeof provider.control.probe !== 'function' ||
-      typeof provider.control.login !== 'function'
+      typeof provider.control.login !== 'function' ||
+      (provider.voice!==undefined && (typeof provider.voice?.status!=='function'||typeof provider.voice.createRuntime!=='function'||typeof provider.voice.createConnector!=='function'))
     )
       throw new Error('Unsupported engine provider ABI or version: ' + provider.id);
     if (entries.has(provider.id)) throw new Error('Duplicate engine provider: ' + provider.id);

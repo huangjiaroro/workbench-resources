@@ -127,10 +127,7 @@ export function runValidation(bundleDir) {
     if (skill.id !== id) throw new Error(`技能目录与标识不一致: ${id}`);
     skillIds.add(id);
   }
-  const required = pack.employees.flatMap(employee => {
-    const profile = employee.definition && profiles.find(profile => profile.id === employee.definition.id);
-    return [...(employee.skills || []), ...(profile?.skills || [])];
-  });
+  const required = pack.employees.flatMap(employee=>employee.skills??[]);
   for (const {id} of required) {
     if (!skillIds.has(id)) throw new Error(`组织包缺少技能: ${id}`);
   }
@@ -178,14 +175,12 @@ export function syncBundle(packName, bundleDir, {sourceRoot = resourceSourceRoot
         const id = employee.definition.id;
         if (!employeeIds.has(id)) {
           const source = employeeRoot;
-          const profile = profiles.find(profile => profile.id === id);
           const manifest = YAML.parse(fs.readFileSync(path.join(source, `${id}.yaml`), 'utf8'));
           const target = path.join(staging, 'employees', id);
           fs.mkdirSync(target);
           for (const filename of [`${id}.yaml`, manifest.instructions, manifest.playbook].filter(Boolean)) {
             fs.copyFileSync(path.join(source, filename), path.join(target, filename));
           }
-          for (const skill of profile.skills) skillIds.add(skill.id);
           employeeIds.add(id);
         }
       }

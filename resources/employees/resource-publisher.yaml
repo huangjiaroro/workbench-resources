@@ -5,6 +5,3 @@ description: 将确认的资源改动提交到 Git，按授权打包发布到 Hu
 avatar: '◆'
 instructions: resource-publisher.md
 playbook: resource-publisher-playbook.md
-skills:
-  - id: organization-resource-development
-  - id: workbench-hub

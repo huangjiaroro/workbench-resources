@@ -5,6 +5,3 @@ description: 面向 GitHub 和官方文档调研可复用实现、协议、技�
 avatar: 🔎
 instructions: technical-researcher.md
 playbook: technical-researcher-playbook.md
-skills:
-  - id: memory-management
-  - id: engineering-research

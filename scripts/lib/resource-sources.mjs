@@ -6,7 +6,8 @@ const {parsePackDefinitionFromSource} = await importWorkbenchModule('packages/re
 import {readdirSync,readFileSync,existsSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-const {loadSkillDefinition,readSkillFiles,skillPackageDigest} = await importWorkbenchModule('packages/resource-loader/src/skill.ts');
+const {loadSkillDefinition} = await importWorkbenchModule('packages/resource-loader/src/skill.ts');
+const {readSkillFiles,skillPackageDigest} = await importWorkbenchModule('packages/resource-loader/src/skill-files.ts');
 const {parsePluginManifest} = await importWorkbenchModule('packages/resource-loader/src/plugin.ts');
 const {pluginSkills} = await importWorkbenchModule('packages/resource-loader/src/plugin-skills.ts');
 /** Optional authoring checkout used by publishing tools and extension integration tests. */

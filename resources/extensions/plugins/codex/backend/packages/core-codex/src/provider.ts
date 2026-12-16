@@ -10,6 +10,7 @@ export const codexProvider: EngineProvider = Object.freeze({
   id: 'codex',
   abi: ENGINE_PROVIDER_ABI,
   adapterVersion: '1.0.0',
+  supportsEvidenceOnly: true,
   supportsNativeFork: true,
   control: codexControl,
   voice:codexVoiceProvider,

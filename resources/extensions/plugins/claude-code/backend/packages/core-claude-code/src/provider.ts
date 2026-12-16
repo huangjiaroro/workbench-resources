@@ -8,6 +8,7 @@ export const claudeCodeProvider: EngineProvider = Object.freeze({
   id: 'claude-code',
   abi: ENGINE_PROVIDER_ABI,
   adapterVersion: '1.0.0',
+  supportsEvidenceOnly: true,
   control: claudeCodeControl,
   get generalInstructions() {
     return readFileSync(new URL('./general.md', import.meta.url), 'utf8');

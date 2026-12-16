@@ -29,17 +29,17 @@ test('pet follows host subscription before snapshot; racing changes drain cursor
   assert.deepEqual(f.ui.map(x=>x.fresh.length),[0,1,0]);
   await pause();assert.equal(f.reads.length,3);f.flow.stop();f.send('changed');assert.equal(f.reads.length,3);
 });
-test('revocation erases pending UI, denies stale reads and starts a fresh cursor after new grant',async()=>{
+test('deactivation erases pending UI, denies stale reads and starts a fresh cursor after activation',async()=>{
   const f=fixture();f.gate.resolve();await pause();
   f.reads[0].resolve(snap(10));await pause();f.send('changed');
-  f.send('unavailable');assert.match(f.clears.at(-1),/授权/);
+  f.send('unavailable');assert.match(f.clears.at(-1),/启用/);
   f.send('changed');assert.equal(f.reads.length,2);
   f.send('reset');assert.equal(f.reads[2].input.after,null);
   f.reads[2].resolve(snap(30));await pause();f.reads[1].resolve(snap(20,[notice]));await pause();
   assert.deepEqual(f.ui.map(x=>x.cursor),[10,30]);assert.deepEqual(f.ui.flatMap(x=>x.fresh),[]);f.flow.stop();
 });
-test('pet remains passive without owner permission; on grant context/round switch discards old response',async()=>{
-  const f=fixture();f.gate.reject(Error('denied'));await pause();assert.equal(f.reads.length,0);assert.match(f.clears.at(-1),/授权/);
+test('pet remains passive without an active subscription; on activation context/round switch discards old response',async()=>{
+  const f=fixture();f.gate.reject(Error('denied'));await pause();assert.equal(f.reads.length,0);assert.match(f.clears.at(-1),/启用/);
   f.send('reset');f.change({roundId:'two',conversationId:'new'});f.reads[0].resolve(snap(1,[notice]));await pause();
   assert.deepEqual(f.ui,[]);assert.deepEqual(f.reads[1].input,{roundId:'two',conversationId:'new',after:null});
   f.reads[1].resolve(snap(2));await pause();f.flow.stop();assert.equal(f.ui[0].selected,'two');

@@ -393,13 +393,4 @@ export class VoiceInputService {
     await Promise.all([...this.#entries.values()].map((entry) => this.#end(entry, 'cancelled')));
     await this.#runtime?.close();
   }
-  async forgetConversation(conversationId: string): Promise<void> {
-    for (const [id, entry] of this.#entries)
-      if (entry.snapshot.conversationId === conversationId) {
-        if (voiceInputActive(entry.snapshot.state))
-          throw new WorkbenchError('voice_busy', '请先结束这条对话的语音连接再删除', 409);
-        await entry.connector.close();
-        this.#entries.delete(id);
-      }
-  }
 }

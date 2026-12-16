@@ -1,12 +1,8 @@
 id: organization-maintainer
-version: 1.11.0
+version: 1.12.0
 name: 组织维护负责人
 description: 理解维护目标，维护本机配置，协调资源开发、诊断和正式交付并审阅实际结果。
 avatar: '⌘'
 instructions: organization-maintainer.md
 playbook: organization-maintainer-playbook.md
 execution: { coreId: codex, model: gpt-6-sol, reasoningEffort: high }
-skills:
-  - id: project-coordination
-  - id: organization-maintenance
-  - id: workbench-hub

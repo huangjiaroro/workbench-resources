@@ -31,11 +31,11 @@
       ]
     },
     {
-      "provider": "host.engines",
-      "service": "host.engines.core",
+      "provider": "host.engine",
+      "service": "host.engine.voice",
       "range": "1.0.0",
       "methods": [
-        "get",
+        "provider",
         "command",
         "runtimeRoot"
       ]
@@ -72,7 +72,10 @@
       "id": "input",
       "title": "语音",
       "slot": "conversation.input",
-      "events": ["composer.shortcut.F5", "composer.shortcut.F6"],
+      "events": [
+        "composer.shortcut.F5",
+        "composer.shortcut.F6"
+      ],
       "entry": "frontend/index.html",
       "height": 48,
       "contexts": [
